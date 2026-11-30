@@ -62,8 +62,8 @@ validated.
 
 The job property `FAILURE_REASONS` (`CUSTOM1`) returns a NUL-terminated JSON
 object. It maps failed program indices to fixed messages from the latest status
-read. Pulser displays these messages when fetching failed results. Inspect the
-job in the Pasqal Cloud portal for provider details.
+read. Pulser includes the diagnostic in the cause of its result error. Inspect
+the job in the Pasqal Cloud portal for provider details.
 
 The generated public headers plus `pasqal-qdmi-device/constants.h` define
 symbolic aliases. Standard buffer sizing applies: first query required bytes,
