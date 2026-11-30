@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Added
 
+- 📦 Publish tested C++ archives for Linux, macOS, and Windows
+  ([#55]) ([**@marcelwa**]).
 - 📦 Provide Windows ARM64 wheels for the Pasqal QDMI device ([#42])
   ([**@burgholzer**]).
 
@@ -82,6 +84,7 @@ releases may include breaking changes.
 
 <!-- Pull requests -->
 
+[#55]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/55
 [#42]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/42
 [#41]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/41
 [#32]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/32

@@ -31,7 +31,17 @@ function(run)
   execute_process(COMMAND ${ARGV} COMMAND_ERROR_IS_FATAL ANY)
 endfunction()
 
-if(NOT DEFINED installed_prefix)
+if(DEFINED installed_prefix)
+  set(notices LICENSE cpr/LICENSE nlohmann_json/LICENSE.MIT)
+  if(NOT APPLE)
+    list(APPEND notices curl/COPYING)
+  endif()
+  foreach(notice IN LISTS notices)
+    if(NOT EXISTS "${installed_prefix}/licenses/${notice}")
+      message(FATAL_ERROR "Missing archive notice: ${notice}")
+    endif()
+  endforeach()
+else()
   set(installed_prefix "${work}/relocated-${suffix}")
   run("${CMAKE_COMMAND}"
       -S
