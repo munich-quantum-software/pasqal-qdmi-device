@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Added
 
+- 🧪 Run the shared QDMI conformance checks against the Pasqal loopback fixture
+  ([#21]) ([**@marcelwa**], [**@burgholzer**]).
 - 📦 Provide Windows ARM64 wheels for the Pasqal QDMI device ([#42])
   ([**@burgholzer**]).
 
@@ -86,6 +88,7 @@ releases may include breaking changes.
 [#41]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/41
 [#32]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/32
 [#25]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/25
+[#21]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/21
 [#15]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/15
 [#14]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/14
 [#12]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/12

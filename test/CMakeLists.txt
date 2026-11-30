@@ -28,15 +28,16 @@ generate_device_defs_executable(${QDMI_PREFIX} TARGET ${QDMI_TARGET_NAME})
 
 set(QDMI_TEST_TARGET_NAME "${QDMI_TARGET_NAME}-test")
 
-# Query public EMU_FREE metadata through the exported C interface.
+# Exercise the public device interface against local and live metadata.
 add_executable(${QDMI_TEST_TARGET_NAME} test_pasqal_device.cpp)
 
 target_link_libraries(
-  ${QDMI_TEST_TARGET_NAME} PRIVATE GTest::gtest_main qdmi::qdmi ${QDMI_TARGET_NAME}
-                                   qdmi::qdmi_project_warnings)
+  ${QDMI_TEST_TARGET_NAME} PRIVATE GTest::gtest_main httplib::httplib qdmi::qdmi
+                                   ${QDMI_TARGET_NAME} qdmi::qdmi_project_warnings)
 
 target_compile_features(${QDMI_TEST_TARGET_NAME} PRIVATE cxx_std_20)
 
+qdmi_add_device_conformance_tests(${QDMI_TEST_TARGET_NAME} ${QDMI_PREFIX})
 add_dependencies(${QDMI_TEST_TARGET_NAME} qdmi_test_pasqal_device_defs)
 
 if(WIN32)
@@ -48,7 +49,7 @@ if(WIN32)
 endif()
 
 gtest_discover_tests(
-  ${QDMI_TEST_TARGET_NAME}
+  ${QDMI_TEST_TARGET_NAME} TEST_FILTER DeviceMetadataTest.ProvidesLiveCapacity
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
   PROPERTIES ENVIRONMENT "PASQAL_QDMI_BACKEND=EMU_FREE" LABELS live DISCOVERY_TIMEOUT 60)
 
@@ -57,6 +58,12 @@ if(NOT USE_INSTALLED_PASQAL_QDMI_DEVICE)
   target_link_libraries(
     ${QDMI_TARGET_NAME}-unit-test PRIVATE GTest::gtest_main pasqal::qdmi_device_internals
                                           qdmi::qdmi_project_warnings)
+  target_include_directories(${QDMI_TARGET_NAME}-unit-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
   target_compile_features(${QDMI_TARGET_NAME}-unit-test PRIVATE cxx_std_20)
   gtest_discover_tests(${QDMI_TARGET_NAME}-unit-test DISCOVERY_TIMEOUT 60)
 endif()
+
+gtest_discover_tests(
+  ${QDMI_TEST_TARGET_NAME} TEST_FILTER DeviceConformanceTest.*
+  PROPERTIES LABELS qdmi-conformance ENVIRONMENT "no_proxy=127.0.0.1"
+  TIMEOUT 600 DISCOVERY_TIMEOUT 60)

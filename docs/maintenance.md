@@ -19,6 +19,10 @@ and minimum-version sessions exclude `live` tests, including in a credentialed
 shell. CI runs native tests on Linux, macOS and Windows, with Python tests and
 minimums in a separate Linux job. Wheel and release builds test local fixtures.
 
+The shared QDMI conformance checks cover metadata and pre-submission job
+behavior against an in-process loopback HTTP fixture. Select them with
+`ctest --test-dir build/release -L qdmi-conformance`.
+
 On Linux, collect native coverage with the instrumented build:
 
 ```console

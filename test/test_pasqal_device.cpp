@@ -17,12 +17,19 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+#include "pasqal_qdmi/conformance.hpp"
 #include "pasqal_qdmi/device.h"
+
+#include "PulserPrograms.hpp"
 
 #include "gtest/gtest.h"
 
+#include <atomic>
 #include <cstddef>
+#include <httplib.h>
 #include <string>
+#include <string_view>
+#include <thread>
 
 namespace {
 
@@ -33,38 +40,120 @@ protected:
   void SetUp() override {
     ASSERT_EQ(PASQAL_QDMI_device_initialize(), QDMI_SUCCESS);
     ASSERT_EQ(PASQAL_QDMI_device_session_alloc(&session), QDMI_SUCCESS);
-    ASSERT_EQ(PASQAL_QDMI_device_session_init(session), QDMI_SUCCESS);
   }
 
   void TearDown() override {
     PASQAL_QDMI_device_session_free(session);
-    PASQAL_QDMI_device_finalize();
+    EXPECT_EQ(PASQAL_QDMI_device_finalize(), QDMI_SUCCESS);
   }
 };
 
-TEST_F(DeviceMetadataTest, ProvidesIdentityAndCapacity) {
+class DeviceConformanceTest : public DeviceMetadataTest {
+protected:
+  void SetUp() override {
+    DeviceMetadataTest::SetUp();
+    if (HasFatalFailure()) {
+      return;
+    }
+
+    const auto route = [this](const char* path, std::string_view body) {
+      server_.Get(path, [body](const auto&, auto& response) {
+        response.set_content(body.data(), body.size(), "application/json");
+      });
+    };
+    route(
+        "/core-fast/api/v1/devices",
+        R"({"data":[{"device_type":"EMU_FREE","name":"EMU_FREE","max_atom_num":12,"is_emulator":true,"status":"UP","active":true,"availability":"ACTIVE"}]})");
+    route("/core-fast/api/v1/devices/public-specs", R"({"data":[]})");
+    route(
+        "/core-fast/api/v1/devices/EMU_FREE/queue-size",
+        R"({"data":{"device_queues":[{"number_of_jobs":2},{"number_of_jobs":3}]}})");
+    server_.set_logger([this](const auto& request, const auto& response) {
+      const auto authorization = request.get_header_value("Authorization");
+      const auto expected =
+          request.path.ends_with("/queue-size") ? "Bearer token" : "";
+      if (request.method != "GET" || response.status != 200 ||
+          authorization != expected) {
+        unexpected_request_ = true;
+      }
+    });
+    const auto port = server_.bind_to_any_port("127.0.0.1");
+    ASSERT_GT(port, 0);
+    listener_ = std::jthread([this] { server_.listen_after_bind(); });
+    server_.wait_until_ready();
+    ASSERT_TRUE(server_.is_running());
+
+    const auto set_parameter = [this](QDMI_Device_Session_Parameter parameter,
+                                      const std::string& value) {
+      return PASQAL_QDMI_device_session_set_parameter(
+          session, parameter, value.size() + 1, value.c_str());
+    };
+    const auto base_url = "http://127.0.0.1:" + std::to_string(port);
+    ASSERT_EQ(set_parameter(QDMI_DEVICE_SESSION_PARAMETER_BASEURL, base_url),
+              QDMI_SUCCESS);
+    ASSERT_EQ(set_parameter(QDMI_DEVICE_SESSION_PARAMETER_AUTHURL,
+                            base_url + "/auth"),
+              QDMI_SUCCESS);
+    for (const auto parameter : {
+             QDMI_DEVICE_SESSION_PARAMETER_AUTHFILE,
+             QDMI_DEVICE_SESSION_PARAMETER_USERNAME,
+             QDMI_DEVICE_SESSION_PARAMETER_PASSWORD,
+             QDMI_DEVICE_SESSION_PARAMETER_CUSTOM3,
+         }) {
+      ASSERT_EQ(set_parameter(parameter, ""), QDMI_SUCCESS);
+    }
+    ASSERT_EQ(set_parameter(QDMI_DEVICE_SESSION_PARAMETER_TOKEN, "token"),
+              QDMI_SUCCESS);
+    ASSERT_EQ(set_parameter(QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1, "EMU_FREE"),
+              QDMI_SUCCESS);
+    ASSERT_EQ(PASQAL_QDMI_device_session_init(session), QDMI_SUCCESS);
+  }
+
+  void TearDown() override {
+    DeviceMetadataTest::TearDown();
+    server_.stop();
+    if (listener_.joinable()) {
+      listener_.join();
+    }
+    EXPECT_FALSE(unexpected_request_);
+  }
+
+private:
+  std::atomic_bool unexpected_request_{false};
+  httplib::Server server_;
+  std::jthread listener_;
+};
+
+TEST_F(DeviceConformanceTest, Conforms) {
+  qdmi::conformance::check_device(session, QDMI_PROGRAM_FORMAT_CUSTOM1,
+                                  pasqal::test::ONE_ATOM,
+                                  pasqal::test::TWO_ATOMS);
   for (const auto property : {
-           QDMI_DEVICE_PROPERTY_NAME,
-           QDMI_DEVICE_PROPERTY_VERSION,
-           QDMI_DEVICE_PROPERTY_LIBRARYVERSION,
            QDMI_DEVICE_PROPERTY_ID,
+           QDMI_DEVICE_PROPERTY_STATUS,
+           QDMI_DEVICE_PROPERTY_QUBITSNUM,
+           QDMI_DEVICE_PROPERTY_SITES,
+           QDMI_DEVICE_PROPERTY_QUEUELENGTH,
+           QDMI_DEVICE_PROPERTY_SUPPORTEDPROGRAMFORMATS,
        }) {
     SCOPED_TRACE(property);
-    size_t size = 0;
-    ASSERT_EQ(PASQAL_QDMI_device_session_query_device_property(
-                  session, property, 0, nullptr, &size),
-              QDMI_SUCCESS);
-    ASSERT_GT(size, 1U);
-    std::string value(size, '\0');
-    ASSERT_EQ(PASQAL_QDMI_device_session_query_device_property(
-                  session, property, size, value.data(), nullptr),
-              QDMI_SUCCESS);
-    EXPECT_NE(value.front(), '\0');
-    EXPECT_EQ(value.back(), '\0');
     EXPECT_EQ(PASQAL_QDMI_device_session_query_device_property(
-                  session, property, size - 1, value.data(), nullptr),
-              QDMI_ERROR_INVALIDARGUMENT);
+                  session, property, 0, nullptr, nullptr),
+              QDMI_SUCCESS);
   }
+  size_t operations_size = 1;
+  EXPECT_EQ(PASQAL_QDMI_device_session_query_device_property(
+                session, QDMI_DEVICE_PROPERTY_OPERATIONS, 0, nullptr,
+                &operations_size),
+            QDMI_SUCCESS);
+  EXPECT_EQ(operations_size, 0U);
+  EXPECT_EQ(PASQAL_QDMI_device_session_query_device_property(
+                session, QDMI_DEVICE_PROPERTY_COUPLINGMAP, 0, nullptr, nullptr),
+            QDMI_ERROR_NOTSUPPORTED);
+}
+
+TEST_F(DeviceMetadataTest, ProvidesLiveCapacity) {
+  ASSERT_EQ(PASQAL_QDMI_device_session_init(session), QDMI_SUCCESS);
   size_t capacity = 0;
   EXPECT_EQ(PASQAL_QDMI_device_session_query_device_property(
                 session, QDMI_DEVICE_PROPERTY_QUBITSNUM, sizeof(capacity),
