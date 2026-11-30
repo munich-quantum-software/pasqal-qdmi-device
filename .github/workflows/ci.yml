@@ -18,6 +18,9 @@ jobs:
     uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-change-detection.yml@4e380c0bb1774aa8b9dd53194f4a7f6575cc3d42 # v2.5.10
     name: 🔍 Change
     with:
+      additional-cd-files: |
+        .github/cpp-packaging.json
+        test/install.cmake
       additional-cpp-files: |
         .github/workflows/cpp-*.yml
         .github/workflows/reusable-live-tests.yml
@@ -180,6 +183,24 @@ jobs:
     with:
       runs-on: ${{ matrix.runs-on }}
 
+  build-cpp:
+    name: 📦 Package native archives
+    needs: build-wheel
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runs-on:
+          - ubuntu-26.04
+          - ubuntu-26.04-arm
+          - macos-26
+          - windows-2025
+          - windows-11-arm
+    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-cpp-packaging.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
+    with:
+      runs-on: ${{ matrix.runs-on }}
+
   live-tests:
     name: ☁️ Live tests
     needs:
@@ -220,6 +241,7 @@ jobs:
       - cpp-install-tests
       - build-sdist
       - build-wheel
+      - build-cpp
       - live-tests
     runs-on: ubuntu-slim
     steps:
@@ -249,7 +271,7 @@ jobs:
             ${{
               !fromJSON(needs.change-detection.outputs.run-python-tests)
               && !fromJSON(needs.change-detection.outputs.run-cd)
-              && 'build-sdist,build-wheel,' || ''
+              && 'build-sdist,build-wheel,build-cpp,' || ''
             }}
             ${{
               github.event_name == 'pull_request'

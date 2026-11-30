@@ -1,0 +1,4 @@
+{
+  "package": "pasqal-qdmi-device",
+  "install-prefix": "pasqal/qdmi/data"
+}
