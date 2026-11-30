@@ -83,10 +83,10 @@ submit on the same attempted QDMI job is rejected. The Pulser connection
 includes an accepted batch ID in the exception note if waiting fails.
 
 Standalone metadata and result reads retry once after a transient connection
-failure or HTTP 502, 503 or 504. Authentication, both attempts and the short
-retry delay share a 60-second limit, capped by any earlier caller deadline. The
-wait loop handles its own retries. A server-supplied `Retry-After` header leaves
-the next attempt to the caller.
+failure or HTTP 502, 503 or 504. Each HTTP GET has a 60-second limit that
+includes authentication and the retry delay. An earlier caller deadline still
+applies. The wait loop handles its own retries. A server-supplied `Retry-After`
+header leaves the next attempt to the caller.
 
 MQT Core raises on failed submission and does not return the failed job object.
 If no batch ID is available, reconcile the submission through Pasqal Cloud
