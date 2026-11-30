@@ -172,6 +172,22 @@ TEST(Job, ShotsBeyondCloudRangeAreRejected) {
   PASQAL_QDMI_device_session_free(session);
 }
 
+TEST_F(ProgramListTest, ExposesCachedReasonsOnlyForFailedPrograms) {
+  ASSERT_EQ(set_programs(job, {ONE_ATOM, TWO_ATOMS}), QDMI_SUCCESS);
+  job->programs.at(1).failure_reason = "Execution timed out.";
+  size_t size = 0;
+  ASSERT_EQ(PASQAL_QDMI_device_job_query_property(
+                job, QDMI_DEVICE_JOB_PROPERTY_CUSTOM1, 0, nullptr, &size),
+            QDMI_SUCCESS);
+  std::vector<char> buffer(size);
+  ASSERT_EQ(
+      PASQAL_QDMI_device_job_query_property(
+          job, QDMI_DEVICE_JOB_PROPERTY_CUSTOM1, size, buffer.data(), nullptr),
+      QDMI_SUCCESS);
+  EXPECT_EQ(nlohmann::json::parse(buffer.data()),
+            (nlohmann::json{{"1", "Execution timed out."}}));
+}
+
 TEST_F(ProgramListTest, UnsubmittedJobsRejectWaitAndResults) {
   EXPECT_EQ(PASQAL_QDMI_device_job_wait(job, 0), QDMI_ERROR_INVALIDARGUMENT);
   EXPECT_EQ(PASQAL_QDMI_device_job_submit(job), QDMI_ERROR_BADSTATE);
