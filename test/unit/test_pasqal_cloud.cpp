@@ -20,16 +20,16 @@
 
 #include "gtest/gtest.h"
 #include "nlohmann/json.hpp"
+#include "nlohmann/json_fwd.hpp"
 
 #include <stdexcept>
 
 TEST(CloudValidation, ReportsOnlyKnownCategoriesForFailedJobs) {
-  nlohmann::json data = {{"id", "job"},
-                         {"batch_id", "batch"},
-                         {"status", "ERROR"},
-                         {"runs", 3},
-                         {"sequence", "fixture"}};
-  const auto parse = [&data]() {
+  nlohmann::json data = {
+      {"id", "job"}, {"batch_id", "batch"},   {"status", "ERROR"},
+      {"runs", 3},   {"sequence", "fixture"},
+  };
+  const auto parse = [&data] {
     return pasqal::CloudJob::from_response(
         nlohmann::json{{"data", data}}.dump(), "job");
   };
