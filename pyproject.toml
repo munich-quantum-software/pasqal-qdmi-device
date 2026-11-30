@@ -138,6 +138,9 @@ required-version = ">=0.13.4"
 cache-keys = [
   { file = "pyproject.toml" },
   { git = { commit = true, tags = true } },
+  { file = "python/**/*.py" },
+  { file = "python/**/*.pyi" },
+  { file = "python/**/py.typed" },
   { file = "CMakeLists.txt" },
   { file = "cmake/**/*" },
   { file = "src/**/*" },
