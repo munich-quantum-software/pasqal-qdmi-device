@@ -28,6 +28,7 @@ from __future__ import annotations
 import contextlib
 import ctypes
 import json
+import os
 import socket
 import threading
 import time
@@ -39,7 +40,10 @@ from urllib.parse import urlparse
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-from pasqal.qdmi import PASQAL_QDMI_LIBRARY_PATH
+if "PASQAL_QDMI_TEST_LIBRARY" in os.environ:
+    PASQAL_QDMI_LIBRARY_PATH = Path(os.environ["PASQAL_QDMI_TEST_LIBRARY"])
+else:
+    from pasqal.qdmi import PASQAL_QDMI_LIBRARY_PATH
 
 CUSTOM1 = 999_999_995
 PROGRAMS = [
