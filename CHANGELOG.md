@@ -12,8 +12,8 @@ releases may include breaking changes.
 
 ### Added
 
-- 📦 Publish tested C++ archives for Linux, macOS, and Windows
-  ([#55]) ([**@marcelwa**]).
+- 📦 Publish tested C++ archives for Linux, macOS, and Windows ([#55])
+  ([**@marcelwa**]).
 - 📦 Provide Windows ARM64 wheels for the Pasqal QDMI device ([#42])
   ([**@burgholzer**]).
 
