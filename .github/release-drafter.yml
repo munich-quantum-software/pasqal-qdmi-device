@@ -1,5 +1,6 @@
 name-template: "Pasqal QDMI Device $RESOLVED_VERSION Release"
 tag-template: "v$RESOLVED_VERSION"
+filter-by-commitish: true
 categories:
   - title: "🚀 Features and Enhancements"
     when:
