@@ -110,6 +110,7 @@ jobs:
       clang-version: 23
       files-changed-only: true
       cpp-linter-extra-args: "-std=c++20 -Wunused-template"
+      cpp-linter-ignore-extra: "!include/pasqal-qdmi-device/**"
     permissions:
       contents: read
       pull-requests: write
