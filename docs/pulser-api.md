@@ -25,7 +25,8 @@ determines the program indices.
 
 With `wait=True`, the call waits for the batch to finish. If waiting raises
 after submission, the exception note includes the accepted batch ID. Use that ID
-to [retrieve the batch](usage.md) from a new connection.
+to
+[retrieve the batch from a new connection](usage.md#retrieve-from-a-fresh-session).
 
 `connection.supports_open_batch()` returns `False`. Passing `open=True`, an
 existing `batch_id`, or other submission options raises `NotImplementedError`.
