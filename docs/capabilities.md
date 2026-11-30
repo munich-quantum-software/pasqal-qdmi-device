@@ -60,6 +60,11 @@ validated.
 | Device `CUSTOM2` / backend metadata | NUL-terminated UTF-8 JSON selected `/devices` entry: capacity, status, emulator/billing flags and other provider metadata | Immutable session snapshot; counts are dimensionless; no invented calibration lifetime                                                                                              |
 | Program format `CUSTOM1` / `PULSER` | UTF-8 JSON from a built `Sequence.to_abstract_repr()`                                                                     | Copied into job; units and measurement basis follow Pulser serialization                                                                                                            |
 
+The job property `FAILURE_REASONS` (`CUSTOM1`) returns a NUL-terminated JSON
+object. It maps failed program indices to fixed messages from the latest status
+read. Pulser displays these messages when fetching failed results. Inspect the
+job in the Pasqal Cloud portal for provider details.
+
 The generated public headers plus `pasqal-qdmi-device/constants.h` define
 symbolic aliases. Standard buffer sizing applies: first query required bytes,
 then provide at least that much storage; string byte counts include the

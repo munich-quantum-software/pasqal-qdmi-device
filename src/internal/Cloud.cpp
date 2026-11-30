@@ -272,6 +272,24 @@ std::int64_t now_unix_seconds() {
       .count();
 }
 
+// Only return fixed diagnostics. Provider messages can contain user data.
+std::string_view failure_reason(const json& data) {
+  const auto errors = data.find("errors");
+  if (errors != data.end() && errors->is_array()) {
+    for (const auto& error : *errors) {
+      if (const auto* text = error.get_ptr<const std::string*>()) {
+        if (*text == "MemoryError" || text->starts_with("MemoryError:")) {
+          return "Execution ran out of memory.";
+        }
+        if (*text == "TimeoutError" || text->starts_with("TimeoutError:")) {
+          return "Execution timed out.";
+        }
+      }
+    }
+  }
+  return "Check the job in the Pasqal Cloud portal.";
+}
+
 JobState parse_state(const std::string& state) {
   if (state == "PENDING") {
     return JobState::Pending;
@@ -565,6 +583,9 @@ CloudJob CloudClient::job(const std::string& job_id, Deadline deadline) {
   result.batch_id = string_field(data, "batch_id");
   validate_id(result.batch_id);
   result.state = parse_state(string_field(data, "status"));
+  if (result.state == JobState::Error) {
+    result.failure_reason = failure_reason(data);
+  }
   if (data.contains("runs") && !data.at("runs").is_null()) {
     result.runs = nonnegative_integer(data.at("runs"));
   }

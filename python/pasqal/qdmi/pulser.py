@@ -178,6 +178,10 @@ class QDMIConnection(RemoteConnection):
             status, result = progress[job_id]
             if result is None:
                 msg = f"No results for job {job_id}: {status}."
+                if status is JobStatus.ERROR:
+                    reasons = self._job(batch_id).query_custom_property(CustomProperty.CUSTOM1, str)
+                    if reasons and (reason := json.loads(reasons).get(job_id.rsplit("#", 1)[1])):
+                        msg = f"{msg} {reason}"
                 raise RemoteResultsError(msg)
             results.append(result)
         return tuple(results)
