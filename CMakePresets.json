@@ -25,6 +25,14 @@
       }
     },
     {
+      "name": "clang-cl",
+      "inherits": "release",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang-cl",
+        "CMAKE_CXX_COMPILER": "clang-cl"
+      }
+    },
+    {
       "name": "coverage",
       "inherits": "debug",
       "cacheVariables": {
@@ -56,6 +64,10 @@
     {
       "name": "release",
       "configurePreset": "release"
+    },
+    {
+      "name": "clang-cl",
+      "configurePreset": "clang-cl"
     },
     {
       "name": "coverage",
@@ -96,6 +108,11 @@
       "name": "release",
       "inherits": "base",
       "configurePreset": "release"
+    },
+    {
+      "name": "clang-cl",
+      "inherits": "base",
+      "configurePreset": "clang-cl"
     },
     {
       "name": "coverage",
