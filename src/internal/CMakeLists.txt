@@ -36,6 +36,12 @@ target_include_directories(
   ${QDMI_INTERNAL_TARGET_NAME} PUBLIC ${PROJECT_SOURCE_DIR}/include
                                       ${CMAKE_CURRENT_BINARY_DIR}/../include)
 get_target_property(qdmi_library_VERSION qdmi::qdmi VERSION)
+if(NOT qdmi_library_VERSION)
+  set(qdmi_library_VERSION "${qdmi_VERSION}")
+endif()
+if(NOT qdmi_library_VERSION)
+  message(FATAL_ERROR "Cannot determine the QDMI library version")
+endif()
 target_compile_definitions(
   ${QDMI_INTERNAL_TARGET_NAME}
   PRIVATE ${QDMI_PREFIX}_QDMI_DEVICE_ID="${PASQAL_QDMI_DEVICE_ID}"
