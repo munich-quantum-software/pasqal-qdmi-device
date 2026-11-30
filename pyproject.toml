@@ -274,6 +274,9 @@ disable_warnings = [
 ]
 core = "sysmon"
 
+[tool.coverage.paths]
+source = [ "python/pasqal/qdmi", "*/site-packages/pasqal/qdmi" ]
+
 [tool.coverage.report]
 exclude_also = [
   "@overload",                 # Overloads are only for static typing

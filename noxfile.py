@@ -59,6 +59,7 @@ def _run_tests(session: nox.Session, *, minimums: bool = False, live: bool = Fal
     session.run(
         "uv",
         "run",
+        "--no-editable",
         *(["--resolution=lowest-direct"] if minimums else ["--locked"]),
         "--no-dev",
         "--group",
