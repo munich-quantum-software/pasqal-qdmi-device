@@ -124,8 +124,8 @@ class CloudHandler(BaseHTTPRequestHandler):
         ):
             self.reply({"error": "expired"}, 401)
             return
-        if path in s.transient_errors:
-            self.reply({"error": "temporarily unavailable"}, s.transient_errors.pop(path))
+        if (status := s.transient_errors.pop(path, None)) is not None:
+            self.reply({"error": "temporarily unavailable"}, status)
         elif path in s.errors:
             self.reply({"error": "synthetic error"}, s.errors[path])
         elif path.endswith("/public-specs"):

@@ -258,11 +258,12 @@ void update_status(PASQAL_QDMI_Device_Job job) {
   }
 }
 
-void refresh_mapping(PASQAL_QDMI_Device_Job job, pasqal::Deadline deadline) {
+void refresh_mapping(PASQAL_QDMI_Device_Job job, pasqal::Deadline deadline,
+                     pasqal::ReadRetry retry) {
   if (job->mapping_loaded || !job->is_batch) {
     return;
   }
-  const auto batch = job->session->cloud->batch(job->id, deadline);
+  const auto batch = job->session->cloud->batch(job->id, deadline, retry);
   if (!job->programs.empty() && batch.job_ids.size() != job->programs.size()) {
     throw pasqal::CloudError(
         0, "Pasqal batch program count does not match submission");
@@ -285,12 +286,12 @@ void refresh_mapping(PASQAL_QDMI_Device_Job job, pasqal::Deadline deadline) {
 /// Refresh metadata and retain terminal outcomes; transport errors never become
 /// failures.
 void refresh_program(PASQAL_QDMI_Device_Job job, pasqal::Program& program,
-                     pasqal::Deadline deadline) {
+                     pasqal::Deadline deadline, pasqal::ReadRetry retry) {
   if (program.status == QDMI_JOB_STATUS_CREATED ||
       is_terminal(program.status)) {
     return;
   }
-  const auto metadata = job->session->cloud->job(program.id, deadline);
+  const auto metadata = job->session->cloud->job(program.id, deadline, retry);
   if (job->is_batch && metadata.batch_id != job->id) {
     throw pasqal::CloudError(0, "Pasqal job belongs to a different batch");
   }
@@ -311,7 +312,7 @@ void refresh_program(PASQAL_QDMI_Device_Job job, pasqal::Program& program,
     }
   } else if (!program.source && !job->is_batch) {
     program.source =
-        job->session->cloud->batch(metadata.batch_id, deadline).sequence;
+        job->session->cloud->batch(metadata.batch_id, deadline, retry).sequence;
   }
   if (program.source && !program.atom_count) {
     size_t atoms = 0;
@@ -331,7 +332,7 @@ void refresh_program(PASQAL_QDMI_Device_Job job, pasqal::Program& program,
   const auto status = to_qdmi(metadata.state);
   if (status == QDMI_JOB_STATUS_DONE) {
     program.results = pasqal::make_histogram(
-        job->session->cloud->job_counts(program.id, deadline),
+        job->session->cloud->job_counts(program.id, deadline, retry),
         program.atom_count, program.runs);
   }
   if (status) {
@@ -340,13 +341,14 @@ void refresh_program(PASQAL_QDMI_Device_Job job, pasqal::Program& program,
 }
 
 int check_job(PASQAL_QDMI_Device_Job job,
-              pasqal::Deadline deadline = std::nullopt) {
+              pasqal::Deadline deadline = std::nullopt,
+              pasqal::ReadRetry retry = pasqal::ReadRetry::Once) {
   return guarded([&]() -> int {
-    refresh_mapping(job, deadline);
+    refresh_mapping(job, deadline, retry);
     int error = QDMI_SUCCESS;
     for (auto& program : job->programs) {
       const auto code = guarded([&]() -> int {
-        refresh_program(job, program, deadline);
+        refresh_program(job, program, deadline, retry);
         return QDMI_SUCCESS;
       });
       if (error == QDMI_SUCCESS) {
@@ -372,8 +374,9 @@ int check_job(PASQAL_QDMI_Device_Job job,
 
 int check_program(PASQAL_QDMI_Device_Job job, size_t index) {
   return guarded([&]() -> int {
-    refresh_mapping(job, std::nullopt);
-    refresh_program(job, job->programs.at(index), std::nullopt);
+    refresh_mapping(job, std::nullopt, pasqal::ReadRetry::Once);
+    refresh_program(job, job->programs.at(index), std::nullopt,
+                    pasqal::ReadRetry::Once);
     return QDMI_SUCCESS;
   });
 }
@@ -992,8 +995,7 @@ int PASQAL_QDMI_device_job_wait(PASQAL_QDMI_Device_Job job, size_t timeout) {
         return QDMI_ERROR_TIMEOUT;
       }
       // Tolerate a few consecutive transient polling errors before giving up.
-      if (const auto code =
-              check_job(job, deadline.value_or(clock::time_point::max()));
+      if (const auto code = check_job(job, deadline, pasqal::ReadRetry::None);
           code == QDMI_SUCCESS) {
         failures = 0;
       } else if (code != QDMI_ERROR_FATAL || ++failures > MAX_WAIT_FAILURES) {

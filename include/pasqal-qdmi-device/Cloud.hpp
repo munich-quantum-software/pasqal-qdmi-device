@@ -21,6 +21,7 @@
 #pragma once
 
 #include "cpr/connection_pool.h"
+#include "cpr/session.h"
 
 #include <chrono>
 #include <cstddef>
@@ -68,6 +69,8 @@ public:
 };
 
 using Deadline = std::optional<std::chrono::steady_clock::time_point>;
+
+enum class ReadRetry : std::uint8_t { Once, None };
 
 /// State of a Pasqal Cloud job.
 enum class JobState : std::uint8_t {
@@ -126,20 +129,24 @@ public:
   std::string submit_batch(const std::vector<std::string_view>& sequences,
                            std::size_t runs);
   CloudBatch batch(const std::string& batch_id,
-                   Deadline deadline = std::nullopt);
-  CloudJob job(const std::string& job_id, Deadline deadline = std::nullopt);
+                   Deadline deadline = std::nullopt,
+                   ReadRetry retry = ReadRetry::Once);
+  CloudJob job(const std::string& job_id, Deadline deadline = std::nullopt,
+               ReadRetry retry = ReadRetry::Once);
   void cancel_batch(const std::string& batch_id);
   std::size_t queue_length();
   void cancel_job(const std::string& job_id);
   /// Measurement counts of the finished job, keyed by bitstring.
   std::map<std::string, std::size_t>
-  job_counts(const std::string& job_id, Deadline deadline = std::nullopt);
+  job_counts(const std::string& job_id, Deadline deadline = std::nullopt,
+             ReadRetry retry = ReadRetry::Once);
 
 private:
   std::string get(const std::string& path, bool authenticated = true,
-                  Deadline deadline = std::nullopt);
-  std::string get_url(const std::string& url, bool authenticated,
-                      Deadline deadline);
+                  Deadline deadline = std::nullopt,
+                  ReadRetry retry = ReadRetry::Once);
+  std::string get_url(cpr::Session& session, const std::string& url,
+                      bool authenticated, Deadline deadline, ReadRetry retry);
   std::string post(const std::string& path, const std::string& body);
   std::string patch(const std::string& path);
   std::string bearer(Deadline deadline = std::nullopt, bool refresh = false);

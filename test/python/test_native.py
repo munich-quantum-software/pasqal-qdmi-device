@@ -126,14 +126,15 @@ def test_one_batch_preserves_order_and_fresh_retrieval(cloud: Cloud) -> None:
     assert set(downloads) == {None}
 
 
-def test_transient_result_link_failure_recovers_without_resubmitting(cloud: Cloud) -> None:
+@pytest.mark.parametrize("path", ["/core-fast/api/v1/jobs/job-z/results_link", "/results/job-z"])
+def test_transient_result_read_recovers_without_resubmitting(cloud: Cloud, path: str) -> None:
     """Retry a transient read within the same status check."""
     job = cloud.job(cloud.session())
     assert cloud.api.job_submit(job) == 0
-    path = "/core-fast/api/v1/jobs/job-z/results_link"
     cloud.transient_errors[path] = 503
     assert cloud.status(job) == 4
-    assert sum(url == path for _, url, _ in cloud.requests) == 2
+    auth_headers = [auth for _, url, auth in cloud.requests if url == path]
+    assert auth_headers == ([None, None] if path.startswith("/results/") else ["Bearer token", "Bearer token"])
     assert len(cloud.submissions) == 1
 
 
@@ -229,6 +230,17 @@ def test_canceling_requires_terminal_confirmation(cloud: Cloud, terminal_status:
     assert cloud.cancellations == ["/core-fast/api/v2/batches/batch-1/cancel"]
     if terminal_status == "DONE":
         assert cloud.counts(job, 0) == EXPECTED[0]
+
+
+def test_wait_handles_transient_errors_at_polling_interval(cloud: Cloud) -> None:
+    """Make one read per poll when the wait deadline permits only one poll."""
+    job = cloud.job(cloud.session())
+    assert cloud.api.job_submit(job) == 0
+    path = "/core-fast/api/v2/batches/batch-1"
+    cloud.transient_errors[path] = 503
+    assert cloud.api.job_wait(job, 1) == -11
+    assert sum(url == path for _, url, _ in cloud.requests) == 1
+    assert cloud.status(job) == 4
 
 
 def test_deadline_bounds_slow_http(cloud: Cloud) -> None:
