@@ -992,7 +992,9 @@ int PASQAL_QDMI_device_job_wait(PASQAL_QDMI_Device_Job job, size_t timeout) {
         return QDMI_ERROR_TIMEOUT;
       }
       // Tolerate a few consecutive transient polling errors before giving up.
-      if (const auto code = check_job(job, deadline); code == QDMI_SUCCESS) {
+      if (const auto code =
+              check_job(job, deadline.value_or(clock::time_point::max()));
+          code == QDMI_SUCCESS) {
         failures = 0;
       } else if (code != QDMI_ERROR_FATAL || ++failures > MAX_WAIT_FAILURES) {
         return code;

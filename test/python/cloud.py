@@ -124,7 +124,9 @@ class CloudHandler(BaseHTTPRequestHandler):
         ):
             self.reply({"error": "expired"}, 401)
             return
-        if path in s.errors:
+        if path in s.transient_errors:
+            self.reply({"error": "temporarily unavailable"}, s.transient_errors.pop(path))
+        elif path in s.errors:
             self.reply({"error": "synthetic error"}, s.errors[path])
         elif path.endswith("/public-specs"):
             self.reply({"data": s.specs})
@@ -226,6 +228,7 @@ class Cloud:
         ]
         self.position: int | None = None
         self.errors: dict[str, int] = {}
+        self.transient_errors: dict[str, int] = {}
         self.requests: list[tuple[str, str, str | None]] = []
         self.submissions: list[dict[str, object]] = []
         self.cancellations: list[str] = []

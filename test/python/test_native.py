@@ -126,13 +126,26 @@ def test_one_batch_preserves_order_and_fresh_retrieval(cloud: Cloud) -> None:
     assert set(downloads) == {None}
 
 
+def test_transient_result_link_failure_recovers_without_resubmitting(cloud: Cloud) -> None:
+    """Retry a transient read within the same status check."""
+    job = cloud.job(cloud.session())
+    assert cloud.api.job_submit(job) == 0
+    path = "/core-fast/api/v1/jobs/job-z/results_link"
+    cloud.transient_errors[path] = 503
+    assert cloud.status(job) == 4
+    assert sum(url == path for _, url, _ in cloud.requests) == 2
+    assert len(cloud.submissions) == 1
+
+
 def test_accepted_batch_survives_followup_error(cloud: Cloud) -> None:
     """Retain an accepted batch ID when the first status read fails."""
     job = cloud.job(cloud.session())
-    cloud.errors["/core-fast/api/v2/batches/batch-1"] = 503
+    path = "/core-fast/api/v2/batches/batch-1"
+    cloud.errors[path] = 503
     assert cloud.api.job_submit(job) == 0
     assert "batch-1" in cloud.job_id(job)
     assert cloud.api.job_check(job, ctypes.byref(ctypes.c_int())) != 0
+    assert sum(url == path for _, url, _ in cloud.requests) == 2
     cloud.errors.clear()
     assert cloud.status(job) == 4
     assert len(cloud.submissions) == 1

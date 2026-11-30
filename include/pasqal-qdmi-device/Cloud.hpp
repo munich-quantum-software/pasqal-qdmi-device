@@ -138,6 +138,8 @@ public:
 private:
   std::string get(const std::string& path, bool authenticated = true,
                   Deadline deadline = std::nullopt);
+  std::string get_url(const std::string& url, bool authenticated,
+                      Deadline deadline);
   std::string post(const std::string& path, const std::string& body);
   std::string patch(const std::string& path);
   std::string bearer(Deadline deadline = std::nullopt, bool refresh = false);

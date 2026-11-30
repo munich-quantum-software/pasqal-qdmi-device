@@ -43,6 +43,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -413,20 +414,47 @@ std::string CloudClient::bearer(Deadline deadline, bool refresh) {
 
 std::string CloudClient::get(const std::string& path, bool authenticated,
                              Deadline deadline) {
+  return get_url(config_.base_url + path, authenticated, deadline);
+}
+
+std::string CloudClient::get_url(const std::string& url, bool authenticated,
+                                 Deadline deadline) {
+  // The wait loop supplies its own deadline and retries polling failures.
+  bool can_retry = !deadline;
+  using clock = std::chrono::steady_clock;
+  deadline = std::min(deadline.value_or(clock::time_point::max()),
+                      clock::now() + REQUEST_TIMEOUT);
   cpr::Session session;
   if (authenticated) {
     session.SetBearer(cpr::Bearer{bearer(deadline)});
+    session.SetHeader(cpr::Header{{"Content-Type", "application/json"}});
   }
-  configure(session, config_.base_url + path, connection_pool_, deadline);
-  session.SetHeader(cpr::Header{{"Content-Type", "application/json"}});
-  auto response = session.Get();
-  if (authenticated && response.error.code == cpr::ErrorCode::OK &&
-      response.status_code == 401) {
-    session.SetBearer(cpr::Bearer{bearer(deadline, true)});
-    configure(session, config_.base_url + path, connection_pool_, deadline);
-    response = session.Get();
+  bool can_refresh = authenticated;
+  while (true) {
+    configure(session, url, connection_pool_, deadline);
+    auto response = session.Get();
+    const auto error = response.error.code;
+    if (can_refresh && error == cpr::ErrorCode::OK &&
+        response.status_code == 401) {
+      can_refresh = false;
+      session.SetBearer(cpr::Bearer{bearer(deadline, true)});
+      continue;
+    }
+    const bool transient =
+        error == cpr::ErrorCode::COULDNT_CONNECT ||
+        error == cpr::ErrorCode::GOT_NOTHING ||
+        error == cpr::ErrorCode::RECV_ERROR ||
+        (error == cpr::ErrorCode::OK &&
+         !response.header.contains("Retry-After") &&
+         (response.status_code == 502 || response.status_code == 503 ||
+          response.status_code == 504));
+    if (!can_retry || !transient) {
+      return checked(std::move(response));
+    }
+    can_retry = false;
+    std::this_thread::sleep_until(
+        std::min(*deadline, clock::now() + std::chrono::milliseconds{100}));
   }
-  return checked(std::move(response));
 }
 
 std::string CloudClient::post(const std::string& path,
@@ -629,9 +657,8 @@ CloudClient::job_counts(const std::string& job_id, Deadline deadline) {
     throw CloudError(0, "cloud job results are unavailable");
   }
   // The link is presigned: fetch it without the API bearer token.
-  cpr::Session session;
-  configure(session, link.get<std::string>(), connection_pool_, deadline);
-  const auto results = parse_json(checked(session.Get()));
+  const auto results =
+      parse_json(get_url(link.get<std::string>(), false, deadline));
   const auto& counter = field(results, "counter");
   if (!counter.is_object() || counter.empty()) {
     throw CloudError(0, "Pasqal result counter is empty");

@@ -82,6 +82,11 @@ Retain that ID and retry safe reads or retrieve from a fresh session. A repeated
 submit on the same attempted QDMI job is rejected. The Pulser connection
 includes an accepted batch ID in the exception note if waiting fails.
 
+Standalone metadata and result reads retry once after a transient connection
+failure or HTTP 502, 503 or 504. The retry shares the original deadline. The
+wait loop handles its own retries. A server-supplied `Retry-After` header leaves
+the next attempt to the caller.
+
 MQT Core raises on failed submission and does not return the failed job object.
 If no batch ID is available, reconcile the submission through Pasqal Cloud
 before creating another batch.
