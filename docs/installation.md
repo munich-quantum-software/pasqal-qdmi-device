@@ -87,5 +87,5 @@ the optional `mqt.core.qdmi` API.
 Download the archive for your platform and its `SHA256SUMS` file from the
 [GitHub release](https://github.com/munich-quantum-software/pasqal-qdmi-device/releases).
 Verify the archive checksum and extract it. Set `CMAKE_PREFIX_PATH` to the
-extracted `pasqal-qdmi-device` directory when configuring a consumer that
-calls `find_package(pasqal-qdmi-device CONFIG REQUIRED)`.
+extracted `pasqal-qdmi-device` directory when configuring a consumer that calls
+`find_package(pasqal-qdmi-device CONFIG REQUIRED)`.
