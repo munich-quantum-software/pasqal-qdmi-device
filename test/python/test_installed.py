@@ -160,7 +160,11 @@ def test_pulser_wait_failure_preserves_batch_id(cloud: Cloud) -> None:
 
 @pytest.mark.parametrize(
     ("error", "reason"),
-    [("MemoryError: private detail", "ran out of memory"), ("private detail", "Pasqal Cloud portal")],
+    [
+        ("MemoryError: private detail", "ran out of memory"),
+        ("TimeoutError", "timed out"),
+        ("private detail", "Pasqal Cloud portal"),
+    ],
 )
 def test_pulser_failed_job_diagnostic(cloud: Cloud, error: str, reason: str) -> None:
     """Report only safe categories from the failed program's cached metadata."""
@@ -175,6 +179,7 @@ def test_pulser_failed_job_diagnostic(cloud: Cloud, error: str, reason: str) -> 
     assert reason in message
     assert "private detail" not in message
     assert sum(path.endswith("/jobs/job-a") for _, path, _ in cloud.requests) == 1
+    assert not any(path.endswith("/jobs/job-z") for _, path, _ in cloud.requests)
 
 
 def test_pulser_selected_result_ignores_unrelated_read_failure(cloud: Cloud) -> None:
