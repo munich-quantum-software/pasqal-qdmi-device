@@ -39,13 +39,12 @@ and Schannel on Windows. macOS uses Apple's system curl.
 To select a CA bundle, set `CURL_CA_BUNDLE` to its path. If that variable is
 unset or empty, the device checks `SSL_CERT_FILE`. If both are unset or empty,
 the device looks for a readable system CA bundle on Linux. When it finds no
-bundle, it uses curl's default trust configuration. Depending on
-the TLS backend, curl may also consult a certificate directory or the native
-trust store even when you select a bundle.
+bundle, it uses curl's default trust configuration. Depending on the TLS
+backend, curl may also consult a certificate directory or the native trust store
+even when you select a bundle.
 
-The curl build detects installed zlib, Brotli, Zstd and
-HTTP/2 libraries automatically. Only supported response encodings are advertised
-to servers.
+The curl build detects installed zlib, Brotli, Zstd and HTTP/2 libraries
+automatically. Only supported response encodings are advertised to servers.
 
 Native and source installations receive OpenSSL fixes through the system package
 manager. Portable Linux wheels bundle OpenSSL and other non-platform shared
