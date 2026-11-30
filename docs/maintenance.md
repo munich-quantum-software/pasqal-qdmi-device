@@ -99,6 +99,11 @@ distribution and platform wheels; PyPI publishing uses the `pypi` environment
 and trusted publishing. Publishing a GitHub release triggers the PyPI upload;
 manual workflow runs only build and test the artifacts.
 
+Push the signed release tag while its matching GitHub release is still a draft.
+The CD workflow attaches native C++ archives for Linux, macOS and Windows and
+checksums to the draft after testing a relocated CMake consumer on each
+platform. Verify the assets before publishing the release.
+
 ## Licensing
 
 Project sources use Apache-2.0 WITH LLVM-exception. The `license-tools` hook

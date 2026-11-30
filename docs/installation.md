@@ -81,3 +81,11 @@ The wheel carries the native library and manifest under `pasqal/qdmi/data/lib`
 or `lib64` (`bin` on Windows), with headers and CMake metadata elsewhere under
 `pasqal/qdmi/data`. `pasqal.qdmi` exposes their paths; Python applications use
 the optional `mqt.core.qdmi` API.
+
+## Native CMake package
+
+Download the archive for your platform and its `SHA256SUMS` file from the
+[GitHub release](https://github.com/munich-quantum-software/pasqal-qdmi-device/releases).
+Verify the archive checksum and extract it. Set `CMAKE_PREFIX_PATH` to the
+extracted `pasqal-qdmi-device` directory when configuring a consumer that
+calls `find_package(pasqal-qdmi-device CONFIG REQUIRED)`.
