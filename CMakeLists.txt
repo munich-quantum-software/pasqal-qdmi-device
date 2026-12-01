@@ -21,7 +21,7 @@ cmake_minimum_required(VERSION 3.28...4.5)
 project(
   pasqal-qdmi-device
   LANGUAGES C CXX
-  VERSION 1.2.2
+  VERSION 1.3.0
   DESCRIPTION "Pasqal QDMI Device Implementation")
 
 set(PROJECT_VERSION_PRERELEASE ".dev0")
