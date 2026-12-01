@@ -28,7 +28,6 @@
 
 from __future__ import annotations
 
-import argparse
 import os
 
 import mqt.nox
@@ -73,32 +72,10 @@ def live_tests(session: nox.Session) -> None:
     mqt.nox.tests(session)
 
 
-@nox.session(python="3.14", reuse_venv=True, default=True)
+@nox.session(python="3.14", reuse_venv=True)
 def docs(session: nox.Session) -> None:
-    """Build documentation; pass --live to execute provider-backed notebooks."""
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--live", action="store_true", help="Execute provider-backed notebook examples")
-    parser.add_argument("-b", dest="builder", default="html", help="Sphinx builder")
-    args, posargs = parser.parse_known_args(session.posargs)
-    session.run(
-        "uv",
-        "run",
-        "--locked",
-        "--no-dev",
-        "--group",
-        "docs",
-        "sphinx-build",
-        "-n",
-        "-W",
-        "--keep-going",
-        "-b",
-        args.builder,
-        "docs",
-        f"docs/_build/{args.builder}",
-        *([] if args.live else ["-D", "nb_execution_mode=off"]),
-        *posargs,
-        env={"UV_PROJECT_ENVIRONMENT": session.virtualenv.location},
-    )
+    """Build the documentation."""
+    mqt.nox.docs(session, install_args=["--all-extras"], sphinx_args=["-E", "-W"])
 
 
 if __name__ == "__main__":

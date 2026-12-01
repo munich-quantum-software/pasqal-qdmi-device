@@ -24,3 +24,11 @@ troubleshooting
 maintenance
 development
 ```
+
+```{toctree}
+:maxdepth: 1
+:caption: API reference
+
+C/C++ API reference <native_api>
+Python API reference <python-api/pasqal/qdmi/index>
+```
