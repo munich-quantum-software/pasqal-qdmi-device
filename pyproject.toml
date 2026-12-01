@@ -76,6 +76,7 @@ Issues = "https://github.com/munich-quantum-software/pasqal-qdmi-device/issues"
 dev = [
   { include-group = "build" },
   { include-group = "test" },
+  "mqt-nox~=1.0.2",
   "nox>=2026.10.20",
 ]
 test = [
