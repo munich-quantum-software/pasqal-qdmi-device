@@ -24,6 +24,8 @@ requires = [ "scikit-build-core>=1.1.1" ]
 [project]
 name = "pasqal-qdmi"
 version = "1.2.2.dev0"
+import-names = [ "pasqal.qdmi" ]
+import-namespaces = [ "pasqal" ]
 description = "Pasqal QDMI Device Implementation"
 readme = "README.md"
 license = "Apache-2.0 WITH LLVM-exception"
@@ -49,7 +51,6 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Quantum Computing",
   "Typing :: Typed",
 ]
-dynamic = [ "import-names", "import-namespaces" ]
 
 [[project.authors]]
 name = "Lukas Burgholzer"
