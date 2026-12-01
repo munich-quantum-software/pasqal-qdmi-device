@@ -2,7 +2,7 @@
 ![OS](https://img.shields.io/badge/os-linux%20%7C%20macos%20%7C%20windows-blue?style=flat-square)
 [![License](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue.svg?style=flat-square)](https://github.com/munich-quantum-software/pasqal-qdmi-device/blob/main/LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/munich-quantum-software/pasqal-qdmi-device/ci.yml?branch=main&style=flat-square&logo=github&label=ci)](https://github.com/munich-quantum-software/pasqal-qdmi-device/actions/workflows/ci.yml)
-[![Documentation](https://img.shields.io/readthedocs/pasqal-qdmi-device?logo=readthedocs&style=flat-square)](https://pasqal-qdmi-device.readthedocs.io/en/stable/)
+[![Documentation](https://img.shields.io/readthedocs/pasqal-qdmi-device?logo=readthedocs&style=flat-square)](https://pasqal-qdmi-device.readthedocs.io/stable/)
 
 # Pasqal QDMI Device
 
@@ -26,7 +26,7 @@ API.
   </a>
 </p>
 <p align="center">
-  <a href="https://pasqal-qdmi-device.readthedocs.io/en/stable/">
+  <a href="https://pasqal-qdmi-device.readthedocs.io/stable/">
   <img width="30%" src="https://img.shields.io/badge/documentation-blue?style=for-the-badge&logo=read%20the%20docs" alt="Documentation" />
   </a>
 </p>
@@ -65,19 +65,19 @@ cmake --install build --prefix /path/to/install
 ```
 
 See
-[installation](https://pasqal-qdmi-device.readthedocs.io/en/stable/installation.html)
+[installation](https://pasqal-qdmi-device.readthedocs.io/stable/installation.html)
 for wheel installation and platform support.
 
 ## Where to Start
 
-| I want to...                                          | Read...                                                                                      |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| install the package or build from source              | [Installation](https://pasqal-qdmi-device.readthedocs.io/en/stable/installation.html)        |
-| configure my account and project                      | [Authentication](https://pasqal-qdmi-device.readthedocs.io/en/stable/authentication.html)    |
-| choose a cloud system and understand its capabilities | [Device capabilities](https://pasqal-qdmi-device.readthedocs.io/en/stable/capabilities.html) |
-| submit Pulser sequences and retrieve results          | [Usage](https://pasqal-qdmi-device.readthedocs.io/en/stable/usage.html)                      |
-| diagnose authentication or job failures               | [Troubleshooting](https://pasqal-qdmi-device.readthedocs.io/en/stable/troubleshooting.html)  |
-| develop and test the provider                         | [Development](https://pasqal-qdmi-device.readthedocs.io/en/stable/development.html)          |
+| I want to...                                          | Read...                                                                                   |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| install the package or build from source              | [Installation](https://pasqal-qdmi-device.readthedocs.io/stable/installation.html)        |
+| configure my account and project                      | [Authentication](https://pasqal-qdmi-device.readthedocs.io/stable/authentication.html)    |
+| choose a cloud system and understand its capabilities | [Device capabilities](https://pasqal-qdmi-device.readthedocs.io/stable/capabilities.html) |
+| submit Pulser sequences and retrieve results          | [Usage](https://pasqal-qdmi-device.readthedocs.io/stable/usage.html)                      |
+| diagnose authentication or job failures               | [Troubleshooting](https://pasqal-qdmi-device.readthedocs.io/stable/troubleshooting.html)  |
+| develop and test the provider                         | [Development](https://pasqal-qdmi-device.readthedocs.io/stable/development.html)          |
 
 ## Contributors and Support
 

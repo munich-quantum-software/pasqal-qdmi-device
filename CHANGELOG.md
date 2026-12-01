@@ -17,6 +17,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#22])
+  ([**@denialhaag**])
 - ⬆️ Require CMake 3.28 or newer for source builds ([#41]) ([**@denialhaag**])
 
 ## [1.2.1] - 2026-11-15
@@ -80,12 +82,13 @@ releases may include breaking changes.
 [1.1.0]: https://github.com/munich-quantum-software/pasqal-qdmi-device/releases/tag/v1.1.0
 [1.0.0]: https://github.com/munich-quantum-software/pasqal-qdmi-device/releases/tag/v1.0.0
 
-<!-- Pull requests -->
+<!-- PR links (sorted by PR number in descending order) -->
 
 [#42]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/42
 [#41]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/41
 [#32]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/32
 [#25]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/25
+[#22]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/22
 [#15]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/15
 [#14]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/14
 [#12]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/12
@@ -107,3 +110,4 @@ releases may include breaking changes.
 [Keep a Changelog]: https://keepachangelog.com/en/1.1.0/
 [Common Changelog]: https://common-changelog.org/
 [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
+[munich-quantum-toolkit/workflows]: https://github.com/munich-quantum-toolkit/workflows

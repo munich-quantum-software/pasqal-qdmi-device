@@ -18,7 +18,10 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 # /// script
-# dependencies = ["nox"]
+# dependencies = [
+#   "nox>=2026.10.20",
+#   "mqt-nox~=1.0.2",
+# ]
 # ///
 
 """Python tests, lint and documentation builds."""
@@ -27,9 +30,8 @@ from __future__ import annotations
 
 import argparse
 import os
-import shutil
-import tempfile
 
+import mqt.nox
 import nox
 
 nox.needs_version = ">=2026.10.20"
@@ -40,48 +42,26 @@ PYTHON_ALL_VERSIONS = ["3.11", "3.12", "3.13", "3.14", "3.15"]
 
 @nox.session(reuse_venv=True, default=True)
 def lint(session: nox.Session) -> None:
-    """Run the shared pre-commit checks."""
-    if shutil.which("prek") is None:
-        session.install("prek")
-    session.run("prek", "run", "--all-files", *session.posargs, external=True)
+    """Run the linter."""
+    mqt.nox.lint(session)
 
 
 @nox.session(python=PYTHON_ALL_VERSIONS, reuse_venv=True, default=True)
 def tests(session: nox.Session) -> None:
-    """Test the installed package against local HTTP fixtures."""
-    _run_tests(session)
-
-
-def _run_tests(session: nox.Session, *, minimums: bool = False, live: bool = False) -> None:
-    env = {"UV_PROJECT_ENVIRONMENT": session.virtualenv.location}
-    if not live:
-        env.update(PASQAL_EMAIL="", PASQAL_PASSWORD="", PASQAL_PROJECT_ID="", PASQAL_AUTHFILE="")
-    session.run(
-        "uv",
-        "run",
-        *(["--resolution=lowest-direct"] if minimums else ["--locked"]),
-        "--no-dev",
-        "--group",
-        "test",
-        "pytest",
-        *session.posargs,
-        "--cov-config=pyproject.toml",
-        "-m",
-        "live" if live else "not live",
-        *(["-n", "0"] if live else []),
-        env=env,
-    )
+    """Run the test suite."""
+    session.env.update(PASQAL_EMAIL="", PASQAL_PASSWORD="", PASQAL_PROJECT_ID="", PASQAL_AUTHFILE="")
+    # Keep live tests opt-in even when the caller provides a marker expression.
+    session.posargs.extend(["-m", "not live"])
+    mqt.nox.tests(session)
 
 
 @nox.session(python=PYTHON_ALL_VERSIONS, reuse_venv=True, default=True)
 def minimums(session: nox.Session) -> None:
-    """Test minimum direct dependency versions."""
-    with tempfile.TemporaryDirectory() as directory:
-        lockfile = shutil.move("uv.lock", f"{directory}/uv.lock")
-        try:
-            _run_tests(session, minimums=True)
-        finally:
-            shutil.move(lockfile, "uv.lock")
+    """Test the minimum versions of dependencies."""
+    session.env.update(PASQAL_EMAIL="", PASQAL_PASSWORD="", PASQAL_PROJECT_ID="", PASQAL_AUTHFILE="")
+    # Keep live tests opt-in even when the caller provides a marker expression.
+    session.posargs.extend(["-m", "not live"])
+    mqt.nox.minimums(session)
 
 
 @nox.session(name="live-tests", python="3.14", reuse_venv=True, default=False)
@@ -89,7 +69,8 @@ def live_tests(session: nox.Session) -> None:
     """Run the EMU_FREE integration tests."""
     if not all(os.environ.get(name) for name in ("PASQAL_EMAIL", "PASQAL_PASSWORD", "PASQAL_PROJECT_ID")):
         session.error("EMU_FREE tests require Pasqal credentials")
-    _run_tests(session, live=True)
+    session.posargs.extend(["-m", "live", "-n", "0"])
+    mqt.nox.tests(session)
 
 
 @nox.session(python="3.14", reuse_venv=True, default=True)
