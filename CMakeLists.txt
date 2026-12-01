@@ -16,12 +16,12 @@
 #
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-cmake_minimum_required(VERSION 3.24...4.4)
+cmake_minimum_required(VERSION 3.28...4.5)
 
 project(
   pasqal-qdmi-device
   LANGUAGES C CXX
-  VERSION 1.1.0
+  VERSION 1.2.1
   DESCRIPTION "Pasqal QDMI Device Implementation")
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
