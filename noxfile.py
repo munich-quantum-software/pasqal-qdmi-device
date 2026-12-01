@@ -78,52 +78,29 @@ def live_tests(session: nox.Session) -> None:
 
 @nox.session(python="3.14", reuse_venv=True, default=True)
 def docs(session: nox.Session) -> None:
-    """Build documentation.
-
-    Pass ``--live`` to execute provider-backed notebooks.
-    """
+    """Build documentation; pass --live to execute provider-backed notebooks."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--live", action="store_true", help="Execute provider-backed notebook examples")
-    parser.add_argument("-b", dest="builder", default="html", help="Build target (default: html)")
+    parser.add_argument("-b", dest="builder", default="html", help="Sphinx builder")
     args, posargs = parser.parse_known_args(session.posargs)
-
     session.run(
         "uv",
-        "sync",
+        "run",
         "--locked",
         "--no-dev",
         "--group",
         "docs",
-        *(("--reinstall-package", "pasqal-qdmi") if args.live else ()),
-        "--config-settings-package",
-        f"pasqal-qdmi:wheel.cmake={'true' if args.live else 'false'}",
-        env={"UV_PROJECT_ENVIRONMENT": session.virtualenv.location},
-    )
-    session.run(
-        "cmake",
-        "-S",
-        ".",
-        "-B",
-        "build/docs",
-        "-DBUILD_PASQAL_QDMI_TESTS=OFF",
-        "-DBUILD_PASQAL_QDMI_DOCS=ON",
-    )
-    session.run(
-        "cmake",
-        "--build",
-        "build/docs",
-        "--target",
-        "pasqal-qdmi-device-docs",
-    )
-    session.run(
         "sphinx-build",
-        "-T",
+        "-n",
         "-W",
-        f"-b={args.builder}",
+        "--keep-going",
+        "-b",
+        args.builder,
         "docs",
         f"docs/_build/{args.builder}",
+        *([] if args.live else ["-D", "nb_execution_mode=off"]),
         *posargs,
-        env={"PASQAL_QDMI_LIVE_DOCS": "1" if args.live else "0"},
+        env={"UV_PROJECT_ENVIRONMENT": session.virtualenv.location},
     )
 
 
