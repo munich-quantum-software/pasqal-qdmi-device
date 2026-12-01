@@ -17,6 +17,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#22])
+  ([**@denialhaag**]).
 - ⬆️ Require CMake 3.28 or newer for source builds ([#41]) ([**@denialhaag**])
 
 ## [1.2.1] - 2026-11-15
@@ -82,10 +84,15 @@ releases may include breaking changes.
 
 <!-- Pull requests -->
 
+[munich-quantum-toolkit/workflows]: https://github.com/munich-quantum-toolkit/workflows
+
+<!-- PR links (sorted by PR number in descending order) -->
+
 [#42]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/42
 [#41]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/41
 [#32]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/32
 [#25]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/25
+[#22]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/22
 [#15]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/15
 [#14]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/14
 [#12]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/12
