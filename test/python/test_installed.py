@@ -33,7 +33,7 @@ from pasqal_cloud.backends import RemoteMPSBackend
 from pulser import Pulse, QPUBackend, Sequence
 from pulser.backend import EmulationConfig
 from pulser.backend.default_observables import Occupation
-from pulser.backend.remote import BatchStatus, RemoteResults
+from pulser.backend.remote import BatchStatus, RemoteResults, RemoteResultsError
 from pulser.devices import DigitalAnalogDevice
 from pulser.register import RegisterLayout
 from pulser.register.mappable_reg import MappableRegister
@@ -156,6 +156,30 @@ def test_pulser_wait_failure_preserves_batch_id(cloud: Cloud) -> None:
     recovered = RemoteResults("pasqal-batch:batch-1", QDMIConnection(**session))
     assert recovered.results[0].final_bitstrings == cloud.counters["job-z"]
     assert len(cloud.submissions) == 1
+
+
+@pytest.mark.parametrize(
+    ("error", "reason"),
+    [
+        ("MemoryError: private detail", "ran out of memory"),
+        ("TimeoutError", "timed out"),
+        ("private detail", "Pasqal Cloud portal"),
+    ],
+)
+def test_pulser_failed_job_diagnostic(cloud: Cloud, error: str, reason: str) -> None:
+    """Report only safe categories from the failed program's cached metadata."""
+    connection = QDMIConnection(base_url=cloud.base, token="token", custom3="project")  # ruff: ignore[hardcoded-password-func-arg] - fixture
+    cloud.statuses["job-a"] = "ERROR"
+    cloud.job_errors["job-a"] = [error]
+    results = connection.submit(Sequence.from_abstract_repr(PROGRAMS[0]), job_params=[{"runs": 9}] * 2)
+    selected = RemoteResults(results.batch_id, connection, [results.job_ids[1]])
+    with pytest.raises(RemoteResultsError, match="Results are not available") as raised:
+        _ = selected.results
+    message = str(raised.value.__cause__)
+    assert reason in message
+    assert "private detail" not in message
+    assert sum(path.endswith("/jobs/job-a") for _, path, _ in cloud.requests) == 1
+    assert not any(path.endswith("/jobs/job-z") for _, path, _ in cloud.requests)
 
 
 def test_pulser_selected_result_ignores_unrelated_read_failure(cloud: Cloud) -> None:

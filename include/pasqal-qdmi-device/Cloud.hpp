@@ -82,8 +82,13 @@ enum class JobState : std::uint8_t {
 struct CloudJob {
   std::string batch_id;
   JobState state = JobState::Pending;
+  std::string_view failure_reason;
   std::optional<std::size_t> runs;
   std::optional<std::string> sequence;
+
+  /// Decode the metadata response for the requested job.
+  static CloudJob from_response(const std::string& body,
+                                const std::string& job_id);
 };
 
 struct CloudBatch {

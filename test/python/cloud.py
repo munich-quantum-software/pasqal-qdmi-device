@@ -159,6 +159,7 @@ class CloudHandler(BaseHTTPRequestHandler):
                     "runs": 9,
                     "sequence": s.programs[i],
                     "status": s.statuses[job_id],
+                    "errors": s.job_errors.get(job_id),
                     "project_id": "project",
                     "created_at": "2026-10-20T00:00:00Z",
                     "updated_at": "2026-10-20T00:00:01Z",
@@ -205,6 +206,7 @@ class Cloud:
         self.api = NativeAPI()
         self.job_ids = ["job-z", "job-a"]  # Neither lexical nor completion order.
         self.statuses = dict.fromkeys(self.job_ids, "DONE")
+        self.job_errors: dict[str, list[str]] = {}
         self.counters: dict[str, object] = {"job-z": {"100": 7, "001": 2}, "job-a": {"010": 9}}
         self.programs = list(PROGRAMS)
         self.specs = [{"device_type": "FRESNEL", "specs": SPECS}]

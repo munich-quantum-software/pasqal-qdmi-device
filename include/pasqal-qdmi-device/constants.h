@@ -47,3 +47,7 @@
 /// UTF-8 JSON. Includes capacity, status, emulator and billing flags; no
 /// credentials.
 #define PASQAL_QDMI_DEVICE_PROPERTY_BACKENDMETADATA QDMI_DEVICE_PROPERTY_CUSTOM2
+
+/// UTF-8 JSON object mapping failed program indices to safe diagnostics.
+#define PASQAL_QDMI_DEVICE_JOB_PROPERTY_FAILURE_REASONS                        \
+  QDMI_DEVICE_JOB_PROPERTY_CUSTOM1
