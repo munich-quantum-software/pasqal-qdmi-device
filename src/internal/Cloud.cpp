@@ -43,6 +43,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -63,6 +64,7 @@ constexpr auto AUTH_CLIENT_ID = "PeZvo7Atx7IVv3iel59asJSb4Ig7vuSB";
 constexpr auto AUTH_AUDIENCE = "https://apis.pasqal.cloud/account/api/v1";
 constexpr std::chrono::seconds REQUEST_TIMEOUT{60};
 constexpr std::chrono::seconds CONNECT_TIMEOUT{10};
+constexpr std::chrono::milliseconds READ_RETRY_DELAY{100};
 
 std::string upper(std::string_view text) {
   std::string out(text);
@@ -412,21 +414,48 @@ std::string CloudClient::bearer(Deadline deadline, bool refresh) {
 }
 
 std::string CloudClient::get(const std::string& path, bool authenticated,
-                             Deadline deadline) {
+                             Deadline deadline, ReadRetry retry) {
   cpr::Session session;
+  session.SetHeader(cpr::Header{{"Content-Type", "application/json"}});
+  return get_url(session, config_.base_url + path, authenticated, deadline,
+                 retry);
+}
+
+std::string CloudClient::get_url(cpr::Session& session, const std::string& url,
+                                 bool authenticated, Deadline deadline,
+                                 ReadRetry retry) {
+  using clock = std::chrono::steady_clock;
+  deadline = std::min(deadline.value_or(clock::time_point::max()),
+                      clock::now() + REQUEST_TIMEOUT);
   if (authenticated) {
     session.SetBearer(cpr::Bearer{bearer(deadline)});
   }
-  configure(session, config_.base_url + path, connection_pool_, deadline);
-  session.SetHeader(cpr::Header{{"Content-Type", "application/json"}});
-  auto response = session.Get();
-  if (authenticated && response.error.code == cpr::ErrorCode::OK &&
-      response.status_code == 401) {
-    session.SetBearer(cpr::Bearer{bearer(deadline, true)});
-    configure(session, config_.base_url + path, connection_pool_, deadline);
-    response = session.Get();
+  bool can_refresh = authenticated;
+  while (true) {
+    configure(session, url, connection_pool_, deadline);
+    auto response = session.Get();
+    const auto error = response.error.code;
+    if (can_refresh && error == cpr::ErrorCode::OK &&
+        response.status_code == 401) {
+      can_refresh = false;
+      session.SetBearer(cpr::Bearer{bearer(deadline, true)});
+      continue;
+    }
+    const bool transient =
+        error == cpr::ErrorCode::COULDNT_CONNECT ||
+        error == cpr::ErrorCode::GOT_NOTHING ||
+        error == cpr::ErrorCode::RECV_ERROR ||
+        (error == cpr::ErrorCode::OK &&
+         !response.header.contains("Retry-After") &&
+         (response.status_code == 502 || response.status_code == 503 ||
+          response.status_code == 504));
+    const auto next_attempt = clock::now() + READ_RETRY_DELAY;
+    if (retry == ReadRetry::None || !transient || next_attempt >= *deadline) {
+      return checked(std::move(response));
+    }
+    retry = ReadRetry::None;
+    std::this_thread::sleep_until(next_attempt);
   }
-  return checked(std::move(response));
 }
 
 std::string CloudClient::post(const std::string& path,
@@ -524,10 +553,11 @@ CloudClient::submit_batch(const std::vector<std::string_view>& sequences,
   return id;
 }
 
-CloudBatch CloudClient::batch(const std::string& batch_id, Deadline deadline) {
+CloudBatch CloudClient::batch(const std::string& batch_id, Deadline deadline,
+                              ReadRetry retry) {
   validate_id(batch_id);
-  const auto response =
-      parse_json(get("/core-fast/api/v2/batches/" + batch_id, true, deadline));
+  const auto response = parse_json(
+      get("/core-fast/api/v2/batches/" + batch_id, true, deadline, retry));
   const auto& data = field(response, "data");
   CloudBatch result;
   if (string_field(data, "id") != batch_id) {
@@ -553,10 +583,11 @@ CloudBatch CloudClient::batch(const std::string& batch_id, Deadline deadline) {
   return result;
 }
 
-CloudJob CloudClient::job(const std::string& job_id, Deadline deadline) {
+CloudJob CloudClient::job(const std::string& job_id, Deadline deadline,
+                          ReadRetry retry) {
   validate_id(job_id);
-  const auto response =
-      parse_json(get("/core-fast/api/v2/jobs/" + job_id, true, deadline));
+  const auto response = parse_json(
+      get("/core-fast/api/v2/jobs/" + job_id, true, deadline, retry));
   const auto& data = field(response, "data");
   CloudJob result;
   if (string_field(data, "id") != job_id) {
@@ -619,10 +650,12 @@ void CloudClient::cancel_job(const std::string& job_id) {
 }
 
 std::map<std::string, std::size_t>
-CloudClient::job_counts(const std::string& job_id, Deadline deadline) {
+CloudClient::job_counts(const std::string& job_id, Deadline deadline,
+                        ReadRetry retry) {
   validate_id(job_id);
-  const auto response = parse_json(get(
-      "/core-fast/api/v1/jobs/" + job_id + "/results_link", true, deadline));
+  const auto response =
+      parse_json(get("/core-fast/api/v1/jobs/" + job_id + "/results_link", true,
+                     deadline, retry));
   const auto& data = field(response, "data");
   const auto& link = field(data, "results_link");
   if (!link.is_string()) {
@@ -630,8 +663,8 @@ CloudClient::job_counts(const std::string& job_id, Deadline deadline) {
   }
   // The link is presigned: fetch it without the API bearer token.
   cpr::Session session;
-  configure(session, link.get<std::string>(), connection_pool_, deadline);
-  const auto results = parse_json(checked(session.Get()));
+  const auto results = parse_json(
+      get_url(session, link.get<std::string>(), false, deadline, retry));
   const auto& counter = field(results, "counter");
   if (!counter.is_object() || counter.empty()) {
     throw CloudError(0, "Pasqal result counter is empty");
