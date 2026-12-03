@@ -23,22 +23,17 @@ if(TARGET qdmi::qdmi)
   message(STATUS "QDMI is already available.")
 else()
   # cmake-format: off
-  set(QDMI_VERSION 1.4.0
-      CACHE STRING "QDMI version")
-  # renovate: datasource=github-tags depName=Munich-Quantum-Software-Stack/QDMI
-  set(QDMI_REV "6db03d83ad602aaa9fe928b5c3fc5cce84b10061" # tag=v1.4.0
+  # QDMI source revision.
+  set(QDMI_REV "a980004460f8dc2cbadc4c745333ecf45ac99cc2"
       CACHE STRING "QDMI identifier (tag, branch or commit hash)")
   set(QDMI_REPO_OWNER "Munich-Quantum-Software-Stack"
       CACHE STRING "QDMI repository owner (change when using a fork)")
-  set(INSTALL_QDMI
-      OFF
-      CACHE BOOL "Generate installation instructions for QDMI")
+  set(INSTALL_QDMI OFF CACHE BOOL "Generate installation instructions for QDMI")
   # cmake-format: on
   FetchContent_Declare(
     qdmi
     GIT_REPOSITORY https://github.com/${QDMI_REPO_OWNER}/qdmi.git
-    GIT_TAG ${QDMI_REV}
-    FIND_PACKAGE_ARGS ${QDMI_VERSION})
+    GIT_TAG ${QDMI_REV})
   list(APPEND FETCH_PACKAGES qdmi)
 endif()
 
@@ -142,3 +137,18 @@ endif()
 # CPR and curl use BUILD_SHARED_LIBS to select their library type.
 set(BUILD_SHARED_LIBS OFF)
 FetchContent_MakeAvailable(${FETCH_PACKAGES})
+
+if(BUILD_PASQAL_QDMI_TESTS AND NOT TARGET httplib::httplib)
+  block()
+  foreach(feature IN ITEMS OPENSSL ZLIB BROTLI ZSTD)
+    set(HTTPLIB_USE_${feature}_IF_AVAILABLE OFF)
+  endforeach()
+  # renovate: datasource=github-tags depName=yhirose/cpp-httplib
+  set(HTTPLIB_REV "22a57ffeba9f319d529ae8a1380773eaee591678" # tag=v0.69.0
+  )
+  FetchContent_Declare(
+    httplib URL https://github.com/yhirose/cpp-httplib/archive/${HTTPLIB_REV}.tar.gz
+                EXCLUDE_FROM_ALL SYSTEM)
+  FetchContent_MakeAvailable(httplib)
+  endblock()
+endif()

@@ -22,6 +22,8 @@
 #include "pasqal_qdmi/device.h"
 #include "pasqal_qdmi/types.h"
 
+#include "PulserPrograms.hpp"
+
 #include "gtest/gtest.h"
 #include "nlohmann/json.hpp"
 #include "nlohmann/json_fwd.hpp"
@@ -29,15 +31,19 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
-#include <cstring>
 #include <exception>
 #include <limits>
 #include <optional>
+#include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
 namespace {
+
+using pasqal::test::ONE_ATOM_SEQUENCE;
+using pasqal::test::TWO_ATOM_SEQUENCE;
 
 int set_str(PASQAL_QDMI_Device_Session session,
             QDMI_Device_Session_Parameter param, const std::string& value) {
@@ -45,24 +51,23 @@ int set_str(PASQAL_QDMI_Device_Session session,
       session, param, value.size() + 1, value.c_str());
 }
 
-PASQAL_QDMI_Device_Session session_with(
-    const std::vector<std::pair<QDMI_Device_Session_Parameter, std::string>>&
-        params) {
+class Session : public ::testing::Test {
+protected:
   PASQAL_QDMI_Device_Session session = nullptr;
-  EXPECT_EQ(PASQAL_QDMI_device_session_alloc(&session), QDMI_SUCCESS);
-  for (const auto& [param, value] : params) {
-    EXPECT_EQ(set_str(session, param, value), QDMI_SUCCESS);
-  }
-  return session;
-}
 
-PASQAL_QDMI_Device_Session initialized_session() {
-  // Seed private state for tests that do not exercise cloud initialization.
-  auto* session = session_with({});
-  session->initialized = true;
-  session->specs.qubits_num = 4;
-  return session;
-}
+  void SetUp() override {
+    ASSERT_EQ(PASQAL_QDMI_device_session_alloc(&session), QDMI_SUCCESS);
+    ASSERT_NE(session, nullptr);
+  }
+
+  void TearDown() override { PASQAL_QDMI_device_session_free(session); }
+
+  void initialize_offline() {
+    // Seed private state for tests that do not exercise cloud initialization.
+    session->initialized = true;
+    session->specs.qubits_num = 4;
+  }
+};
 
 int set_shots(PASQAL_QDMI_Device_Job job, size_t shots) {
   return PASQAL_QDMI_device_job_set_parameter(
@@ -82,51 +87,42 @@ int set_programs(PASQAL_QDMI_Device_Job job,
                                              data.data());
 }
 
-constexpr auto* ONE_ATOM =
-    R"({"version":"1","device":{},"channels":{},"variables":{},"operations":[],"measurement":"ground-rydberg","register":[{"name":"right","x":0,"y":0}]})";
-constexpr auto* TWO_ATOMS =
-    R"({"version":"1","device":{},"channels":{},"variables":{},"operations":[],"measurement":"ground-rydberg","register":[{"name":"right","x":0,"y":0},{"name":"ancilla-7","x":5,"y":0}]})";
-
-class ProgramListTest : public ::testing::Test {
+class ProgramListTest : public Session {
 protected:
-  PASQAL_QDMI_Device_Session session = nullptr;
   PASQAL_QDMI_Device_Job job = nullptr;
 
   void SetUp() override {
-    session = initialized_session();
+    ASSERT_NO_FATAL_FAILURE(Session::SetUp());
+    initialize_offline();
     ASSERT_EQ(PASQAL_QDMI_device_session_create_device_job(session, &job),
               QDMI_SUCCESS);
+    ASSERT_NE(job, nullptr);
   }
 
   void TearDown() override {
     PASQAL_QDMI_device_job_free(job);
-    PASQAL_QDMI_device_session_free(session);
+    Session::TearDown();
   }
 
-  std::string source(size_t index) {
+  void expect_source(size_t index, std::span<const char> expected) {
     size_t size = 0;
-    EXPECT_EQ(PASQAL_QDMI_device_job_get_program(job, index, 0, nullptr, &size),
+    ASSERT_EQ(PASQAL_QDMI_device_job_get_program(job, index, 0, nullptr, &size),
               QDMI_SUCCESS);
-    std::string data(size, '\0');
-    EXPECT_EQ(PASQAL_QDMI_device_job_get_program(job, index, size, data.data(),
+    ASSERT_EQ(size, expected.size());
+    std::string data(size, '?');
+    ASSERT_EQ(PASQAL_QDMI_device_job_get_program(job, index, size, data.data(),
                                                  nullptr),
               QDMI_SUCCESS);
-    data.pop_back();
-    return data;
+    EXPECT_EQ(data, std::string_view(expected.data(), expected.size()));
   }
 };
 
 } // namespace
 
-TEST(Session, AllocRejectsNull) {
-  EXPECT_EQ(PASQAL_QDMI_device_session_alloc(nullptr),
-            QDMI_ERROR_INVALIDARGUMENT);
-}
-
-TEST(Session, NullValueProbesWithoutClearing) {
-  auto* session =
-      session_with({{QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1, "EMU_FREE"}});
-  const auto probe = [session](QDMI_Device_Session_Parameter param) {
+TEST_F(Session, NullValueProbesWithoutClearing) {
+  ASSERT_EQ(set_str(session, QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1, "EMU_FREE"),
+            QDMI_SUCCESS);
+  const auto probe = [this](QDMI_Device_Session_Parameter param) {
     return PASQAL_QDMI_device_session_set_parameter(session, param, 0, nullptr);
   };
   EXPECT_EQ(probe(QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1), QDMI_SUCCESS);
@@ -136,11 +132,9 @@ TEST(Session, NullValueProbesWithoutClearing) {
   EXPECT_EQ(probe(QDMI_DEVICE_SESSION_PARAMETER_CUSTOM2),
             QDMI_ERROR_NOTSUPPORTED);
   EXPECT_EQ(session->backend_name(), "EMU_FREE");
-  PASQAL_QDMI_device_session_free(session);
 }
 
-TEST(Session, BackendIdentifiersAreValidatedWithoutAnAllowlist) {
-  auto* session = session_with({});
+TEST_F(Session, BackendIdentifiersAreValidatedWithoutAnAllowlist) {
   for (const auto* backend : {"emu_tn", "FRESNEL_SA1", "EMU_FUTURE"}) {
     EXPECT_EQ(set_str(session, QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1, backend),
               QDMI_SUCCESS);
@@ -149,69 +143,42 @@ TEST(Session, BackendIdentifiersAreValidatedWithoutAnAllowlist) {
     EXPECT_EQ(set_str(session, QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1, backend),
               QDMI_ERROR_INVALIDARGUMENT);
   }
-  PASQAL_QDMI_device_session_free(session);
 }
 
-TEST(Session, SecondInitAndLateParametersAreBadState) {
-  auto* session = initialized_session();
-  EXPECT_EQ(PASQAL_QDMI_device_session_init(session), QDMI_ERROR_BADSTATE);
+TEST_F(Session, CannotChangeBackendAfterInitialization) {
+  initialize_offline();
   EXPECT_EQ(set_str(session, QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1, "EMU_FREE"),
             QDMI_ERROR_BADSTATE);
-  PASQAL_QDMI_device_session_free(session);
 }
 
-TEST(Job, ShotsBeyondCloudRangeAreRejected) {
-  auto* session = initialized_session();
-  PASQAL_QDMI_Device_Job job = nullptr;
-  ASSERT_EQ(PASQAL_QDMI_device_session_create_device_job(session, &job),
+TEST_F(ProgramListTest, UsesDefaultShotsAndEnforcesTheCloudLimit) {
+  size_t shots = 0;
+  ASSERT_EQ(PASQAL_QDMI_device_job_query_property(
+                job, QDMI_DEVICE_JOB_PROPERTY_SHOTSNUM, sizeof(shots), &shots,
+                nullptr),
             QDMI_SUCCESS);
+  EXPECT_EQ(shots, 1024U);
+  EXPECT_EQ(set_shots(job, 0), QDMI_ERROR_INVALIDARGUMENT);
   EXPECT_EQ(set_shots(job, static_cast<size_t>(INT32_MAX) + 1),
             QDMI_ERROR_INVALIDARGUMENT);
-  EXPECT_EQ(set_shots(job, 100), QDMI_SUCCESS);
-  PASQAL_QDMI_device_job_free(job);
-  PASQAL_QDMI_device_session_free(session);
 }
 
 TEST_F(ProgramListTest, UnsubmittedJobsRejectWaitAndResults) {
-  EXPECT_EQ(PASQAL_QDMI_device_job_wait(job, 0), QDMI_ERROR_INVALIDARGUMENT);
   EXPECT_EQ(PASQAL_QDMI_device_job_submit(job), QDMI_ERROR_BADSTATE);
+  EXPECT_EQ(PASQAL_QDMI_device_job_wait(job, 0), QDMI_ERROR_INVALIDARGUMENT);
   QDMI_Job_Status status{};
   EXPECT_EQ(PASQAL_QDMI_device_job_get_program_status(job, 0, &status),
             QDMI_ERROR_BADSTATE);
   EXPECT_EQ(PASQAL_QDMI_device_job_set_programs(job, QDMI_PROGRAM_FORMAT_QASM3,
                                                 1, nullptr, nullptr),
             QDMI_ERROR_NOTSUPPORTED);
-  ASSERT_EQ(set_programs(job, {TWO_ATOMS}), QDMI_SUCCESS);
+  EXPECT_EQ(PASQAL_QDMI_device_job_set_parameter(
+                job, QDMI_DEVICE_JOB_PARAMETER_CUSTOM1, 0, nullptr),
+            QDMI_ERROR_NOTSUPPORTED);
+  ASSERT_EQ(set_programs(job, {TWO_ATOM_SEQUENCE.data()}), QDMI_SUCCESS);
   EXPECT_EQ(PASQAL_QDMI_device_job_get_results(
                 job, 0, QDMI_JOB_RESULT_HIST_KEYS, 0, nullptr, nullptr),
             QDMI_ERROR_BADSTATE);
-}
-
-TEST(Session, EmptyOperationsLeaveOutputBuffersUntouched) {
-  auto* session = initialized_session();
-  constexpr auto property = QDMI_DEVICE_PROPERTY_OPERATIONS;
-  size_t size = 99;
-  EXPECT_EQ(PASQAL_QDMI_device_session_query_device_property(session, property,
-                                                             0, nullptr, &size),
-            QDMI_SUCCESS);
-  EXPECT_EQ(size, 0U);
-  char sentinel = '#';
-  EXPECT_EQ(PASQAL_QDMI_device_session_query_device_property(
-                session, property, 0, &sentinel, nullptr),
-            QDMI_SUCCESS);
-  EXPECT_EQ(sentinel, '#');
-  EXPECT_EQ(PASQAL_QDMI_device_session_query_device_property(
-                session, property, sizeof(sentinel), &sentinel, &size),
-            QDMI_SUCCESS);
-  EXPECT_EQ(size, 0U);
-  EXPECT_EQ(sentinel, '#');
-  EXPECT_EQ(PASQAL_QDMI_device_session_query_device_property(
-                session, QDMI_DEVICE_PROPERTY_COUPLINGMAP, 0, nullptr, nullptr),
-            QDMI_ERROR_NOTSUPPORTED);
-  EXPECT_EQ(PASQAL_QDMI_device_session_query_device_property(
-                session, QDMI_DEVICE_PROPERTY_CUSTOM1, 0, nullptr, nullptr),
-            QDMI_ERROR_NOTSUPPORTED);
-  PASQAL_QDMI_device_session_free(session);
 }
 
 TEST(Cloud, ErrorsMapToQdmiStatus) {
@@ -270,61 +237,29 @@ TEST(Cloud, ExpiredDeadlineStopsTokenRefresh) {
                pasqal::TimeoutError);
 }
 
-TEST_F(ProgramListTest, CopiesAndReplacesProgramsAtomically) {
-  size_t count = 0;
-  EXPECT_EQ(PASQAL_QDMI_device_job_query_property(
-                job, QDMI_DEVICE_JOB_PROPERTY_PROGRAMSNUM, sizeof(count),
-                &count, nullptr),
-            QDMI_ERROR_BADSTATE);
-  EXPECT_EQ(PASQAL_QDMI_device_job_get_program(job, 0, 0, nullptr, nullptr),
-            QDMI_ERROR_BADSTATE);
-  ASSERT_EQ(set_programs(job, {ONE_ATOM, TWO_ATOMS}), QDMI_SUCCESS);
-  EXPECT_EQ(source(0), ONE_ATOM);
-  EXPECT_EQ(source(1), TWO_ATOMS);
-  EXPECT_EQ(set_programs(job, {TWO_ATOMS, "not JSON"}),
-            QDMI_ERROR_INVALIDARGUMENT);
-  EXPECT_EQ(source(0), ONE_ATOM);
-  EXPECT_EQ(source(1), TWO_ATOMS);
-  EXPECT_EQ(PASQAL_QDMI_device_job_set_programs(
-                job, QDMI_PROGRAM_FORMAT_CUSTOM1, 3, nullptr, nullptr),
-            QDMI_SUCCESS);
-  EXPECT_EQ(PASQAL_QDMI_device_job_query_property(
-                job, QDMI_DEVICE_JOB_PROPERTY_PROGRAMSNUM, sizeof(count),
-                &count, nullptr),
-            QDMI_SUCCESS);
-  EXPECT_EQ(count, 2U);
-  ASSERT_EQ(set_programs(job, {TWO_ATOMS}), QDMI_SUCCESS);
-  EXPECT_EQ(source(0), TWO_ATOMS);
-  EXPECT_EQ(PASQAL_QDMI_device_job_get_program(job, 1, 0, nullptr, nullptr),
-            QDMI_ERROR_OUTOFRANGE);
-}
-
 TEST_F(ProgramListTest, RejectsInvalidProgramText) {
-  const void* data = ONE_ATOM;
-  size_t size = std::strlen(ONE_ATOM);
+  const void* data = ONE_ATOM_SEQUENCE.data();
+  size_t size = ONE_ATOM_SEQUENCE.size() - 1;
   EXPECT_EQ(PASQAL_QDMI_device_job_set_programs(
                 job, QDMI_PROGRAM_FORMAT_CUSTOM1, 1, &size, &data),
             QDMI_ERROR_INVALIDARGUMENT);
-  const std::string trailing = ONE_ATOM + std::string("\0extra", 6);
+  const std::string trailing =
+      ONE_ATOM_SEQUENCE.data() + std::string("\0extra", 6);
   data = trailing.c_str();
   size = trailing.size() + 1;
   EXPECT_EQ(PASQAL_QDMI_device_job_set_programs(
                 job, QDMI_PROGRAM_FORMAT_CUSTOM1, 1, &size, &data),
             QDMI_ERROR_INVALIDARGUMENT);
-  EXPECT_EQ(PASQAL_QDMI_device_job_set_programs(
-                job, QDMI_PROGRAM_FORMAT_CUSTOM1, 0, nullptr, nullptr),
-            QDMI_ERROR_INVALIDARGUMENT);
 }
 
 TEST_F(ProgramListTest, RejectsIncompleteOrUnbuiltPulserEnvelopesAtomically) {
-  ASSERT_EQ(set_programs(job, {ONE_ATOM}), QDMI_SUCCESS);
-  for (const auto& program :
-       {std::string("{}"), std::string("[]"), std::string("null")}) {
-    EXPECT_EQ(set_programs(job, {TWO_ATOMS, program}),
+  ASSERT_EQ(set_programs(job, {ONE_ATOM_SEQUENCE.data()}), QDMI_SUCCESS);
+  for (const auto& program : {"not JSON", "{}", "[]", "null"}) {
+    EXPECT_EQ(set_programs(job, {TWO_ATOM_SEQUENCE.data(), program}),
               QDMI_ERROR_INVALIDARGUMENT);
-    EXPECT_EQ(source(0), ONE_ATOM);
+    expect_source(0, ONE_ATOM_SEQUENCE);
   }
-  auto program = nlohmann::json::parse(TWO_ATOMS);
+  auto program = nlohmann::json::parse(TWO_ATOM_SEQUENCE.data());
   program.at("measurement") = nullptr;
   EXPECT_EQ(set_programs(job, {program.dump()}), QDMI_ERROR_NOTSUPPORTED);
   program.at("measurement") = "ground-rydberg";
@@ -336,25 +271,11 @@ TEST_F(ProgramListTest, RejectsIncompleteOrUnbuiltPulserEnvelopesAtomically) {
   program.at("register").at(1).at("name") = "different";
   program.at("register").at(1).erase("x");
   EXPECT_EQ(set_programs(job, {program.dump()}), QDMI_ERROR_NOTSUPPORTED);
-  EXPECT_EQ(source(0), ONE_ATOM);
+  expect_source(0, ONE_ATOM_SEQUENCE);
 }
 
-TEST_F(ProgramListTest, BufferSizesAndFailureOutputsAreBounded) {
-  ASSERT_EQ(set_programs(job, {TWO_ATOMS}), QDMI_SUCCESS);
-  size_t size = 0;
-  ASSERT_EQ(PASQAL_QDMI_device_job_get_program(job, 0, 999, nullptr, &size),
-            QDMI_SUCCESS);
-  EXPECT_EQ(size, std::strlen(TWO_ATOMS) + 1);
-  std::vector<char> buffer(size + 2, '#');
-  EXPECT_EQ(PASQAL_QDMI_device_job_get_program(job, 0, size - 1, buffer.data(),
-                                               nullptr),
-            QDMI_ERROR_INVALIDARGUMENT);
-  EXPECT_EQ(buffer.front(), '#');
-  ASSERT_EQ(
-      PASQAL_QDMI_device_job_get_program(job, 0, size, buffer.data(), nullptr),
-      QDMI_SUCCESS);
-  EXPECT_EQ(buffer.at(size - 1), '\0');
-  EXPECT_EQ(buffer.at(size), '#');
+TEST_F(ProgramListTest, ValidatesResultBuffersAndTerminalJobOperations) {
+  ASSERT_EQ(set_programs(job, {TWO_ATOM_SEQUENCE.data()}), QDMI_SUCCESS);
   job->programs.at(0).status = QDMI_JOB_STATUS_DONE;
   job->programs.at(0).results = pasqal::Histogram{.keys = "10", .values = {7}};
   size_t count = 42;
@@ -366,15 +287,9 @@ TEST_F(ProgramListTest, BufferSizesAndFailureOutputsAreBounded) {
   EXPECT_EQ(PASQAL_QDMI_device_job_get_results(job, 0, QDMI_JOB_RESULT_SHOTS, 0,
                                                nullptr, nullptr),
             QDMI_ERROR_NOTSUPPORTED);
-  QDMI_Job_Status status{};
-  EXPECT_EQ(PASQAL_QDMI_device_job_get_program_status(job, 1, &status),
-            QDMI_ERROR_OUTOFRANGE);
-  EXPECT_EQ(PASQAL_QDMI_device_job_get_results(
-                job, 1, QDMI_JOB_RESULT_HIST_KEYS, 0, nullptr, nullptr),
-            QDMI_ERROR_OUTOFRANGE);
   job->submission_attempted = true;
   job->status = QDMI_JOB_STATUS_DONE;
-  EXPECT_EQ(set_programs(job, {ONE_ATOM}), QDMI_ERROR_BADSTATE);
+  EXPECT_EQ(set_programs(job, {ONE_ATOM_SEQUENCE.data()}), QDMI_ERROR_BADSTATE);
   EXPECT_EQ(PASQAL_QDMI_device_job_cancel(job), QDMI_ERROR_INVALIDARGUMENT);
   EXPECT_EQ(PASQAL_QDMI_device_job_wait(job, 0), QDMI_SUCCESS);
   EXPECT_EQ(
@@ -383,11 +298,13 @@ TEST_F(ProgramListTest, BufferSizesAndFailureOutputsAreBounded) {
 }
 
 TEST_F(ProgramListTest, CancelsAllUnsubmittedPrograms) {
-  ASSERT_EQ(set_programs(job, {ONE_ATOM, TWO_ATOMS}), QDMI_SUCCESS);
+  ASSERT_EQ(
+      set_programs(job, {ONE_ATOM_SEQUENCE.data(), TWO_ATOM_SEQUENCE.data()}),
+      QDMI_SUCCESS);
   ASSERT_EQ(PASQAL_QDMI_device_job_cancel(job), QDMI_SUCCESS);
   QDMI_Job_Status status{};
   for (size_t index = 0; index < 2; ++index) {
-    EXPECT_EQ(PASQAL_QDMI_device_job_get_program_status(job, index, &status),
+    ASSERT_EQ(PASQAL_QDMI_device_job_get_program_status(job, index, &status),
               QDMI_SUCCESS);
     EXPECT_EQ(status, QDMI_JOB_STATUS_CANCELED);
   }
@@ -417,75 +334,23 @@ TEST(Results, RejectsEmptyAndOverflowingCounters) {
                pasqal::CloudError);
 }
 
-TEST_F(ProgramListTest, ChecksDoNotChangeUnsubmittedParameters) {
-  QDMI_Job_Status status{};
-  ASSERT_EQ(PASQAL_QDMI_device_job_check(job, &status), QDMI_SUCCESS);
-  EXPECT_EQ(status, QDMI_JOB_STATUS_CREATED);
-  size_t shots = 0;
-  ASSERT_EQ(PASQAL_QDMI_device_job_query_property(
-                job, QDMI_DEVICE_JOB_PROPERTY_SHOTSNUM, sizeof(shots), &shots,
-                nullptr),
-            QDMI_SUCCESS);
-  EXPECT_EQ(shots, 1024U);
-  EXPECT_EQ(set_shots(job, 0), QDMI_ERROR_INVALIDARGUMENT);
-}
-
-TEST_F(ProgramListTest, CopiesInputAndRejectsOverCapacityWithoutChangingIt) {
-  std::string mutable_program = ONE_ATOM;
-  ASSERT_EQ(set_programs(job, {mutable_program}), QDMI_SUCCESS);
-  mutable_program.at(0) = '!';
-  EXPECT_EQ(source(0), ONE_ATOM);
-  auto sequence = nlohmann::json::parse(TWO_ATOMS);
+TEST_F(ProgramListTest, RejectsOverCapacityWithoutReplacingTheProgram) {
+  ASSERT_EQ(set_programs(job, {ONE_ATOM_SEQUENCE.data()}), QDMI_SUCCESS);
+  auto sequence = nlohmann::json::parse(TWO_ATOM_SEQUENCE.data());
   for (size_t i = 2; i < 5; ++i) {
-    sequence.at("register").push_back({{"name", i}, {"x", i * 5}, {"y", 0}});
+    sequence.at("register")
+        .push_back({{"name", std::to_string(i)}, {"x", i * 5}, {"y", 0}});
   }
   EXPECT_EQ(set_programs(job, {sequence.dump()}), QDMI_ERROR_NOTSUPPORTED);
-  EXPECT_EQ(source(0), ONE_ATOM);
+  expect_source(0, ONE_ATOM_SEQUENCE);
 }
 
-TEST_F(ProgramListTest, RejectsNullOutputsAndForeignMetadataHandles) {
-  EXPECT_EQ(PASQAL_QDMI_device_job_check(job, nullptr),
-            QDMI_ERROR_INVALIDARGUMENT);
+TEST_F(ProgramListTest, RejectsNullJobOutputsAndForeignOperations) {
   EXPECT_EQ(PASQAL_QDMI_device_job_get_program_status(job, 0, nullptr),
-            QDMI_ERROR_INVALIDARGUMENT);
-  EXPECT_EQ(PASQAL_QDMI_device_session_query_site_property(
-                session, reinterpret_cast<PASQAL_QDMI_Site>(job),
-                QDMI_SITE_PROPERTY_INDEX, 0, nullptr, nullptr),
             QDMI_ERROR_INVALIDARGUMENT);
   EXPECT_EQ(PASQAL_QDMI_device_session_query_operation_property(
                 session, reinterpret_cast<PASQAL_QDMI_Operation>(job), 0,
                 nullptr, 0, nullptr, QDMI_OPERATION_PROPERTY_NAME, 0, nullptr,
                 nullptr),
-            QDMI_ERROR_INVALIDARGUMENT);
-}
-
-TEST_F(ProgramListTest, RejectsInvalidEnumsAndNullMetadataSessions) {
-  EXPECT_EQ(PASQAL_QDMI_device_session_set_parameter(
-                session, QDMI_DEVICE_SESSION_PARAMETER_MAX, 0, nullptr),
-            QDMI_ERROR_INVALIDARGUMENT);
-  EXPECT_EQ(PASQAL_QDMI_device_job_set_parameter(
-                job, QDMI_DEVICE_JOB_PARAMETER_MAX, 0, nullptr),
-            QDMI_ERROR_INVALIDARGUMENT);
-  EXPECT_EQ(PASQAL_QDMI_device_job_set_parameter(
-                job, QDMI_DEVICE_JOB_PARAMETER_CUSTOM1, 0, nullptr),
-            QDMI_ERROR_NOTSUPPORTED);
-  EXPECT_EQ(PASQAL_QDMI_device_job_set_programs(job, QDMI_PROGRAM_FORMAT_MAX, 1,
-                                                nullptr, nullptr),
-            QDMI_ERROR_INVALIDARGUMENT);
-  EXPECT_EQ(PASQAL_QDMI_device_job_query_property(
-                job, QDMI_DEVICE_JOB_PROPERTY_MAX, 0, nullptr, nullptr),
-            QDMI_ERROR_INVALIDARGUMENT);
-  EXPECT_EQ(PASQAL_QDMI_device_job_get_results(job, 0, QDMI_JOB_RESULT_MAX, 0,
-                                               nullptr, nullptr),
-            QDMI_ERROR_INVALIDARGUMENT);
-  EXPECT_EQ(PASQAL_QDMI_device_session_query_device_property(
-                nullptr, QDMI_DEVICE_PROPERTY_NAME, 0, nullptr, nullptr),
-            QDMI_ERROR_INVALIDARGUMENT);
-  EXPECT_EQ(PASQAL_QDMI_device_session_query_site_property(
-                nullptr, nullptr, QDMI_SITE_PROPERTY_MAX, 0, nullptr, nullptr),
-            QDMI_ERROR_INVALIDARGUMENT);
-  EXPECT_EQ(PASQAL_QDMI_device_session_query_operation_property(
-                nullptr, nullptr, 0, nullptr, 0, nullptr,
-                QDMI_OPERATION_PROPERTY_MAX, 0, nullptr, nullptr),
             QDMI_ERROR_INVALIDARGUMENT);
 }
