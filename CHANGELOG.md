@@ -13,66 +13,68 @@ releases may include breaking changes.
 ### Added
 
 - 🧪 Run the shared QDMI conformance checks against the Pasqal loopback fixture
-  ([#21]) ([**@marcelwa**], [**@burgholzer**]).
+  ([#21]) ([**@marcelwa**], [**@burgholzer**])
 - 📦 Provide Windows ARM64 wheels for the Pasqal QDMI device ([#42])
-  ([**@burgholzer**]).
+  ([**@burgholzer**])
 
 ### Changed
 
+- ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#22])
+  ([**@denialhaag**])
 - ⬆️ Require CMake 3.28 or newer for source builds ([#41]) ([**@denialhaag**])
 
 ## [1.2.1] - 2026-11-15
 
 ### Changed
 
-- ⬆️ Update MQT Core to 4.2.1 ([#32]) ([**@marcelwa**], [**@burgholzer**]).
-- ⬆️ Require Python 3.11.5 or newer ([#32]) ([**@burgholzer**]).
+- ⬆️ Update MQT Core to 4.2.1 ([#32]) ([**@marcelwa**], [**@burgholzer**])
+- ⬆️ Require Python 3.11.5 or newer ([#32]) ([**@burgholzer**])
 
 ## [1.2.0] - 2026-11-10
 
 ### Changed
 
-- ⬆️ Update MQT Core to 4.2.0 ([#25]) ([**@denialhaag**]).
+- ⬆️ Update MQT Core to 4.2.0 ([#25]) ([**@denialhaag**])
 
 ## [1.1.0] - 2026-11-02
 
 ### Added
 
-- 🚨 Set up clang-tidy for C++ static analysis ([#12]) ([**@denialhaag**]).
+- 🚨 Set up clang-tidy for C++ static analysis ([#12]) ([**@denialhaag**])
 - ✨ Expose regular QDMI sites for the selected backend's atom capacity, indexed
-  by program register order ([#15]) ([**@denialhaag**]).
+  by program register order ([#15]) ([**@denialhaag**])
 
 ### Changed
 
-- ♻️ Rename the `core` extra to `mqt-core` ([#14]) ([**@denialhaag**]).
+- ♻️ Rename the `core` extra to `mqt-core` ([#14]) ([**@denialhaag**])
 
 ## [1.0.0] - 2026-10-27
 
 ### Added
 
 - ✨ Add a Pulser remote connection for `QPUBackend` ([#2])
-  ([**@awennersteen**]).
+  ([**@awennersteen**])
 
 ### Changed
 
 - 📚 Document installation from PyPI and link to the hosted documentation ([#5])
-  ([**@burgholzer**]).
+  ([**@burgholzer**])
 - ⚡️ Serialize repeated concrete Pulser sequences once per batch ([#3])
-  ([**@burgholzer**]).
+  ([**@burgholzer**])
 - ⚡️ Avoid rescanning batches during indexed status and result reads ([#3])
-  ([**@burgholzer**]).
-- ⬆️ Require uv 0.13.4 for development ([#1]) ([**@denialhaag**]).
+  ([**@burgholzer**])
+- ⬆️ Require uv 0.13.4 for development ([#1]) ([**@denialhaag**])
 
 ### Fixed
 
 - 🐛 Limit concurrent cloud tests across CI runs to respect EMU_FREE capacity
-  ([#9]) ([**@burgholzer**]).
+  ([#9]) ([**@burgholzer**])
 - 🐛 Use GitHub CI for credentialed PR documentation builds ([#5])
-  ([**@burgholzer**]).
+  ([**@burgholzer**])
 - 🐛 Propagate Windows macro protection to native unit tests ([#5])
-  ([**@burgholzer**]).
+  ([**@burgholzer**])
 - 🐛 Enable PyPI uploads when a GitHub release is published ([#5])
-  ([**@burgholzer**]).
+  ([**@burgholzer**])
 
 <!-- Versions -->
 
@@ -82,12 +84,13 @@ releases may include breaking changes.
 [1.1.0]: https://github.com/munich-quantum-software/pasqal-qdmi-device/releases/tag/v1.1.0
 [1.0.0]: https://github.com/munich-quantum-software/pasqal-qdmi-device/releases/tag/v1.0.0
 
-<!-- Pull requests -->
+<!-- PR links (sorted by PR number in descending order) -->
 
 [#42]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/42
 [#41]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/41
 [#32]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/32
 [#25]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/25
+[#22]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/22
 [#21]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/21
 [#15]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/15
 [#14]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/14
@@ -110,3 +113,4 @@ releases may include breaking changes.
 [Keep a Changelog]: https://keepachangelog.com/en/1.1.0/
 [Common Changelog]: https://common-changelog.org/
 [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
+[munich-quantum-toolkit/workflows]: https://github.com/munich-quantum-toolkit/workflows
