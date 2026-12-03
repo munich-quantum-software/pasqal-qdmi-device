@@ -23,7 +23,8 @@ if(TARGET qdmi::qdmi)
   message(STATUS "QDMI is already available.")
 else()
   # cmake-format: off
-  set(QDMI_REV "c1641e5da1ce44ad44d70513662d18ddfb5452ef" # QDMI device conformance tests
+  # QDMI source revision.
+  set(QDMI_REV "c1641e5da1ce44ad44d70513662d18ddfb5452ef"
       CACHE STRING "QDMI identifier (tag, branch or commit hash)")
   set(QDMI_REPO_OWNER "Munich-Quantum-Software-Stack"
       CACHE STRING "QDMI repository owner (change when using a fork)")

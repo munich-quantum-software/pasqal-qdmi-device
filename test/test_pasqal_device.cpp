@@ -51,10 +51,7 @@ protected:
 class DeviceConformanceTest : public DeviceMetadataTest {
 protected:
   void SetUp() override {
-    DeviceMetadataTest::SetUp();
-    if (HasFatalFailure()) {
-      return;
-    }
+    ASSERT_NO_FATAL_FAILURE(DeviceMetadataTest::SetUp());
 
     const auto route = [this](const char* path, std::string_view body) {
       server_.Get(path, [body](const auto&, auto& response) {
@@ -126,8 +123,8 @@ private:
 
 TEST_F(DeviceConformanceTest, Conforms) {
   qdmi::conformance::check_device(session, QDMI_PROGRAM_FORMAT_CUSTOM1,
-                                  pasqal::test::ONE_ATOM,
-                                  pasqal::test::TWO_ATOMS);
+                                  pasqal::test::ONE_ATOM_SEQUENCE,
+                                  pasqal::test::TWO_ATOM_SEQUENCE);
   for (const auto property : {
            QDMI_DEVICE_PROPERTY_ID,
            QDMI_DEVICE_PROPERTY_STATUS,
@@ -142,7 +139,7 @@ TEST_F(DeviceConformanceTest, Conforms) {
               QDMI_SUCCESS);
   }
   size_t operations_size = 1;
-  EXPECT_EQ(PASQAL_QDMI_device_session_query_device_property(
+  ASSERT_EQ(PASQAL_QDMI_device_session_query_device_property(
                 session, QDMI_DEVICE_PROPERTY_OPERATIONS, 0, nullptr,
                 &operations_size),
             QDMI_SUCCESS);
@@ -155,7 +152,7 @@ TEST_F(DeviceConformanceTest, Conforms) {
 TEST_F(DeviceMetadataTest, ProvidesLiveCapacity) {
   ASSERT_EQ(PASQAL_QDMI_device_session_init(session), QDMI_SUCCESS);
   size_t capacity = 0;
-  EXPECT_EQ(PASQAL_QDMI_device_session_query_device_property(
+  ASSERT_EQ(PASQAL_QDMI_device_session_query_device_property(
                 session, QDMI_DEVICE_PROPERTY_QUBITSNUM, sizeof(capacity),
                 &capacity, nullptr),
             QDMI_SUCCESS);

@@ -21,7 +21,7 @@ minimums in a separate Linux job. Wheel and release builds test local fixtures.
 
 The shared QDMI conformance checks cover metadata and pre-submission job
 behavior against an in-process loopback HTTP fixture. Select them with
-`ctest --test-dir build/release -L qdmi-conformance`.
+`ctest --preset release -R DeviceConformance`.
 
 On Linux, collect native coverage with the instrumented build:
 

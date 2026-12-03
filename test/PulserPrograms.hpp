@@ -22,9 +22,9 @@
 
 namespace pasqal::test {
 
-inline constexpr auto ONE_ATOM = std::to_array(
+inline constexpr auto ONE_ATOM_SEQUENCE = std::to_array(
     R"({"version":"1","device":{},"channels":{},"variables":{},"operations":[],"measurement":"ground-rydberg","register":[{"name":"right","x":0,"y":0}]})");
-inline constexpr auto TWO_ATOMS = std::to_array(
+inline constexpr auto TWO_ATOM_SEQUENCE = std::to_array(
     R"({"version":"1","device":{},"channels":{},"variables":{},"operations":[],"measurement":"ground-rydberg","register":[{"name":"right","x":0,"y":0},{"name":"ancilla-7","x":5,"y":0}]})");
 
 } // namespace pasqal::test
