@@ -66,12 +66,6 @@ set(CMAKE_VERIFY_INTERFACE_HEADER_SETS
 
 set(QDMI_PREFIX "PASQAL")
 
-option(BUILD_QDMI_DEVICE_DOCS "Build only the C/C++ API documentation" OFF)
-if(BUILD_QDMI_DEVICE_DOCS)
-  set(QDMI_DOCS_PUBLIC_HEADERS "include/pasqal-qdmi-device/constants.h")
-  add_subdirectory(docs)
-  return()
-endif()
 set(PASQAL_QDMI_DEVICE_ID
     "pasqal.default"
     CACHE STRING "Stable identifier for the Pasqal QDMI Device")
