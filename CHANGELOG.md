@@ -13,7 +13,7 @@ releases may include breaking changes.
 ### Added
 
 - 📦 Provide Windows ARM64 wheels for the Pasqal QDMI device ([#42])
-  ([**@burgholzer**]).
+  ([**@burgholzer**])
 
 ### Changed
 
@@ -25,54 +25,54 @@ releases may include breaking changes.
 
 ### Changed
 
-- ⬆️ Update MQT Core to 4.2.1 ([#32]) ([**@marcelwa**], [**@burgholzer**]).
-- ⬆️ Require Python 3.11.5 or newer ([#32]) ([**@burgholzer**]).
+- ⬆️ Update MQT Core to 4.2.1 ([#32]) ([**@marcelwa**], [**@burgholzer**])
+- ⬆️ Require Python 3.11.5 or newer ([#32]) ([**@burgholzer**])
 
 ## [1.2.0] - 2026-11-10
 
 ### Changed
 
-- ⬆️ Update MQT Core to 4.2.0 ([#25]) ([**@denialhaag**]).
+- ⬆️ Update MQT Core to 4.2.0 ([#25]) ([**@denialhaag**])
 
 ## [1.1.0] - 2026-11-02
 
 ### Added
 
-- 🚨 Set up clang-tidy for C++ static analysis ([#12]) ([**@denialhaag**]).
+- 🚨 Set up clang-tidy for C++ static analysis ([#12]) ([**@denialhaag**])
 - ✨ Expose regular QDMI sites for the selected backend's atom capacity, indexed
-  by program register order ([#15]) ([**@denialhaag**]).
+  by program register order ([#15]) ([**@denialhaag**])
 
 ### Changed
 
-- ♻️ Rename the `core` extra to `mqt-core` ([#14]) ([**@denialhaag**]).
+- ♻️ Rename the `core` extra to `mqt-core` ([#14]) ([**@denialhaag**])
 
 ## [1.0.0] - 2026-10-27
 
 ### Added
 
 - ✨ Add a Pulser remote connection for `QPUBackend` ([#2])
-  ([**@awennersteen**]).
+  ([**@awennersteen**])
 
 ### Changed
 
 - 📚 Document installation from PyPI and link to the hosted documentation ([#5])
-  ([**@burgholzer**]).
+  ([**@burgholzer**])
 - ⚡️ Serialize repeated concrete Pulser sequences once per batch ([#3])
-  ([**@burgholzer**]).
+  ([**@burgholzer**])
 - ⚡️ Avoid rescanning batches during indexed status and result reads ([#3])
-  ([**@burgholzer**]).
-- ⬆️ Require uv 0.13.4 for development ([#1]) ([**@denialhaag**]).
+  ([**@burgholzer**])
+- ⬆️ Require uv 0.13.4 for development ([#1]) ([**@denialhaag**])
 
 ### Fixed
 
 - 🐛 Limit concurrent cloud tests across CI runs to respect EMU_FREE capacity
-  ([#9]) ([**@burgholzer**]).
+  ([#9]) ([**@burgholzer**])
 - 🐛 Use GitHub CI for credentialed PR documentation builds ([#5])
-  ([**@burgholzer**]).
+  ([**@burgholzer**])
 - 🐛 Propagate Windows macro protection to native unit tests ([#5])
-  ([**@burgholzer**]).
+  ([**@burgholzer**])
 - 🐛 Enable PyPI uploads when a GitHub release is published ([#5])
-  ([**@burgholzer**]).
+  ([**@burgholzer**])
 
 <!-- Versions -->
 
