@@ -75,7 +75,7 @@ def live_tests(session: nox.Session) -> None:
 @nox.session(python="3.14", reuse_venv=True)
 def docs(session: nox.Session) -> None:
     """Build the documentation."""
-    mqt.nox.docs(session, install_args=["--all-extras"], sphinx_args=["-E", "-W"])
+    mqt.nox.docs(session, sphinx_args=["-E", "-W"])
 
 
 if __name__ == "__main__":
