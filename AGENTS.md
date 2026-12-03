@@ -28,6 +28,10 @@ release and documentation setup.
   before changing code or weakening an assertion.
 - Use short sentences and established terms. Document the current design,
   contracts and useful examples; keep review history out of product docs.
+- Group related changes in a concise changelog entry about user-visible
+  behavior. Include the PR and every human contributor as
+  `([#123]) ([**@username**])` and define their links at the bottom of
+  `CHANGELOG.md`. Omit the trailing period after the contributor links.
 - Use `///` for Doxygen and `//` for ordinary C++ comments. Follow configured
   formatting, lint, typing and license-header checks.
 - Keep exploratory scripts, machine setup and task reports outside the checkout.
