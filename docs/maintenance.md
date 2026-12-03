@@ -75,17 +75,15 @@ consume credits and are not used by the test suite.
 
 ## Documentation
 
-Build HTML with `uvx nox --non-interactive -s docs`. It installs the provider,
-MQT Core and Pulser and renders the end-to-end example without execution. Use
-`uvx nox --non-interactive -s docs -- --live` to execute the EMU_FREE example.
-Successful notebook executions are cached; errors and Sphinx warnings fail the
-build. Clear `docs/_build/.jupyter_cache` to force execution after changing
-credentials. A fresh execution submits one small EMU_FREE batch.
+Install `uv` and put Doxygen 1.15+ on `PATH`. Edit guides in `docs/` and API
+docs in public headers and docstrings.
 
-Read the Docs builds the default branch and pull requests with
-`.readthedocs.yaml`, Python 3.14 and the same Nox command. These builds need no
-cloud credentials. Notebook execution is a local opt-in. Inspect rendered pages
-with Chrome DevTools after layout changes.
+- Build HTML in `docs/_build/html/` with `uvx nox --non-interactive -s docs`.
+- Preview locally with `uvx nox -s docs`.
+- Check links with `uvx nox -s docs -- -b linkcheck`.
+
+MyST cells run during the build. Tag cells that need credentials or Slurm with
+`:tags: [skip-execution]`.
 
 ## Releases
 

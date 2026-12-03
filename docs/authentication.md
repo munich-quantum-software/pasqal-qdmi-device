@@ -1,3 +1,11 @@
+---
+file_format: mystnb
+kernelspec:
+  name: python3
+language_info:
+  name: python
+---
+
 # Authentication
 
 Use your Pasqal Cloud account email, password and project UUID. The provider
@@ -17,7 +25,9 @@ Set these once in your application or development environment:
 
 You can then open a session without repeating credentials:
 
-```python
+```{code-cell} ipython3
+:tags: [skip-execution]
+
 from mqt.core.qdmi import builtin_driver
 
 device = builtin_driver.open_device("pasqal.emu-free")
@@ -30,7 +40,9 @@ these same variables; see [service setup](maintenance.md#credentials).
 
 ## Core session parameters
 
-```python
+```{code-cell} ipython3
+:tags: [skip-execution]
+
 from mqt.core.qdmi import builtin_driver
 
 device = builtin_driver.open_device(
@@ -72,6 +84,8 @@ password=YOUR_PASSWORD
 project_id=YOUR_PROJECT_UUID
 ```
 
-```python
+```{code-cell} ipython3
+:tags: [skip-execution]
+
 device = builtin_driver.open_device("pasqal.emu-free", auth_file=auth_path)
 ```

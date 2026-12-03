@@ -101,7 +101,7 @@ class QDMIConnection(RemoteConnection):
             **kwargs (Any): Nonempty `job_params`; other submission arguments are unsupported.
 
         Returns:
-            (RemoteResults): Results of the submitted batch.
+            Results of the submitted batch.
 
         Raises:
             NotImplementedError: If an open/existing batch or unsupported submission argument is requested.

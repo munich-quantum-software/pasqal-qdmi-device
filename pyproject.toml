@@ -88,12 +88,15 @@ test = [
   "pytest-xdist>=3.8",
 ]
 docs = [
+  "cmake>=3.28",
   "furo>=2025.12.19",
   "mqt-core>=4.2.1",
   "myst-nb>=1.4",
   "pulser>=1.9.1",
   "sphinx>=9.0.4",
+  "sphinx-autoapi>=3.6.1",
   "sphinx-copybutton>=0.5.2",
+  "sphinx-design>=0.7",
 ]
 build = [ "scikit-build-core>=1.1.1" ]
 
@@ -112,7 +115,6 @@ version = "CMakeLists.txt"
 BUILD_PASQAL_QDMI_TESTS = "OFF"
 
 [tool.scikit-build.sdist]
-include = [ "python/pasqal/qdmi/_version.py" ]
 exclude = [
   "**/docs",
   "**/test",
@@ -126,12 +128,6 @@ install-dir = "pasqal/qdmi/data"
 
 [tool.scikit-build.install]
 components = [ "pasqal-qdmi-device_Runtime", "pasqal-qdmi-device_Development" ]
-
-[[tool.scikit-build.generate]]
-path = "pasqal/qdmi/_version.py"
-template = '''
-version = "${version}"
-'''
 
 
 [tool.uv]

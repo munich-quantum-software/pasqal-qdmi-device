@@ -65,6 +65,7 @@ set(CMAKE_VERIFY_INTERFACE_HEADER_SETS
     CACHE BOOL "Verify interface header sets" FORCE)
 
 set(QDMI_PREFIX "PASQAL")
+
 set(PASQAL_QDMI_DEVICE_ID
     "pasqal.default"
     CACHE STRING "Stable identifier for the Pasqal QDMI Device")
