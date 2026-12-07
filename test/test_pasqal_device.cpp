@@ -101,7 +101,7 @@ protected:
     }
     ASSERT_EQ(set_parameter(QDMI_DEVICE_SESSION_PARAMETER_TOKEN, "token"),
               QDMI_SUCCESS);
-    ASSERT_EQ(set_parameter(QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1, "EMU_FREE"),
+    ASSERT_EQ(set_parameter(QDMI_DEVICE_SESSION_PARAMETER_BACKEND, "EMU_FREE"),
               QDMI_SUCCESS);
     ASSERT_EQ(PASQAL_QDMI_device_session_init(session), QDMI_SUCCESS);
   }

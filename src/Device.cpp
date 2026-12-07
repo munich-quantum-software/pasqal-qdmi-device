@@ -501,7 +501,8 @@ int PASQAL_QDMI_device_session_set_parameter(
   case QDMI_DEVICE_SESSION_PARAMETER_PASSWORD:
     field = &session->password;
     break;
-  case QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1:
+  case QDMI_DEVICE_SESSION_PARAMETER_BACKEND:
+  case PASQAL_QDMI_DEVICE_SESSION_PARAMETER_BACKEND:
     field = &session->backend;
     break;
   case QDMI_DEVICE_SESSION_PARAMETER_CUSTOM3:
@@ -521,8 +522,7 @@ int PASQAL_QDMI_device_session_set_parameter(
     if (!text) {
       return QDMI_ERROR_INVALIDARGUMENT;
     }
-    if (param == QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1 &&
-        !pasqal::is_cloud_id(*text)) {
+    if (field == &session->backend && !pasqal::is_cloud_id(*text)) {
       return QDMI_ERROR_INVALIDARGUMENT;
     }
     *field = std::move(text);
