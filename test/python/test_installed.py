@@ -55,7 +55,7 @@ def open_device(cloud: Cloud) -> Device:
         "pasqal.emu-free",
         base_url=cloud.base,
         token="token",  # ruff: ignore[hardcoded-password-func-arg] - local fixture credential
-        custom3="project",
+        project_id="project",
     )
 
 
@@ -103,7 +103,7 @@ def test_pulser_connection_round_trip(cloud: Cloud) -> None:
     """Query atom slots, build mapped programs and retrieve ordered Pulser results."""
     cloud.device["max_atom_num"] = 6
     cloud.specs = [{"device_type": "FRESNEL", "specs": DigitalAnalogDevice.to_abstract_repr()}]
-    session: QDMISessionParameters = {"base_url": cloud.base, "token": "token", "custom3": "project"}
+    session: QDMISessionParameters = {"base_url": cloud.base, "token": "token", "project_id": "project"}
     connection = QDMIConnection(**session)
     device = connection.device
     assert len(device.sites()) == device.qubits_num() == 6
@@ -124,6 +124,7 @@ def test_pulser_connection_round_trip(cloud: Cloud) -> None:
         built = sequence.build(**param["variables"])
         built.measure("ground-rydberg")
         assert json.loads(submitted) == json.loads(built.to_abstract_repr())
+    assert cloud.submissions[0]["project_id"] == "project"
     assert cloud.submissions[0]["jobs"] == [{"sequence": source, "runs": 9} for source in cloud.programs]
     fresh = RemoteResults(results.batch_id, QDMIConnection(**session))
     assert fresh.job_ids == ["pasqal-batch:batch-1#0", "pasqal-batch:batch-1#1"]
@@ -135,7 +136,7 @@ def test_pulser_connection_round_trip(cloud: Cloud) -> None:
 
 def test_pulser_connection_rejects_unsupported_submissions(cloud: Cloud) -> None:
     """Reject emulator overrides and empty jobs before creating a batch."""
-    connection = QDMIConnection(base_url=cloud.base, token="token", custom3="project")  # ruff: ignore[hardcoded-password-func-arg] - fixture
+    connection = QDMIConnection(base_url=cloud.base, token="token", project_id="project")  # ruff: ignore[hardcoded-password-func-arg] - fixture
     sequence = Sequence.from_abstract_repr(PROGRAMS[0])
     with pytest.raises(NotImplementedError, match="Unsupported Pulser submission arguments"):
         RemoteMPSBackend(sequence, connection).run([{"runs": 9}])
@@ -146,7 +147,7 @@ def test_pulser_connection_rejects_unsupported_submissions(cloud: Cloud) -> None
 
 def test_pulser_wait_failure_preserves_batch_id(cloud: Cloud) -> None:
     """Recover an accepted batch after waiting fails without submitting again."""
-    session: QDMISessionParameters = {"base_url": cloud.base, "token": "token", "custom3": "project"}
+    session: QDMISessionParameters = {"base_url": cloud.base, "token": "token", "project_id": "project"}
     cloud.errors["/core-fast/api/v2/jobs/job-z"] = 404
     with pytest.raises(RuntimeError) as error:
         QDMIConnection(**session).submit(
@@ -161,7 +162,7 @@ def test_pulser_wait_failure_preserves_batch_id(cloud: Cloud) -> None:
 
 def test_pulser_selected_result_ignores_unrelated_read_failure(cloud: Cloud) -> None:
     """Read a completed program while another program's status is unavailable."""
-    connection = QDMIConnection(base_url=cloud.base, token="token", custom3="project")  # ruff: ignore[hardcoded-password-func-arg] - fixture
+    connection = QDMIConnection(base_url=cloud.base, token="token", project_id="project")  # ruff: ignore[hardcoded-password-func-arg] - fixture
     cloud.statuses = dict.fromkeys(cloud.job_ids, "RUNNING")
     results = connection.submit(Sequence.from_abstract_repr(PROGRAMS[0]), job_params=[{"runs": 9}] * 2)
     cloud.statuses["job-z"] = "DONE"

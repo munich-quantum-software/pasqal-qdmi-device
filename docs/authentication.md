@@ -38,7 +38,7 @@ turn override the auth file. Empty variables do not override file values. Do not
 put passwords in shell history or source files. Tests and documentation use
 these same variables; see [service setup](maintenance.md#credentials).
 
-## Core session parameters
+## Device session parameters
 
 Set `request_timeout_ms` in the device session options to limit each HTTP
 request. The native `QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT` accepts a
@@ -54,7 +54,7 @@ device = builtin_driver.open_device(
     "pasqal.emu-free",
     username=email,
     password=password,
-    custom3=project_uuid,
+    project_id=project_uuid,
 )
 ```
 
@@ -62,9 +62,10 @@ Obtain `email`, `password` and `project_uuid` securely in the calling
 application, for example with Python's `getpass.getpass()` for the password. Do
 not print them. Standard QDMI `AUTHURL` and `AUTHFILE` are available for
 documented account/configuration cases; ordinary users should keep the default
-Pasqal endpoints. The cloud account must have access to the project. Use the
-full project UUID from Pasqal Cloud, not the abbreviated identifier displayed in
-some views.
+Pasqal endpoints. The standard QDMI device session parameter
+`QDMI_DEVICE_SESSION_PARAMETER_PROJECTID` selects the project. The cloud account
+must have access to it. Use the full project UUID from Pasqal Cloud, not the
+abbreviated identifier displayed in some views.
 
 Create a fresh session after changing credentials. The same account/project is
 needed to retrieve earlier jobs. Authentication failure does not justify

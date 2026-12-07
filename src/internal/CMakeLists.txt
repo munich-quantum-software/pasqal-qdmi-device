@@ -36,6 +36,10 @@ target_include_directories(
   ${QDMI_INTERNAL_TARGET_NAME} PUBLIC ${PROJECT_SOURCE_DIR}/include
                                       ${CMAKE_CURRENT_BINARY_DIR}/../include)
 get_target_property(qdmi_library_VERSION qdmi::qdmi VERSION)
+if(NOT qdmi_library_VERSION OR qdmi_library_VERSION VERSION_LESS QDMI_MINIMUM_VERSION)
+  message(
+    FATAL_ERROR "QDMI ${QDMI_MINIMUM_VERSION} or newer is required. Found ${qdmi_library_VERSION}.")
+endif()
 target_compile_definitions(
   ${QDMI_INTERNAL_TARGET_NAME}
   PRIVATE ${QDMI_PREFIX}_QDMI_DEVICE_ID="${PASQAL_QDMI_DEVICE_ID}"
