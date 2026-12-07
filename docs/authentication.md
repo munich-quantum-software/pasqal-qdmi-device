@@ -40,6 +40,11 @@ these same variables; see [service setup](maintenance.md#credentials).
 
 ## Core session parameters
 
+Set `request_timeout_ms` in the device session options to limit each HTTP
+request. The native `QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT` accepts a
+positive `uint64_t` in milliseconds. By default, requests time out after 60
+seconds. An earlier job-wait deadline still applies.
+
 ```{code-cell} ipython3
 :tags: [skip-execution]
 

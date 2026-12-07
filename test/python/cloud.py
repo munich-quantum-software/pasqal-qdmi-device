@@ -246,6 +246,7 @@ class Cloud:
         *,
         credentials: bool = False,
         backend: str = "EMU_FREE",
+        request_timeout_ms: int | None = None,
     ) -> ctypes.c_void_p:
         """Return an initialized session that is freed at test teardown."""
         session = ctypes.c_void_p()
@@ -264,6 +265,9 @@ class Cloud:
         for param, value in params:
             data = value.encode() + b"\0"
             assert self.api.session_set_parameter(session, param, len(data), ctypes.c_char_p(data)) == 0
+        if request_timeout_ms is not None:
+            timeout = ctypes.c_uint64(request_timeout_ms)
+            assert self.api.session_set_parameter(session, 7, ctypes.sizeof(timeout), ctypes.byref(timeout)) == 0
         assert self.api.session_init(session) == 0
         return session
 
