@@ -56,8 +56,8 @@ gtest_discover_tests(
 if(NOT USE_INSTALLED_PASQAL_QDMI_DEVICE)
   add_executable(${QDMI_TARGET_NAME}-unit-test unit/test_pasqal_cloud.cpp unit/test_pasqal_unit.cpp)
   target_link_libraries(
-    ${QDMI_TARGET_NAME}-unit-test PRIVATE GTest::gtest_main pasqal::qdmi_device_internals
-                                          qdmi::qdmi_project_warnings)
+    ${QDMI_TARGET_NAME}-unit-test PRIVATE GTest::gtest_main httplib::httplib
+                                          pasqal::qdmi_device_internals qdmi::qdmi_project_warnings)
   target_include_directories(${QDMI_TARGET_NAME}-unit-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
   target_compile_features(${QDMI_TARGET_NAME}-unit-test PRIVATE cxx_std_20)
   gtest_discover_tests(${QDMI_TARGET_NAME}-unit-test DISCOVERY_TIMEOUT 60)

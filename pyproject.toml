@@ -152,8 +152,8 @@ build = "cp3*"
 skip = [ "*-musllinux_*", "cp314t-*" ]
 archs = "auto64"
 build-frontend = "uv"
+before-test = 'uv pip install --group "{project}/pyproject.toml:test"'
 test-command = "pytest test/python"
-test-groups = [ "test" ]
 test-sources = [ "test/python", "pyproject.toml" ]
 
 [tool.cibuildwheel.macos]
@@ -165,7 +165,7 @@ repair-wheel-command = "delvewheel repair -w {dest_dir} {wheel} --namespace-pkg 
 [[tool.cibuildwheel.overrides]]
 select = "cp3??-win_arm64"
 # The Pasqal Cloud SDK needs cryptography. Building it from source requires OpenSSL.
-before-test = "uv pip install --only-binary :all: cryptography"
+before-test = 'uv pip install --only-binary cryptography --group "{project}/pyproject.toml:test"'
 # Import Pulser and its numerical libraries once for the local HTTP tests.
 test-command = "pytest -n 0 test/python"
 
@@ -177,12 +177,12 @@ before-all = "yum install -y openssl3-devel zlib-devel"
 
 [[tool.cibuildwheel.overrides]]
 select = "cp3??t-*"
+before-test = ""
 test-command = [
   'python -c "import sys, pasqal.qdmi, mqt.core.qdmi; assert not sys._is_gil_enabled()"',
   "pytest -n 0 test/python/test_native.py",
 ]
-test-requires = [ "mqt-core>=4.3.0.dev0", "pytest>=9.1.1", "pytest-xdist>=3.8" ]
-test-groups = []
+test-requires = [ "mqt-core", "pytest>=9.1.1", "pytest-xdist>=3.8" ]
 
 
 [tool.ruff]

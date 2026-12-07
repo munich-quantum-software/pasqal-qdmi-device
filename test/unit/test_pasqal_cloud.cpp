@@ -20,7 +20,12 @@
 
 #include "gtest/gtest.h"
 
+#include <atomic>
+#include <chrono>
+#include <httplib.h>
 #include <stdexcept>
+#include <string>
+#include <thread>
 
 TEST(CloudValidation, RejectsCredentialUnsafeEndpoints) {
   for (const auto* url : {
@@ -63,4 +68,35 @@ TEST(CloudValidation, RejectsMalformedTokenExpiry) {
   EXPECT_FALSE(pasqal::is_token_usable("h.eyJleHAiOnRydWV9.s", 0));
   EXPECT_FALSE(pasqal::is_token_usable("h.eyJleHAiOiI5OTl4In0.s", 0));
   EXPECT_FALSE(pasqal::is_token_usable("h.eyJleHAiOjEuNX0.s", 0));
+}
+
+TEST(Cloud, JobDeadlineBoundsPresignedResultDownload) {
+  using std::chrono::seconds;
+  httplib::Server server;
+  const auto port = server.bind_to_any_port("127.0.0.1");
+  ASSERT_GT(port, 0);
+  pasqal::CloudConfig config;
+  config.base_url = "http://127.0.0.1:" + std::to_string(port);
+  config.token = "token";
+  config.request_timeout = seconds{5};
+  server.Get("/core-fast/api/v1/jobs/job/results_link",
+             [&](const auto&, auto& response) {
+               response.set_content(R"({"data":{"results_link":")" +
+                                        config.base_url + R"(/counts"}})",
+                                    "application/json");
+             });
+  std::atomic_bool downloading{false};
+  server.Get("/counts", [&](const auto&, auto& response) {
+    downloading = true;
+    std::this_thread::sleep_for(seconds{2});
+    response.set_content(R"({"counter":{"0":1}})", "application/json");
+  });
+  pasqal::CloudClient cloud(config);
+  const std::jthread listener([&] { server.listen_after_bind(); });
+  server.wait_until_ready();
+  EXPECT_THROW(
+      cloud.job_counts("job", std::chrono::steady_clock::now() + seconds{1}),
+      pasqal::TimeoutError);
+  EXPECT_TRUE(downloading);
+  server.stop();
 }

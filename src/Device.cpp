@@ -23,12 +23,14 @@
 #include "pasqal-qdmi-device/Cloud.hpp"
 #include "pasqal_qdmi/device.h"
 
+#include "cpr/timeout.h"
 #include "nlohmann/json.hpp"
 #include "nlohmann/json_fwd.hpp"
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -481,6 +483,24 @@ int PASQAL_QDMI_device_session_set_parameter(
       QDMI_IS_INVALID_ENUM_VALUE(param, QDMI_DEVICE_SESSION_PARAMETER)) {
     return QDMI_ERROR_INVALIDARGUMENT;
   }
+  if (param == QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT) {
+    if (session->initialized) {
+      return QDMI_ERROR_BADSTATE;
+    }
+    if (value != nullptr) {
+      std::uint64_t milliseconds = 0;
+      if (size != sizeof(milliseconds)) {
+        return QDMI_ERROR_INVALIDARGUMENT;
+      }
+      std::memcpy(&milliseconds, value, size);
+      using TransportMillis = decltype(cpr::Timeout{0}.Milliseconds());
+      if (milliseconds == 0 || !std::in_range<TransportMillis>(milliseconds)) {
+        return QDMI_ERROR_INVALIDARGUMENT;
+      }
+      session->request_timeout = std::chrono::milliseconds{milliseconds};
+    }
+    return QDMI_SUCCESS;
+  }
   std::optional<std::string>* field = nullptr;
   switch (param) {
   case QDMI_DEVICE_SESSION_PARAMETER_BASEURL:
@@ -549,6 +569,9 @@ int PASQAL_QDMI_device_session_init(PASQAL_QDMI_Device_Session session) {
         .client_id = session->client_id,
         .client_secret = session->client_secret,
     };
+    if (session->request_timeout) {
+      config.request_timeout = *session->request_timeout;
+    }
     if (session->base_url) {
       config.base_url = *session->base_url;
     }

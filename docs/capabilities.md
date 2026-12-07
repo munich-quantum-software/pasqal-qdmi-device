@@ -1,9 +1,9 @@
 # Capabilities and limits
 
-The native interface targets QDMI 1.4.1. Python integration uses MQT Core 4.3
-or later, directly or through Pulser's `QPUBackend` with `QDMIConnection`.
-Programs use native Pulser transport; gate-based frontend compilation is
-unsupported. EMU_FREE has been validated end to end; hardware execution has not.
+The native interface targets QDMI 1.4.1. Python integration uses MQT Core
+directly or through Pulser's `QPUBackend` with `QDMIConnection`. Programs use
+native Pulser transport; gate-based frontend compilation is unsupported.
+EMU_FREE has been validated end to end; hardware execution has not.
 
 ## Device catalogue
 
@@ -24,8 +24,8 @@ permissions.
 | `pasqal.fresnel-sa1`                | FRESNEL_SA1                   | Saudi Arabia               |
 
 Set the QDMI session backend parameter or pass `backend` to MQT Core's
-`builtin_driver.open_device` to select a Pasqal Cloud backend. A session without a selector checks
-`PASQAL_QDMI_BACKEND` and defaults to `EMU_FREE`. The C API also accepts the
+`builtin_driver.open_device` to select a Pasqal Cloud backend. A session without
+a selector checks `PASQAL_QDMI_BACKEND` and defaults to `EMU_FREE`. The C API also accepts the
 legacy backend selector.
 
 Listing these IDs is offline. Opening a device reads current cloud metadata;

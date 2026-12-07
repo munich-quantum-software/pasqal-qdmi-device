@@ -13,6 +13,8 @@ releases may include breaking changes.
 ### Added
 
 - ✨ Select the Pasqal Cloud backend through the standard QDMI session parameter
+- ✨ Configure per-request timeouts for Pasqal Cloud device sessions. The Python
+  integration requires MQT Core 4.3 ([#67]) ([**@burgholzer**])
 - 🧪 Run the shared QDMI conformance checks against the Pasqal loopback fixture
   ([#21]) ([**@marcelwa**], [**@burgholzer**])
 - 📦 Provide Windows ARM64 wheels for the Pasqal QDMI device ([#42])
@@ -87,6 +89,7 @@ releases may include breaking changes.
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#67]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/67
 [#42]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/42
 [#41]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/41
 [#32]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/32
