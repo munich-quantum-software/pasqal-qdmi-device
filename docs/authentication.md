@@ -45,7 +45,7 @@ these same variables; see [service setup](maintenance.md#credentials).
 
 from mqt.core.qdmi import builtin_driver
 
-from pasqal.qdmi.constants import SESSION_PARAMETER_PROJECT_ID
+from pasqal.qdmi.parameters import SESSION_PARAMETER_PROJECT_ID
 
 device = builtin_driver.open_device(
     "pasqal.emu-free",

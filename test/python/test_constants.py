@@ -24,7 +24,7 @@ from pasqal.qdmi import constants
 
 
 def test_custom_aliases() -> None:
-    """Each alias can be passed directly to the existing driver API."""
+    """Keep the original keyword keys and enum members behind the names."""
     assert constants.SESSION_PARAMETER_BACKEND == "custom1"
     assert constants.SESSION_PARAMETER_PROJECT_ID == "custom3"
     assert constants.DEVICE_PROPERTY_PULSER_SPECS is CustomProperty.CUSTOM1

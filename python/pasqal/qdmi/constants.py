@@ -18,13 +18,18 @@
 
 """Aliases for Pasqal-specific QDMI values.
 
-Parameter aliases name keyword arguments for MQT Core. Format, property, and
-result aliases are MQT Core enum members.
+Use the parameter aliases as keyword keys and the property and program format
+aliases as MQT Core enum members.
 """
 
 from typing import Final
 
 from mqt.core.qdmi import CustomProperty, ProgramFormat
+
+from .parameters import (
+    SESSION_PARAMETER_BACKEND,
+    SESSION_PARAMETER_PROJECT_ID,
+)
 
 __all__ = [
     "DEVICE_PROPERTY_BACKEND_METADATA",
@@ -33,12 +38,6 @@ __all__ = [
     "SESSION_PARAMETER_BACKEND",
     "SESSION_PARAMETER_PROJECT_ID",
 ]
-
-#: Pasqal backend identifier for the session.
-SESSION_PARAMETER_BACKEND: Final = "custom1"
-
-#: Pasqal project UUID for the session.
-SESSION_PARAMETER_PROJECT_ID: Final = "custom3"
 
 #: Pulser device specifications as JSON.
 DEVICE_PROPERTY_PULSER_SPECS: Final = CustomProperty.CUSTOM1
