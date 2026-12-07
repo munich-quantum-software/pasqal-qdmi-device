@@ -80,13 +80,7 @@ dev = [
   "mqt-nox~=1.0.2",
   "nox>=2026.10.20",
 ]
-test = [
-  "mqt-core>=4.3.0.dev0",
-  "pulser>=1.9.1",
-  "pytest>=9.1.1",
-  "pytest-cov>=7.1",
-  "pytest-xdist>=3.8",
-]
+test = [ { include-group = "test-base" }, "pulser>=1.9.1" ]
 docs = [
   "cmake>=3.28",
   "furo>=2025.12.19",
@@ -99,6 +93,7 @@ docs = [
   "sphinx-design>=0.7",
 ]
 build = [ "scikit-build-core>=1.1.1" ]
+test-base = [ "mqt-core>=4.3.0.dev0", "pytest>=9.1.1", "pytest-cov>=7.1", "pytest-xdist>=3.8" ]
 
 
 [tool.scikit-build]
@@ -177,12 +172,11 @@ before-all = "yum install -y openssl3-devel zlib-devel"
 
 [[tool.cibuildwheel.overrides]]
 select = "cp3??t-*"
-before-test = ""
+before-test = 'uv pip install --group "{project}/pyproject.toml:test-base"'
 test-command = [
   'python -c "import sys, pasqal.qdmi, mqt.core.qdmi; assert not sys._is_gil_enabled()"',
   "pytest -n 0 test/python/test_native.py",
 ]
-test-requires = [ "mqt-core", "pytest>=9.1.1", "pytest-xdist>=3.8" ]
 
 
 [tool.ruff]

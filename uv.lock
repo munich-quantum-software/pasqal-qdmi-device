@@ -2018,6 +2018,12 @@ test = [
     { name = "pytest-cov" },
     { name = "pytest-xdist" },
 ]
+test-base = [
+    { name = "mqt-core" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "pytest-xdist" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -2052,6 +2058,12 @@ docs = [
 test = [
     { name = "mqt-core", git = "https://github.com/munich-quantum-toolkit/core.git?rev=26d730781253ad0c174e7a5bdcc7518a4d42b228" },
     { name = "pulser", specifier = ">=1.9.1" },
+    { name = "pytest", specifier = ">=9.1.1" },
+    { name = "pytest-cov", specifier = ">=7.1" },
+    { name = "pytest-xdist", specifier = ">=3.8" },
+]
+test-base = [
+    { name = "mqt-core", git = "https://github.com/munich-quantum-toolkit/core.git?rev=26d730781253ad0c174e7a5bdcc7518a4d42b228" },
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "pytest-cov", specifier = ">=7.1" },
     { name = "pytest-xdist", specifier = ">=3.8" },
