@@ -25,8 +25,8 @@ permissions.
 
 Set the QDMI session backend parameter or pass `backend` to MQT Core's
 `builtin_driver.open_device` to select a Pasqal Cloud backend. A session without
-a selector checks `PASQAL_QDMI_BACKEND` and defaults to `EMU_FREE`. The C API also accepts the
-legacy backend selector.
+a selector checks `PASQAL_QDMI_BACKEND` and defaults to `EMU_FREE`. The C API
+also accepts the legacy backend selector.
 
 Listing these IDs is offline. Opening a device reads current cloud metadata;
 public visibility does not grant permission to execute. Capacity, status,
