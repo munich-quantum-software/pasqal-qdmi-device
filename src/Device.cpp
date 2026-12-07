@@ -502,7 +502,7 @@ int PASQAL_QDMI_device_session_set_parameter(
     field = &session->password;
     break;
   case QDMI_DEVICE_SESSION_PARAMETER_BACKEND:
-  case PASQAL_QDMI_DEVICE_SESSION_PARAMETER_BACKEND:
+  case QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1:
     field = &session->backend;
     break;
   case QDMI_DEVICE_SESSION_PARAMETER_CUSTOM3:

@@ -23,8 +23,8 @@ permissions.
 | `pasqal.fresnel-can1`               | FRESNEL_CAN1                  | Global; hardware in Canada |
 | `pasqal.fresnel-sa1`                | FRESNEL_SA1                   | Saudi Arabia               |
 
-Set the QDMI session backend parameter or pass `backend` in Python to select
-a Pasqal Cloud backend. A native session without a selector checks
+Set the QDMI session backend parameter or pass `backend` to MQT Core's
+`builtin_driver.open_device` to select a Pasqal Cloud backend. A session without a selector checks
 `PASQAL_QDMI_BACKEND` and defaults to `EMU_FREE`. The C API also accepts the
 legacy backend selector.
 
