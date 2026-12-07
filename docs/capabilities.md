@@ -1,9 +1,9 @@
 # Capabilities and limits
 
-The native interface targets QDMI 1.4.0. Python integration uses MQT Core 4.2.0
-or later, directly or through Pulser's `QPUBackend` with `QDMIConnection`.
-Programs use native Pulser transport; gate-based frontend compilation is
-unsupported. EMU_FREE has been validated end to end; hardware execution has not.
+The native interface targets QDMI 1.4.1. Python integration uses MQT Core
+directly or through Pulser's `QPUBackend` with `QDMIConnection`. Programs use
+native Pulser transport; gate-based frontend compilation is unsupported.
+EMU_FREE has been validated end to end; hardware execution has not.
 
 ## Device catalogue
 

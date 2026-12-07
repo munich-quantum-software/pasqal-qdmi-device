@@ -45,6 +45,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from mqt.core.qdmi import Device
+    from mqt.core.typing import QDMISessionParameters
     from pulser.backend.remote import JobParams
 
 
@@ -102,7 +103,7 @@ def test_pulser_connection_round_trip(cloud: Cloud) -> None:
     """Query atom slots, build mapped programs and retrieve ordered Pulser results."""
     cloud.device["max_atom_num"] = 6
     cloud.specs = [{"device_type": "FRESNEL", "specs": DigitalAnalogDevice.to_abstract_repr()}]
-    session = {"base_url": cloud.base, "token": "token", "custom3": "project"}
+    session: QDMISessionParameters = {"base_url": cloud.base, "token": "token", "custom3": "project"}
     connection = QDMIConnection(**session)
     device = connection.device
     assert len(device.sites()) == device.qubits_num() == 6
@@ -145,7 +146,7 @@ def test_pulser_connection_rejects_unsupported_submissions(cloud: Cloud) -> None
 
 def test_pulser_wait_failure_preserves_batch_id(cloud: Cloud) -> None:
     """Recover an accepted batch after waiting fails without submitting again."""
-    session = {"base_url": cloud.base, "token": "token", "custom3": "project"}
+    session: QDMISessionParameters = {"base_url": cloud.base, "token": "token", "custom3": "project"}
     cloud.errors["/core-fast/api/v2/jobs/job-z"] = 404
     with pytest.raises(RuntimeError) as error:
         QDMIConnection(**session).submit(

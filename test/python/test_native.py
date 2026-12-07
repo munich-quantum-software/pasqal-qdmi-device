@@ -225,6 +225,14 @@ def test_deadline_bounds_slow_http(cloud: Cloud) -> None:
     assert time.monotonic() - start < 1.5
 
 
+def test_request_timeout_bounds_status_check(cloud: Cloud) -> None:
+    """A single status request can time out independently of a job wait."""
+    job = cloud.job(cloud.session(request_timeout_ms=300))
+    assert cloud.api.job_submit(job) == 0
+    cloud.status_delay = 1
+    assert cloud.api.job_check(job, ctypes.byref(ctypes.c_int())) == -11
+
+
 def test_expired_bearer_refreshes_only_once(cloud: Cloud) -> None:
     """Refresh an expired bearer once without duplicating the submission."""
     cloud.reject_bearer = True
