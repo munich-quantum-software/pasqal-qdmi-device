@@ -1607,7 +1607,7 @@ wheels = [
 [[package]]
 name = "mqt-core"
 version = "4.3.0.dev0"
-source = { git = "https://github.com/munich-quantum-toolkit/core.git?rev=0cc3be1f8440974e422a0a7e10a0d2091ce38a49#0cc3be1f8440974e422a0a7e10a0d2091ce38a49" }
+source = { git = "https://github.com/munich-quantum-toolkit/core.git?rev=26d730781253ad0c174e7a5bdcc7518a4d42b228#26d730781253ad0c174e7a5bdcc7518a4d42b228" }
 dependencies = [
     { name = "nanobind-backend" },
     { name = "typing-extensions" },
@@ -2021,7 +2021,7 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "mqt-core", marker = "extra == 'mqt-core'", git = "https://github.com/munich-quantum-toolkit/core.git?rev=0cc3be1f8440974e422a0a7e10a0d2091ce38a49" },
+    { name = "mqt-core", marker = "extra == 'mqt-core'", git = "https://github.com/munich-quantum-toolkit/core.git?rev=26d730781253ad0c174e7a5bdcc7518a4d42b228" },
     { name = "pulser", marker = "extra == 'pulser'", specifier = ">=1.9.1" },
 ]
 provides-extras = ["mqt-core", "pulser"]
@@ -2029,7 +2029,7 @@ provides-extras = ["mqt-core", "pulser"]
 [package.metadata.requires-dev]
 build = [{ name = "scikit-build-core", specifier = ">=1.1.1" }]
 dev = [
-    { name = "mqt-core", git = "https://github.com/munich-quantum-toolkit/core.git?rev=0cc3be1f8440974e422a0a7e10a0d2091ce38a49" },
+    { name = "mqt-core", git = "https://github.com/munich-quantum-toolkit/core.git?rev=26d730781253ad0c174e7a5bdcc7518a4d42b228" },
     { name = "mqt-nox", specifier = "~=1.0.2" },
     { name = "nox", specifier = ">=2026.10.20" },
     { name = "pulser", specifier = ">=1.9.1" },
@@ -2041,7 +2041,7 @@ dev = [
 docs = [
     { name = "cmake", specifier = ">=3.28" },
     { name = "furo", specifier = ">=2025.12.19" },
-    { name = "mqt-core", git = "https://github.com/munich-quantum-toolkit/core.git?rev=0cc3be1f8440974e422a0a7e10a0d2091ce38a49" },
+    { name = "mqt-core", git = "https://github.com/munich-quantum-toolkit/core.git?rev=26d730781253ad0c174e7a5bdcc7518a4d42b228" },
     { name = "myst-nb", specifier = ">=1.4" },
     { name = "pulser", specifier = ">=1.9.1" },
     { name = "sphinx", specifier = ">=9.0.4" },
@@ -2050,7 +2050,7 @@ docs = [
     { name = "sphinx-design", specifier = ">=0.7" },
 ]
 test = [
-    { name = "mqt-core", git = "https://github.com/munich-quantum-toolkit/core.git?rev=0cc3be1f8440974e422a0a7e10a0d2091ce38a49" },
+    { name = "mqt-core", git = "https://github.com/munich-quantum-toolkit/core.git?rev=26d730781253ad0c174e7a5bdcc7518a4d42b228" },
     { name = "pulser", specifier = ">=1.9.1" },
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "pytest-cov", specifier = ">=7.1" },
