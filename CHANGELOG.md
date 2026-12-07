@@ -12,7 +12,7 @@ releases may include breaking changes.
 
 ### Added
 
-- ✨ Name Pasqal-specific QDMI values in `pasqal.qdmi.constants`
+- ✨ Name Pasqal-specific QDMI values in `pasqal.qdmi.constants` ([#69])
   ([**@marcelwa**])
 - 🧪 Run the shared QDMI conformance checks against the Pasqal loopback fixture
   ([#21]) ([**@marcelwa**], [**@burgholzer**])
@@ -88,6 +88,7 @@ releases may include breaking changes.
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#69]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/69
 [#42]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/42
 [#41]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/41
 [#32]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/32
