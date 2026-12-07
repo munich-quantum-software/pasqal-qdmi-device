@@ -28,6 +28,7 @@ from __future__ import annotations
 import contextlib
 import ctypes
 import json
+import os
 import socket
 import threading
 import time
@@ -39,7 +40,10 @@ from urllib.parse import urlparse
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-from pasqal.qdmi import PASQAL_QDMI_LIBRARY_PATH
+if "PASQAL_QDMI_TEST_LIBRARY" in os.environ:
+    PASQAL_QDMI_LIBRARY_PATH = Path(os.environ["PASQAL_QDMI_TEST_LIBRARY"])
+else:
+    from pasqal.qdmi import PASQAL_QDMI_LIBRARY_PATH
 
 CUSTOM1 = 999_999_995
 PROGRAMS = [
@@ -124,7 +128,9 @@ class CloudHandler(BaseHTTPRequestHandler):
         ):
             self.reply({"error": "expired"}, 401)
             return
-        if path in s.errors:
+        if (status := s.transient_errors.pop(path, None)) is not None:
+            self.reply({"error": "temporarily unavailable"}, status)
+        elif path in s.errors:
             self.reply({"error": "synthetic error"}, s.errors[path])
         elif path.endswith("/public-specs"):
             self.reply({"data": s.specs})
@@ -226,6 +232,7 @@ class Cloud:
         ]
         self.position: int | None = None
         self.errors: dict[str, int] = {}
+        self.transient_errors: dict[str, int] = {}
         self.requests: list[tuple[str, str, str | None]] = []
         self.submissions: list[dict[str, object]] = []
         self.cancellations: list[str] = []

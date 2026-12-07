@@ -61,6 +61,17 @@ if(NOT USE_INSTALLED_PASQAL_QDMI_DEVICE)
   target_include_directories(${QDMI_TARGET_NAME}-unit-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
   target_compile_features(${QDMI_TARGET_NAME}-unit-test PRIVATE cxx_std_20)
   gtest_discover_tests(${QDMI_TARGET_NAME}-unit-test DISCOVERY_TIMEOUT 60)
+
+  if(ENABLE_COVERAGE)
+    # Exercise cloud requests against the instrumented library and the local HTTP fixture.
+    find_program(UVX_EXECUTABLE uvx REQUIRED)
+    add_test(
+      NAME pasqal-cloud-c-abi
+      COMMAND
+        ${CMAKE_COMMAND} -E env "PASQAL_QDMI_TEST_LIBRARY=$<TARGET_FILE:${QDMI_TARGET_NAME}>"
+        "${UVX_EXECUTABLE}" --from "pytest>=9.1.1" pytest -o addopts=
+        "${CMAKE_CURRENT_SOURCE_DIR}/python/test_native.py")
+  endif()
 endif()
 
 gtest_discover_tests(
