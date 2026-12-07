@@ -23,7 +23,9 @@ manages access tokens.
 ```{code-cell} ipython3
 import json
 
-from mqt.core.qdmi import CustomProperty, Job, ProgramFormat
+from mqt.core.qdmi import Job
+
+from pasqal.qdmi.constants import DEVICE_PROPERTY_BACKEND_METADATA, PROGRAM_FORMAT_PULSER
 from pasqal.qdmi.pulser import QDMIConnection
 ```
 
@@ -32,7 +34,7 @@ from pasqal.qdmi.pulser import QDMIConnection
 
 connection = QDMIConnection("pasqal.emu-free")
 device = connection.device
-metadata = json.loads(device.query_custom_property(CustomProperty.CUSTOM2, str))
+metadata = json.loads(device.query_custom_property(DEVICE_PROPERTY_BACKEND_METADATA, str))
 assert metadata["device_type"] == "EMU_FREE"
 assert metadata["is_emulator"] is True and metadata["bill_usage"] is False
 print(f"EMU_FREE: {device.qubits_num()} atoms")
@@ -97,7 +99,7 @@ The equivalent Core submission accepts serialized programs in input order:
 :tags: [skip-execution]
 
 programs = [sequence.build(**params["variables"]).to_abstract_repr() for params in job_params]
-job = device.submit_job(programs, ProgramFormat.CUSTOM1, num_shots=100)
+job = device.submit_job(programs, PROGRAM_FORMAT_PULSER, num_shots=100)
 ```
 
 Keep the batch ID before waiting. A timeout does not cancel the job: retrieve

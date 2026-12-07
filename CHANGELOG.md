@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Added
 
+- ✨ Name Pasqal-specific QDMI values in `pasqal.qdmi.constants`
+  ([**@marcelwa**])
 - 🧪 Run the shared QDMI conformance checks against the Pasqal loopback fixture
   ([#21]) ([**@marcelwa**], [**@burgholzer**])
 - 📦 Provide Windows ARM64 wheels for the Pasqal QDMI device ([#42])
