@@ -256,7 +256,7 @@ class Cloud:
             (0, self.base),
             (3, self.base + "/auth"),
             (CUSTOM1, backend),
-            (CUSTOM1 + 2, "project"),
+            (8, "project"),
         ]
         if token is not None:
             params.append((1, token))
