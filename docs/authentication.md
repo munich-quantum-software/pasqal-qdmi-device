@@ -49,15 +49,17 @@ seconds. An earlier job-wait deadline still applies.
 :tags: [skip-execution]
 
 from mqt.core.qdmi import builtin_driver
+from mqt.core.typing import QDMISessionParameters
 
 from pasqal.qdmi.parameters import SESSION_PARAMETER_PROJECT_ID
 
-device = builtin_driver.open_device(
-    "pasqal.emu-free",
-    username=email,
-    password=password,
-    **{SESSION_PARAMETER_PROJECT_ID: project_uuid},
-)
+session: QDMISessionParameters = {
+    "username": email,
+    "password": password,
+    SESSION_PARAMETER_PROJECT_ID: project_uuid,
+    "request_timeout_ms": 30_000,
+}
+device = builtin_driver.open_device("pasqal.emu-free", **session)
 ```
 
 Obtain `email`, `password` and `project_uuid` securely in the calling
