@@ -337,6 +337,7 @@ void refresh_program(PASQAL_QDMI_Device_Job job, pasqal::Program& program,
         program.atom_count, program.runs);
   }
   if (status) {
+    program.failure_reason = metadata.failure_reason;
     program.status = *status;
   }
 }
@@ -893,6 +894,16 @@ int PASQAL_QDMI_device_job_query_property(PASQAL_QDMI_Device_Job job,
     case QDMI_DEVICE_JOB_PROPERTY_SHOTSNUM:
       return job->shots ? copy_value(*job->shots, size, value, size_ret)
                         : QDMI_ERROR_NOTSUPPORTED;
+    case QDMI_DEVICE_JOB_PROPERTY_CUSTOM1: {
+      auto reasons = nlohmann::json::object();
+      for (size_t i = 0; i < job->programs.size(); ++i) {
+        const auto reason = job->programs.at(i).failure_reason;
+        if (!reason.empty()) {
+          reasons.emplace(std::to_string(i), reason);
+        }
+      }
+      return copy_str(reasons.dump(), size, value, size_ret);
+    }
     default:
       return QDMI_ERROR_NOTSUPPORTED;
     }

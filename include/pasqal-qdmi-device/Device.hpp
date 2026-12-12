@@ -51,6 +51,7 @@ struct Program {
   std::optional<std::string> source;
   std::string id;
   QDMI_Job_Status status = QDMI_JOB_STATUS_CREATED;
+  std::string_view failure_reason;
   std::optional<Histogram> results;
   std::optional<std::size_t> runs;
   std::optional<std::size_t> atom_count;

@@ -19,6 +19,8 @@
 #include "pasqal-qdmi-device/Cloud.hpp"
 
 #include "gtest/gtest.h"
+#include "nlohmann/json.hpp"
+#include "nlohmann/json_fwd.hpp"
 
 #include <atomic>
 #include <chrono>
@@ -26,6 +28,29 @@
 #include <stdexcept>
 #include <string>
 #include <thread>
+
+TEST(CloudValidation, ReportsOnlyKnownCategoriesForFailedJobs) {
+  nlohmann::json data = {
+      {"id", "job"}, {"batch_id", "batch"},   {"status", "ERROR"},
+      {"runs", 3},   {"sequence", "fixture"},
+  };
+  const auto parse = [&data] {
+    return pasqal::CloudJob::from_response(
+        nlohmann::json{{"data", data}}.dump(), "job");
+  };
+  data.emplace("errors",
+               nlohmann::json::array({nullptr, "TimeoutError: private text"}));
+  EXPECT_EQ(parse().failure_reason, "Execution timed out.");
+  data.at("errors") = {"MemoryError"};
+  EXPECT_EQ(parse().failure_reason, "Execution ran out of memory.");
+  data.at("errors") = {"MemoryErrors: private text"};
+  EXPECT_EQ(parse().failure_reason,
+            "Check the job in the Pasqal Cloud portal.");
+  data.at("status") = "DONE";
+  EXPECT_TRUE(parse().failure_reason.empty());
+  data.at("id") = "different-job";
+  EXPECT_THROW(parse(), pasqal::CloudError);
+}
 
 TEST(CloudValidation, RejectsCredentialUnsafeEndpoints) {
   for (const auto* url : {
