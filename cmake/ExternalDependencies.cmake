@@ -24,7 +24,7 @@ if(TARGET qdmi::qdmi)
 else()
   # cmake-format: off
   # QDMI source revision.
-  set(QDMI_REV "a0809ec734374ffce75f119463c76dead924bf2c"
+  set(QDMI_REV "a610b8db6f4571fb4cd004ee5db568cf876d8d0b"
       CACHE STRING "QDMI identifier (tag, branch or commit hash)")
   set(QDMI_REPO_OWNER "Munich-Quantum-Software-Stack"
       CACHE STRING "QDMI repository owner (change when using a fork)")
