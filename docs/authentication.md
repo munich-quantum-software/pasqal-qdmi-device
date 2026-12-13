@@ -61,9 +61,7 @@ device = open_device(
 
 Both `open_device` and Pulser's `QDMIConnection` accept `backend` and
 `project_id`. Omit them to use catalogue and environment defaults. When using
-MQT Core directly, pass the standard `project_id` keyword. For a backend
-override, use `custom_parameters={SessionParameter.BACKEND: "EMU_FREE"}` with
-`SessionParameter` from `pasqal.qdmi.constants`.
+MQT Core directly, pass the same keywords to `builtin_driver.open_device`.
 
 Obtain `email`, `password` and `project_uuid` securely in the calling
 application, for example with Python's `getpass.getpass()` for the password. Do

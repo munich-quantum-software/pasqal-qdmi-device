@@ -121,12 +121,12 @@ protected:
 } // namespace
 
 TEST_F(Session, NullValueProbesWithoutClearing) {
-  ASSERT_EQ(set_str(session, PASQAL_QDMI_DEVICE_SESSION_PARAMETER_BACKEND,
-                    "EMU_FREE"),
+  ASSERT_EQ(set_str(session, QDMI_DEVICE_SESSION_PARAMETER_BACKEND, "EMU_FREE"),
             QDMI_SUCCESS);
   const auto probe = [this](QDMI_Device_Session_Parameter param) {
     return PASQAL_QDMI_device_session_set_parameter(session, param, 0, nullptr);
   };
+  EXPECT_EQ(probe(QDMI_DEVICE_SESSION_PARAMETER_BACKEND), QDMI_SUCCESS);
   EXPECT_EQ(probe(PASQAL_QDMI_DEVICE_SESSION_PARAMETER_BACKEND), QDMI_SUCCESS);
   EXPECT_EQ(probe(QDMI_DEVICE_SESSION_PARAMETER_AUTHFILE), QDMI_SUCCESS);
   EXPECT_EQ(probe(QDMI_DEVICE_SESSION_PARAMETER_CHILDDEVICE),
@@ -138,21 +138,18 @@ TEST_F(Session, NullValueProbesWithoutClearing) {
 
 TEST_F(Session, BackendIdentifiersAreValidatedWithoutAnAllowlist) {
   for (const auto* backend : {"emu_tn", "FRESNEL_SA1", "EMU_FUTURE"}) {
-    EXPECT_EQ(
-        set_str(session, PASQAL_QDMI_DEVICE_SESSION_PARAMETER_BACKEND, backend),
-        QDMI_SUCCESS);
+    EXPECT_EQ(set_str(session, QDMI_DEVICE_SESSION_PARAMETER_BACKEND, backend),
+              QDMI_SUCCESS);
   }
   for (const auto* backend : {"", "../devices", "EMU_FREE?query=1"}) {
-    EXPECT_EQ(
-        set_str(session, PASQAL_QDMI_DEVICE_SESSION_PARAMETER_BACKEND, backend),
-        QDMI_ERROR_INVALIDARGUMENT);
+    EXPECT_EQ(set_str(session, QDMI_DEVICE_SESSION_PARAMETER_BACKEND, backend),
+              QDMI_ERROR_INVALIDARGUMENT);
   }
 }
 
 TEST_F(Session, CannotChangeBackendAfterInitialization) {
   initialize_offline();
-  EXPECT_EQ(set_str(session, PASQAL_QDMI_DEVICE_SESSION_PARAMETER_BACKEND,
-                    "EMU_FREE"),
+  EXPECT_EQ(set_str(session, QDMI_DEVICE_SESSION_PARAMETER_BACKEND, "EMU_FREE"),
             QDMI_ERROR_BADSTATE);
 }
 

@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Added
 
+- ✨ Select the Pasqal Cloud backend through the standard QDMI session parameter
+  ([#70]) ([**@marcelwa**])
 - ✨ Expose typed QDMI aliases in `pasqal.qdmi.constants` and accept `backend`
   and `project_id` in `open_device` and Pulser’s `QDMIConnection` ([#69])
   ([**@marcelwa**])
@@ -93,6 +95,7 @@ releases may include breaking changes.
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#70]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/70
 [#69]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/69
 [#68]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/68
 [#67]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/67

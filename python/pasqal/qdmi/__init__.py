@@ -129,19 +129,7 @@ def open_device(
 
     Returns:
         The selected Pasqal device.
-
-    Raises:
-        ValueError: If a named setting duplicates a custom parameter.
     """
     from mqt.core.qdmi import builtin_driver  # ruff: ignore[import-outside-top-level] - MQT Core is optional.
 
-    from .constants import SessionParameter  # ruff: ignore[import-outside-top-level] - MQT Core is optional.
-
-    if (backend := session.pop("backend", None)) is not None:
-        custom = dict(session.get("custom_parameters") or {})
-        if SessionParameter.BACKEND in custom:
-            msg = "Specify the Pasqal backend either by name or as a custom parameter."
-            raise ValueError(msg)
-        custom[SessionParameter.BACKEND] = backend
-        session["custom_parameters"] = custom
     return builtin_driver.open_device(device_id, **session)

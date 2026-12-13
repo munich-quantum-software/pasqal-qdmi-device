@@ -82,7 +82,6 @@ dev = [
 ]
 test = [
   { include-group = "test-base" },
-  "mqt-core>=4.3.0.dev0",
   "pulser>=1.9.1",
 ]
 docs = [
@@ -97,7 +96,7 @@ docs = [
   "sphinx-design>=0.7",
 ]
 build = [ "scikit-build-core>=1.1.1" ]
-test-base = [ "pytest>=9.1.1", "pytest-cov>=7.1", "pytest-xdist>=3.8" ]
+test-base = [ "mqt-core>=4.3.0.dev0", "pytest>=9.1.1", "pytest-cov>=7.1", "pytest-xdist>=3.8" ]
 
 
 [tool.scikit-build]
@@ -181,7 +180,6 @@ test-command = [
   'python -c "import sys, pasqal.qdmi, mqt.core.qdmi; assert not sys._is_gil_enabled()"',
   "pytest -n 0 test/python/test_native.py",
 ]
-test-requires = [ "mqt-core" ]
 
 
 [tool.ruff]
