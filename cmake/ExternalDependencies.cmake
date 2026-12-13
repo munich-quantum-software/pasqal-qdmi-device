@@ -144,7 +144,7 @@ if(BUILD_PASQAL_QDMI_TESTS AND NOT TARGET httplib::httplib)
     set(HTTPLIB_USE_${feature}_IF_AVAILABLE OFF)
   endforeach()
   # renovate: datasource=github-tags depName=yhirose/cpp-httplib
-  set(HTTPLIB_REV "22a57ffeba9f319d529ae8a1380773eaee591678" # tag=v0.69.0
+  set(HTTPLIB_REV "1f59c57662156cc07bd7638b68534d90b430dff1" # tag=v0.70.0
   )
   FetchContent_Declare(
     httplib URL https://github.com/yhirose/cpp-httplib/archive/${HTTPLIB_REV}.tar.gz
