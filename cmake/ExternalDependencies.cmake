@@ -19,17 +19,20 @@
 include(FetchContent)
 set(FETCH_PACKAGES "")
 
-if(TARGET qdmi::qdmi)
-  message(STATUS "QDMI is already available.")
-else()
-  # cmake-format: off
+set(QDMI_MINIMUM_VERSION
+    1.4.1
+    CACHE STRING "Minimum QDMI version")
+if(NOT TARGET qdmi::qdmi)
   # QDMI source revision.
-  set(QDMI_REV "a0809ec734374ffce75f119463c76dead924bf2c"
+  set(QDMI_REV
+      "a610b8db6f4571fb4cd004ee5db568cf876d8d0b"
       CACHE STRING "QDMI identifier (tag, branch or commit hash)")
-  set(QDMI_REPO_OWNER "Munich-Quantum-Software-Stack"
+  set(QDMI_REPO_OWNER
+      "Munich-Quantum-Software-Stack"
       CACHE STRING "QDMI repository owner (change when using a fork)")
-  set(INSTALL_QDMI OFF CACHE BOOL "Generate installation instructions for QDMI")
-  # cmake-format: on
+  set(INSTALL_QDMI
+      OFF
+      CACHE BOOL "Install the upstream QDMI package")
   FetchContent_Declare(
     qdmi
     GIT_REPOSITORY https://github.com/${QDMI_REPO_OWNER}/qdmi.git

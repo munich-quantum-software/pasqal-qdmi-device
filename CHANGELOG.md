@@ -21,6 +21,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ♻️ Select the Pasqal project with the standard QDMI device session parameter
+  and the Python `project_id` keyword ([#68]) ([**@burgholzer**])
 - ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#22])
   ([**@denialhaag**])
 - ⬆️ Require CMake 3.28 or newer for source builds ([#41]) ([**@denialhaag**])
@@ -88,6 +90,7 @@ releases may include breaking changes.
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#68]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/68
 [#67]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/67
 [#42]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/42
 [#41]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/41

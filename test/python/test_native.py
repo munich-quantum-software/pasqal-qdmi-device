@@ -303,7 +303,7 @@ def test_credentials_precedence(cloud: Cloud, monkeypatch: pytest.MonkeyPatch, t
     cloud.cleanup.callback(cloud.api.session_free, session)
     params = [(0, cloud.base), (3, cloud.base + "/auth"), (999999995, "EMU_FREE")]
     if source == "session":
-        params += [(4, source), (5, source), (999999997, source)]
+        params += [(4, source), (5, source), (8, source)]
     for param, value in params:
         data = value.encode() + b"\0"
         assert cloud.api.session_set_parameter(session, param, len(data), ctypes.c_char_p(data)) == 0
