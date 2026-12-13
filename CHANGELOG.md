@@ -12,6 +12,9 @@ releases may include breaking changes.
 
 ### Added
 
+- ✨ Expose typed QDMI aliases in `pasqal.qdmi.constants` and accept `backend`
+  and `project_id` in `open_device` and Pulser’s `QDMIConnection` ([#69])
+  ([**@marcelwa**])
 - ✨ Configure per-request timeouts for Pasqal Cloud device sessions. The Python
   integration requires MQT Core 4.3 ([#67]) ([**@burgholzer**])
 - 🧪 Run the shared QDMI conformance checks against the Pasqal loopback fixture
@@ -90,6 +93,7 @@ releases may include breaking changes.
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#69]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/69
 [#68]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/68
 [#67]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/67
 [#42]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/42

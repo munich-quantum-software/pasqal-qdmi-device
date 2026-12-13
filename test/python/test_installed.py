@@ -24,11 +24,12 @@ import json
 import subprocess
 import sys
 from typing import TYPE_CHECKING
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
 from cloud import PROGRAMS, Cloud
-from mqt.core.qdmi import ProgramFormat, builtin_driver
+from mqt.core.qdmi import builtin_driver
 from pasqal_cloud.backends import RemoteMPSBackend
 from pulser import Pulse, QPUBackend, Sequence
 from pulser.backend import EmulationConfig
@@ -39,6 +40,8 @@ from pulser.register import RegisterLayout
 from pulser.register.mappable_reg import MappableRegister
 from pulser_simulation import QutipBackendV2
 
+from pasqal import qdmi
+from pasqal.qdmi.constants import ProgramFormat, SessionParameter
 from pasqal.qdmi.pulser import QDMIConnection
 
 if TYPE_CHECKING:
@@ -82,11 +85,27 @@ assert 'site-packages' in str(PASQAL_QDMI_LIBRARY_PATH)
     subprocess.run([sys.executable, "-I", "-c", code], cwd=tmp_path, check=True)  # ruff: ignore[subprocess-without-shell-equals-true] - fixed interpreter and source
 
 
+def test_named_session_options(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Forward the standard project and the provider backend slot."""
+    opened = Mock()
+    monkeypatch.setattr(builtin_driver, "open_device", opened)
+    qdmi.open_device(backend="EMU_FREE", project_id="project", request_timeout_ms=500)
+    opened.assert_called_once_with(
+        "pasqal.default",
+        project_id="project",
+        request_timeout_ms=500,
+        custom_parameters={SessionParameter.BACKEND: "EMU_FREE"},
+    )
+    with pytest.raises(ValueError, match="backend"):
+        QDMIConnection(backend="EMU_FREE", custom_parameters={SessionParameter.BACKEND: "EMU_MPS"})
+    assert opened.call_count == 1
+
+
 def test_core_submit_error_does_not_retry(cloud: Cloud) -> None:
     """A lost submission response must not create a second remote batch."""
     cloud.drop_submission = True
     with pytest.raises(RuntimeError):
-        open_device(cloud).submit_job(PROGRAMS, ProgramFormat.CUSTOM1, num_shots=9)
+        open_device(cloud).submit_job(PROGRAMS, ProgramFormat.PULSER, num_shots=9)
     assert len(cloud.submissions) == 1
 
 

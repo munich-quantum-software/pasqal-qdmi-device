@@ -20,9 +20,18 @@
 
 # ruff: file-ignore[non-empty-init-module]
 
+from __future__ import annotations
+
 import sys
 from importlib.metadata import distribution
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typing import Unpack
+
+    from mqt.core.qdmi import Device
+    from mqt.core.typing import QDMISessionParameters
 
 __all__ = [
     "PASQAL_QDMI_CATALOG_PATH",
@@ -31,6 +40,7 @@ __all__ = [
     "PASQAL_QDMI_INCLUDE_DIR",
     "PASQAL_QDMI_LIBRARY_PATH",
     "PASQAL_QDMI_PREFIX",
+    "open_device",
 ]
 
 PASQAL_QDMI_DEVICE_ID = "pasqal.default"
@@ -104,3 +114,34 @@ if not PASQAL_QDMI_CMAKE_DIR.exists():
     raise FileNotFoundError(msg)
 
 del dist, located_include_dir, resolved_include_dir
+
+
+def open_device(
+    device_id: str = PASQAL_QDMI_DEVICE_ID,
+    **session: Unpack[QDMISessionParameters],
+) -> Device:
+    """Open a Pasqal device through MQT Core.
+
+    Args:
+        device_id: Installed Pasqal catalogue ID.
+        **session: MQT Core session settings, including ``backend`` to select the
+            Pasqal Cloud target and ``project_id`` for the project UUID.
+
+    Returns:
+        The selected Pasqal device.
+
+    Raises:
+        ValueError: If a named setting duplicates a custom parameter.
+    """
+    from mqt.core.qdmi import builtin_driver  # ruff: ignore[import-outside-top-level] - MQT Core is optional.
+
+    from .constants import SessionParameter  # ruff: ignore[import-outside-top-level] - MQT Core is optional.
+
+    if (backend := session.pop("backend", None)) is not None:
+        custom = dict(session.get("custom_parameters") or {})
+        if SessionParameter.BACKEND in custom:
+            msg = "Specify the Pasqal backend either by name or as a custom parameter."
+            raise ValueError(msg)
+        custom[SessionParameter.BACKEND] = backend
+        session["custom_parameters"] = custom
+    return builtin_driver.open_device(device_id, **session)

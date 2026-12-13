@@ -28,15 +28,18 @@ from functools import partialmethod
 import pytest
 import requests
 from cloud import PROGRAMS
-from mqt.core.qdmi import CustomProperty, Job, ProgramFormat, builtin_driver
+from mqt.core.qdmi import Job
 from pasqal_cloud.pasqal_cloud_client import PasqalCloudClient
+
+from pasqal.qdmi import open_device
+from pasqal.qdmi.constants import DeviceProperty, ProgramFormat
 
 
 @pytest.mark.live
 def test_cloud_submission_and_retrieval(monkeypatch: pytest.MonkeyPatch) -> None:
     """Check real batching, atom order, ownership and fresh-session SDK parity."""
-    device = builtin_driver.open_device("pasqal.emu-free")
-    metadata_json = device.query_custom_property(CustomProperty.CUSTOM2, str)
+    device = open_device("pasqal.emu-free")
+    metadata_json = device.query_custom_property(DeviceProperty.BACKEND_METADATA, str)
     assert metadata_json is not None
     metadata = json.loads(metadata_json)
     assert metadata["device_type"] == "EMU_FREE"
@@ -47,10 +50,10 @@ def test_cloud_submission_and_retrieval(monkeypatch: pytest.MonkeyPatch) -> None
     assert len(device.sites()) == device.qubits_num()
     assert [site.index() for site in device.regular_sites()] == list(range(device.qubits_num()))
     assert device.operations() == []
-    assert device.supported_program_formats() == [ProgramFormat.CUSTOM1]
-    assert device.query_custom_property(CustomProperty.CUSTOM1, str)
+    assert device.supported_program_formats() == [ProgramFormat.PULSER]
+    assert device.query_custom_property(DeviceProperty.PULSER_SPECS, str)
 
-    job = device.submit_job(PROGRAMS, ProgramFormat.CUSTOM1, num_shots=100)
+    job = device.submit_job(PROGRAMS, ProgramFormat.PULSER, num_shots=100)
     print(f"EMU_FREE batch: {job.id}", flush=True)
     assert job.wait(timeout=300), f"Retrieve pending job {job.id}; do not resubmit"
     assert job.check() == Job.Status.DONE
@@ -64,7 +67,7 @@ def test_cloud_submission_and_retrieval(monkeypatch: pytest.MonkeyPatch) -> None
     gc.collect()
     assert job.get_counts(0) == counts[0]
 
-    restored = builtin_driver.open_device("pasqal.emu-free").retrieve_job_by_id(job.id)
+    restored = open_device("pasqal.emu-free").retrieve_job_by_id(job.id)
     assert [restored.get_counts(i) for i in range(2)] == counts
     assert [json.loads(restored.get_program(i)) for i in range(2)] == [json.loads(p) for p in PROGRAMS]
     # Bound SDK authentication and result downloads, which currently omit timeouts.
