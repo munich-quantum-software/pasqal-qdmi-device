@@ -62,6 +62,18 @@ def open_device(cloud: Cloud) -> Device:
     )
 
 
+def test_base_package_without_optional_dependencies() -> None:
+    """Expose the provider helpers without loading MQT Core or an SDK."""
+    script = """
+import sys
+for name in ("mqt", "pulser", "pasqal_cloud"):
+    sys.modules[name] = None
+from pasqal.qdmi import open_device
+assert callable(open_device)
+"""
+    subprocess.run([sys.executable, "-I", "-c", script], check=True)  # ruff: ignore[subprocess-without-shell-equals-true] - fixed interpreter and source
+
+
 def test_catalogue_discovery_is_offline_and_from_installed_wheel(tmp_path: Path) -> None:
     """Discover every catalogue entry without importing the provider module."""
     code = """
