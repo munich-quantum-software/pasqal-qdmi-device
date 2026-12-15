@@ -45,10 +45,12 @@ jobs:
         run: ctest --test-dir build/release -L live --output-on-failure --timeout 600 --parallel 1
 
       - name: Build and test candidate wheel offline
+        env:
+          UV_PROJECT_ENVIRONMENT: build/live/venv
         run: |
           uv build --wheel --out-dir build/live/dist
-          uv venv build/live/venv
-          uv pip install --python build/live/venv/bin/python --group test build/live/dist/*.whl
+          uv sync --locked --no-dev --group test --no-install-project
+          uv pip install --python build/live/venv/bin/python --no-deps build/live/dist/*.whl
           build/live/venv/bin/python -m pytest
 
       - name: EMU_FREE checks
