@@ -21,9 +21,9 @@ jobs:
     uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-change-detection.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
     with:
       additional-cpp-files: >-
-        [".github/workflows/reusable-live-tests.yml"]
+        [".github/workflows/live-tests.yml"]
       additional-python-files: >-
-        [".github/workflows/reusable-live-tests.yml", "test/python/fixtures/**"]
+        [".github/workflows/live-tests.yml", "test/python/fixtures/**"]
     permissions:
       pull-requests: read
 
@@ -178,22 +178,18 @@ jobs:
 
   live-tests:
     name: ☁️ Live tests
-    needs:
-      - change-detection
-      - cpp-tests-ubuntu
-      - cpp-tests-macos
-      - cpp-tests-windows
-      - python-tests
-      - packaging
+    needs: change-detection
     if: >-
       !cancelled()
-      && !contains(needs.*.result, 'failure')
-      && !contains(needs.*.result, 'cancelled')
+      && (
+        needs.change-detection.outputs.run-cpp-tests == 'true'
+        || needs.change-detection.outputs.run-python-tests == 'true'
+      )
       && (
         github.event_name != 'pull_request'
         || github.event.pull_request.head.repo.full_name == github.repository
       )
-    uses: $/.github/workflows/reusable-live-tests.yml
+    uses: $/.github/workflows/live-tests.yml
     secrets:
       PASQAL_EMAIL: ${{ secrets.PASQAL_EMAIL }}
       PASQAL_PASSWORD: ${{ secrets.PASQAL_PASSWORD }}
@@ -251,8 +247,12 @@ jobs:
               && 'packaging,' || ''
             }}
             ${{
-              github.event_name == 'pull_request'
-              && github.event.pull_request.head.repo.full_name != github.repository
+              (
+                !fromJSON(needs.change-detection.outputs.run-cpp-tests)
+                && !fromJSON(needs.change-detection.outputs.run-python-tests)
+                || github.event_name == 'pull_request'
+                && github.event.pull_request.head.repo.full_name != github.repository
+              )
               && 'live-tests,' || ''
             }}
           jobs: ${{ toJSON(needs) }}
