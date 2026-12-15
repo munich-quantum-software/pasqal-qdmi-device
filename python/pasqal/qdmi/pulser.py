@@ -38,7 +38,9 @@ from pulser.json.abstract_repr.deserializer import deserialize_device
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+    from typing import Unpack
 
+    from mqt.core.typing import QDMISessionParameters
     from pulser.devices import Device
 
 __all__ = ["QDMIConnection"]
@@ -67,12 +69,12 @@ class QDMIConnection(RemoteConnection):
         >>> results = QPUBackend(sequence, connection).run([{"runs": 100}], wait=True)
     """
 
-    def __init__(self, device_id: str = "pasqal.emu-free", **session: str) -> None:
+    def __init__(self, device_id: str = "pasqal.emu-free", **session: Unpack[QDMISessionParameters]) -> None:
         """Open a QDMI device session.
 
         Args:
             device_id (str): QDMI device ID, e.g. "pasqal.emu-free" or "pasqal.fresnel".
-            **session (str): Session parameters for `builtin_driver.open_device`.
+            **session: Session parameters for `builtin_driver.open_device`.
         """
         self.device = builtin_driver.open_device(device_id, **session)
         self._jobs: dict[str, Job] = {}

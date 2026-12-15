@@ -19,17 +19,20 @@
 include(FetchContent)
 set(FETCH_PACKAGES "")
 
-if(TARGET qdmi::qdmi)
-  message(STATUS "QDMI is already available.")
-else()
-  # cmake-format: off
+set(QDMI_MINIMUM_VERSION
+    1.4.1
+    CACHE STRING "Minimum QDMI version")
+if(NOT TARGET qdmi::qdmi)
   # QDMI source revision.
-  set(QDMI_REV "a980004460f8dc2cbadc4c745333ecf45ac99cc2"
+  set(QDMI_REV
+      "a610b8db6f4571fb4cd004ee5db568cf876d8d0b"
       CACHE STRING "QDMI identifier (tag, branch or commit hash)")
-  set(QDMI_REPO_OWNER "Munich-Quantum-Software-Stack"
+  set(QDMI_REPO_OWNER
+      "Munich-Quantum-Software-Stack"
       CACHE STRING "QDMI repository owner (change when using a fork)")
-  set(INSTALL_QDMI OFF CACHE BOOL "Generate installation instructions for QDMI")
-  # cmake-format: on
+  set(INSTALL_QDMI
+      OFF
+      CACHE BOOL "Install the upstream QDMI package")
   FetchContent_Declare(
     qdmi
     GIT_REPOSITORY https://github.com/${QDMI_REPO_OWNER}/qdmi.git
@@ -144,7 +147,7 @@ if(BUILD_PASQAL_QDMI_TESTS AND NOT TARGET httplib::httplib)
     set(HTTPLIB_USE_${feature}_IF_AVAILABLE OFF)
   endforeach()
   # renovate: datasource=github-tags depName=yhirose/cpp-httplib
-  set(HTTPLIB_REV "22a57ffeba9f319d529ae8a1380773eaee591678" # tag=v0.69.0
+  set(HTTPLIB_REV "1f59c57662156cc07bd7638b68534d90b430dff1" # tag=v0.70.0
   )
   FetchContent_Declare(
     httplib URL https://github.com/yhirose/cpp-httplib/archive/${HTTPLIB_REV}.tar.gz

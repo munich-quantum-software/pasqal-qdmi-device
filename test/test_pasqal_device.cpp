@@ -17,6 +17,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+#include "pasqal-qdmi-device/constants.h"
 #include "pasqal_qdmi/conformance.hpp"
 #include "pasqal_qdmi/device.h"
 
@@ -26,6 +27,7 @@
 
 #include <atomic>
 #include <cstddef>
+#include <cstdint>
 #include <httplib.h>
 #include <string>
 #include <string_view>
@@ -95,13 +97,19 @@ protected:
              QDMI_DEVICE_SESSION_PARAMETER_AUTHFILE,
              QDMI_DEVICE_SESSION_PARAMETER_USERNAME,
              QDMI_DEVICE_SESSION_PARAMETER_PASSWORD,
-             QDMI_DEVICE_SESSION_PARAMETER_CUSTOM3,
+             QDMI_DEVICE_SESSION_PARAMETER_PROJECTID,
          }) {
       ASSERT_EQ(set_parameter(parameter, ""), QDMI_SUCCESS);
     }
     ASSERT_EQ(set_parameter(QDMI_DEVICE_SESSION_PARAMETER_TOKEN, "token"),
               QDMI_SUCCESS);
-    ASSERT_EQ(set_parameter(QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1, "EMU_FREE"),
+    ASSERT_EQ(
+        set_parameter(PASQAL_QDMI_DEVICE_SESSION_PARAMETER_BACKEND, "EMU_FREE"),
+        QDMI_SUCCESS);
+    constexpr std::uint64_t timeout_ms = 5000;
+    ASSERT_EQ(PASQAL_QDMI_device_session_set_parameter(
+                  session, QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT,
+                  sizeof(timeout_ms), &timeout_ms),
               QDMI_SUCCESS);
     ASSERT_EQ(PASQAL_QDMI_device_session_init(session), QDMI_SUCCESS);
   }
@@ -122,7 +130,11 @@ private:
 };
 
 TEST_F(DeviceConformanceTest, Conforms) {
-  qdmi::conformance::check_device(session, QDMI_PROGRAM_FORMAT_CUSTOM1,
+  EXPECT_EQ(
+      PASQAL_QDMI_device_session_set_parameter(
+          session, QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT, 0, nullptr),
+      QDMI_ERROR_BADSTATE);
+  qdmi::conformance::check_device(session, PASQAL_QDMI_PROGRAM_FORMAT_PULSER,
                                   pasqal::test::ONE_ATOM_SEQUENCE,
                                   pasqal::test::TWO_ATOM_SEQUENCE);
   for (const auto property : {
@@ -132,6 +144,8 @@ TEST_F(DeviceConformanceTest, Conforms) {
            QDMI_DEVICE_PROPERTY_SITES,
            QDMI_DEVICE_PROPERTY_QUEUELENGTH,
            QDMI_DEVICE_PROPERTY_SUPPORTEDPROGRAMFORMATS,
+           PASQAL_QDMI_DEVICE_PROPERTY_PULSERSPECS,
+           PASQAL_QDMI_DEVICE_PROPERTY_BACKENDMETADATA,
        }) {
     SCOPED_TRACE(property);
     EXPECT_EQ(PASQAL_QDMI_device_session_query_device_property(

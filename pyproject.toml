@@ -61,7 +61,7 @@ name = "Aleksander Wennersteen"
 email = "aleksander.wennersteen@pasqal.com"
 
 [project.optional-dependencies]
-mqt-core = [ "mqt-core>=4.2.1" ]
+mqt-core = [ "mqt-core>=4.3.0.dev0" ]
 pulser = [ "pulser>=1.9.1" ]
 
 [project.urls]
@@ -81,16 +81,14 @@ dev = [
   "nox>=2026.10.20",
 ]
 test = [
-  "mqt-core>=4.2.1",
+  { include-group = "test-base" },
+  "mqt-core>=4.3.0.dev0",
   "pulser>=1.9.1",
-  "pytest>=9.1.1",
-  "pytest-cov>=7.1",
-  "pytest-xdist>=3.8",
 ]
 docs = [
   "cmake>=3.28",
   "furo>=2025.12.19",
-  "mqt-core>=4.2.1",
+  "mqt-core>=4.3.0.dev0",
   "myst-nb>=1.4",
   "pulser>=1.9.1",
   "sphinx>=9.0.4",
@@ -99,6 +97,7 @@ docs = [
   "sphinx-design>=0.7",
 ]
 build = [ "scikit-build-core>=1.1.1" ]
+test-base = [ "pytest>=9.1.1", "pytest-cov>=7.1", "pytest-xdist>=3.8" ]
 
 
 [tool.scikit-build]
@@ -142,6 +141,8 @@ cache-keys = [
 ]
 
 [tool.uv.sources]
+# Use QDMI 1.4.1 device session parameters until MQT Core 4.3.0 is released.
+mqt-core = { git = "https://github.com/munich-quantum-toolkit/core.git", rev = "2b4390a8c952dc51b1a5d971bacf3ca5803625b8" }
 pasqal-qdmi = { workspace = true }
 
 
@@ -150,8 +151,8 @@ build = "cp3*"
 skip = [ "*-musllinux_*", "cp314t-*" ]
 archs = "auto64"
 build-frontend = "uv"
+before-test = 'uv pip install --group "{project}/pyproject.toml:test"'
 test-command = "pytest test/python"
-test-groups = [ "test" ]
 test-sources = [ "test/python", "pyproject.toml" ]
 
 [tool.cibuildwheel.macos]
@@ -163,7 +164,7 @@ repair-wheel-command = "delvewheel repair -w {dest_dir} {wheel} --namespace-pkg 
 [[tool.cibuildwheel.overrides]]
 select = "cp3??-win_arm64"
 # The Pasqal Cloud SDK needs cryptography. Building it from source requires OpenSSL.
-before-test = "uv pip install --only-binary :all: cryptography"
+before-test = 'uv pip install --only-binary cryptography --group "{project}/pyproject.toml:test"'
 # Import Pulser and its numerical libraries once for the local HTTP tests.
 test-command = "pytest -n 0 test/python"
 
@@ -175,12 +176,12 @@ before-all = "yum install -y openssl3-devel zlib-devel"
 
 [[tool.cibuildwheel.overrides]]
 select = "cp3??t-*"
+before-test = 'uv pip install --group "{project}/pyproject.toml:test-base"'
 test-command = [
   'python -c "import sys, pasqal.qdmi, mqt.core.qdmi; assert not sys._is_gil_enabled()"',
   "pytest -n 0 test/python/test_native.py",
 ]
-test-requires = [ "mqt-core>=4.2.1", "pytest>=9.1.1", "pytest-xdist>=3.8" ]
-test-groups = []
+test-requires = [ "mqt-core" ]
 
 
 [tool.ruff]
@@ -212,7 +213,7 @@ ignore = [
   "PLR2004", # Magic value used in comparison
   "S101",    # Use of assert detected
   "S404",    # `subprocess` module is possibly insecure
-  "TID252"  # Prefer absolute imports over relative imports from parent modules
+  "TID252",  # Prefer absolute imports over relative imports from parent modules
 ]
 future-annotations = true
 
