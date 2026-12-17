@@ -32,6 +32,10 @@
 #include <string_view>
 #include <vector>
 
+namespace cpr {
+class Session;
+}
+
 namespace pasqal {
 
 /// Default Pasqal Cloud API endpoint.
@@ -92,6 +96,7 @@ struct CloudBatch {
 };
 
 struct CloudConfig {
+  std::chrono::milliseconds request_timeout{std::chrono::seconds{60}};
   std::string base_url{DEFAULT_BASE_URL};
   std::string auth_endpoint{DEFAULT_AUTH_ENDPOINT};
   std::string device_type;
@@ -136,6 +141,8 @@ public:
   job_counts(const std::string& job_id, Deadline deadline = std::nullopt);
 
 private:
+  void configure(cpr::Session& session, const std::string& url,
+                 Deadline deadline = std::nullopt) const;
   std::string get(const std::string& path, bool authenticated = true,
                   Deadline deadline = std::nullopt);
   std::string post(const std::string& path, const std::string& body);

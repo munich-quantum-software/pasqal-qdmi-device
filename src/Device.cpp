@@ -21,14 +21,17 @@
 #include "pasqal-qdmi-device/Device.hpp"
 
 #include "pasqal-qdmi-device/Cloud.hpp"
+#include "pasqal-qdmi-device/constants.h"
 #include "pasqal_qdmi/device.h"
 
+#include "cpr/timeout.h"
 #include "nlohmann/json.hpp"
 #include "nlohmann/json_fwd.hpp"
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -481,6 +484,24 @@ int PASQAL_QDMI_device_session_set_parameter(
       QDMI_IS_INVALID_ENUM_VALUE(param, QDMI_DEVICE_SESSION_PARAMETER)) {
     return QDMI_ERROR_INVALIDARGUMENT;
   }
+  if (param == QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT) {
+    if (session->initialized) {
+      return QDMI_ERROR_BADSTATE;
+    }
+    if (value != nullptr) {
+      std::uint64_t milliseconds = 0;
+      if (size != sizeof(milliseconds)) {
+        return QDMI_ERROR_INVALIDARGUMENT;
+      }
+      std::memcpy(&milliseconds, value, size);
+      using TransportMillis = decltype(cpr::Timeout{0}.Milliseconds());
+      if (milliseconds == 0 || !std::in_range<TransportMillis>(milliseconds)) {
+        return QDMI_ERROR_INVALIDARGUMENT;
+      }
+      session->request_timeout = std::chrono::milliseconds{milliseconds};
+    }
+    return QDMI_SUCCESS;
+  }
   std::optional<std::string>* field = nullptr;
   switch (param) {
   case QDMI_DEVICE_SESSION_PARAMETER_BASEURL:
@@ -501,10 +522,10 @@ int PASQAL_QDMI_device_session_set_parameter(
   case QDMI_DEVICE_SESSION_PARAMETER_PASSWORD:
     field = &session->password;
     break;
-  case QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1:
+  case PASQAL_QDMI_DEVICE_SESSION_PARAMETER_BACKEND:
     field = &session->backend;
     break;
-  case QDMI_DEVICE_SESSION_PARAMETER_CUSTOM3:
+  case QDMI_DEVICE_SESSION_PARAMETER_PROJECTID:
     field = &session->project_id;
     break;
   default:
@@ -521,7 +542,7 @@ int PASQAL_QDMI_device_session_set_parameter(
     if (!text) {
       return QDMI_ERROR_INVALIDARGUMENT;
     }
-    if (param == QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1 &&
+    if (param == PASQAL_QDMI_DEVICE_SESSION_PARAMETER_BACKEND &&
         !pasqal::is_cloud_id(*text)) {
       return QDMI_ERROR_INVALIDARGUMENT;
     }
@@ -549,6 +570,9 @@ int PASQAL_QDMI_device_session_init(PASQAL_QDMI_Device_Session session) {
         .client_id = session->client_id,
         .client_secret = session->client_secret,
     };
+    if (session->request_timeout) {
+      config.request_timeout = *session->request_timeout;
+    }
     if (session->base_url) {
       config.base_url = *session->base_url;
     }
@@ -612,12 +636,13 @@ int PASQAL_QDMI_device_session_query_device_property(
     case QDMI_DEVICE_PROPERTY_QUEUELENGTH:
       return copy_value(session->cloud->queue_length(), size, value, size_ret);
     case QDMI_DEVICE_PROPERTY_SUPPORTEDPROGRAMFORMATS:
-      return copy_value(QDMI_PROGRAM_FORMAT_CUSTOM1, size, value, size_ret);
-    case QDMI_DEVICE_PROPERTY_CUSTOM1:
+      return copy_value(PASQAL_QDMI_PROGRAM_FORMAT_PULSER, size, value,
+                        size_ret);
+    case PASQAL_QDMI_DEVICE_PROPERTY_PULSERSPECS:
       return specs.pulser_specs.empty()
                  ? QDMI_ERROR_NOTSUPPORTED
                  : copy_str(specs.pulser_specs, size, value, size_ret);
-    case QDMI_DEVICE_PROPERTY_CUSTOM2:
+    case PASQAL_QDMI_DEVICE_PROPERTY_BACKENDMETADATA:
       return specs.backend_metadata.empty()
                  ? QDMI_ERROR_NOTSUPPORTED
                  : copy_str(specs.backend_metadata, size, value, size_ret);
@@ -762,7 +787,7 @@ int PASQAL_QDMI_device_job_set_programs(PASQAL_QDMI_Device_Job job,
       QDMI_IS_INVALID_ENUM_VALUE(format, QDMI_PROGRAM_FORMAT)) {
     return QDMI_ERROR_INVALIDARGUMENT;
   }
-  if (format != QDMI_PROGRAM_FORMAT_CUSTOM1) {
+  if (format != PASQAL_QDMI_PROGRAM_FORMAT_PULSER) {
     return QDMI_ERROR_NOTSUPPORTED;
   }
   if (job->submission_attempted || job->status != QDMI_JOB_STATUS_CREATED) {
@@ -861,7 +886,7 @@ int PASQAL_QDMI_device_job_query_property(PASQAL_QDMI_Device_Job job,
                  job->programs,
                  [](const auto& program) { return !program.source; })
                  ? QDMI_ERROR_NOTSUPPORTED
-                 : copy_value(QDMI_PROGRAM_FORMAT_CUSTOM1, size, value,
+                 : copy_value(PASQAL_QDMI_PROGRAM_FORMAT_PULSER, size, value,
                               size_ret);
     case QDMI_DEVICE_JOB_PROPERTY_PROGRAMSNUM:
       return job->programs.empty()

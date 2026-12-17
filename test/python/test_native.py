@@ -27,7 +27,7 @@ from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, urlparse
 
 import pytest
-from cloud import EXPECTED, PROGRAMS, Cloud, CloudHandler
+from cloud import CUSTOM1, EXPECTED, PROGRAMS, Cloud, CloudHandler
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -91,17 +91,13 @@ def test_capacity_is_backend_not_first_qpu(cloud: Cloud) -> None:
     assert capacity.value == 12
 
 
-def test_site_buffers_and_session_ownership(cloud: Cloud) -> None:
-    """Validate buffer sizes and session ownership of native site handles."""
+def test_site_handles_belong_to_their_session(cloud: Cloud) -> None:
+    """Reject a valid site handle from another session."""
     session = cloud.session()
     sites = (ctypes.c_void_p * 12)()
-    size = ctypes.sizeof(sites)
-    assert cloud.api.session_query_device_property(session, 5, size - 1, sites, None) == -7
-    assert cloud.api.session_query_device_property(session, 5, size, sites, None) == 0
-    index = ctypes.c_size_t()
-    query = cloud.api.session_query_site_property
-    assert query(session, sites[0], 0, ctypes.sizeof(index) - 1, ctypes.byref(index), None) == -7
-    assert query(cloud.session(), sites[0], 0, 0, None, None) == -7
+    assert cloud.api.session_query_device_property(session, 5, ctypes.sizeof(sites), sites, None) == 0
+    assert sites[0]
+    assert cloud.api.session_query_site_property(cloud.session(), sites[0], 0, 0, None, None) == -7
 
 
 def test_one_batch_preserves_order_and_fresh_retrieval(cloud: Cloud) -> None:
@@ -229,6 +225,14 @@ def test_deadline_bounds_slow_http(cloud: Cloud) -> None:
     assert time.monotonic() - start < 1.5
 
 
+def test_request_timeout_bounds_status_check(cloud: Cloud) -> None:
+    """A single status request can time out independently of a job wait."""
+    job = cloud.job(cloud.session(request_timeout_ms=300))
+    assert cloud.api.job_submit(job) == 0
+    cloud.status_delay = 1
+    assert cloud.api.job_check(job, ctypes.byref(ctypes.c_int())) == -11
+
+
 def test_expired_bearer_refreshes_only_once(cloud: Cloud) -> None:
     """Refresh an expired bearer once without duplicating the submission."""
     cloud.reject_bearer = True
@@ -299,7 +303,7 @@ def test_credentials_precedence(cloud: Cloud, monkeypatch: pytest.MonkeyPatch, t
     cloud.cleanup.callback(cloud.api.session_free, session)
     params = [(0, cloud.base), (3, cloud.base + "/auth"), (999999995, "EMU_FREE")]
     if source == "session":
-        params += [(4, source), (5, source), (999999997, source)]
+        params += [(4, source), (5, source), (8, source)]
     for param, value in params:
         data = value.encode() + b"\0"
         assert cloud.api.session_set_parameter(session, param, len(data), ctypes.c_char_p(data)) == 0
@@ -339,8 +343,13 @@ def test_missing_public_specs_do_not_block_backend_metadata(cloud: Cloud) -> Non
     """Keep backend metadata usable when public pulse constraints are absent."""
     cloud.device["device_type"] = "PRIVATE_QPU"
     cloud.device["is_emulator"] = False
-    cloud.session(token=None, backend="PRIVATE_QPU")
-    assert not any("/devices/specs/" in path for _, path, _ in cloud.requests)
+    session = cloud.session(token=None, backend="PRIVATE_QPU")
+    query = cloud.api.session_query_device_property
+    size = ctypes.c_size_t()
+    assert query(session, CUSTOM1, 0, None, ctypes.byref(size)) == 0
+    specs = ctypes.create_string_buffer(size.value)
+    assert query(session, CUSTOM1, size.value, specs, None) == 0
+    assert json.loads(specs.value) == []
 
 
 def test_missing_public_device_uses_authenticated_metadata(

@@ -51,13 +51,7 @@ else()
       -DCMAKE_BUILD_TYPE=Release
       -DBUILD_PASQAL_QDMI_TESTS=OFF
       -DINSTALL_PASQAL_QDMI_DEVICE=ON)
-  run("${CMAKE_COMMAND}"
-      --build
-      "${work}/producer"
-      --config
-      Release
-      --parallel
-      2)
+  run("${CMAKE_COMMAND}" --build "${work}/producer" --config Release)
   foreach(component Runtime Development)
     run("${CMAKE_COMMAND}"
         --install
@@ -88,7 +82,7 @@ file(
   "${consumer}/CMakeLists.txt"
   CONTENT
   [=[
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.28)
 project(installed-consumer LANGUAGES C)
 find_package(@package@ REQUIRED CONFIG PATHS "@installed_prefix@" NO_DEFAULT_PATH)
 add_executable(consumer main.c)
@@ -99,6 +93,17 @@ add_test(NAME installed-consumer COMMAND consumer)
 if(WIN32)
   set_tests_properties(installed-consumer PROPERTIES ENVIRONMENT_MODIFICATION
     "PATH=path_list_prepend:$<TARGET_FILE_DIR:pasqal-qdmi-device>")
+endif()
+foreach(property QDMI_DEVICE_ID QDMI_DEVICE_PREFIX QDMI_MANIFEST_NAME)
+  get_target_property(value pasqal-qdmi-device ${property})
+  if(NOT value)
+    message(FATAL_ERROR "Missing exported device property ${property}")
+  endif()
+endforeach()
+get_target_property(device_id pasqal-qdmi-device QDMI_DEVICE_ID)
+get_target_property(device_prefix pasqal-qdmi-device QDMI_DEVICE_PREFIX)
+if(NOT device_id STREQUAL "pasqal.default" OR NOT device_prefix STREQUAL "PASQAL")
+  message(FATAL_ERROR "Unexpected QDMI device identity")
 endif()
 ]=]
   @ONLY)
