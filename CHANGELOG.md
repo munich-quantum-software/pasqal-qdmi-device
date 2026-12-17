@@ -12,8 +12,8 @@ releases may include breaking changes.
 
 ### Added
 
-- 📦 Publish tested C++ archives for Linux, macOS, and Windows ([#55])
-  ([**@marcelwa**], [**@denialhaag**])
+- 📦 Ship installable C++ archives for Linux, macOS, and Windows with GitHub
+  Releases ([#55]) ([**@marcelwa**], [**@denialhaag**])
 - ✨ Configure per-request timeouts for Pasqal Cloud device sessions. The Python
   integration requires MQT Core 4.3 ([#67]) ([**@burgholzer**])
 - 🧪 Run the shared QDMI conformance checks against the Pasqal loopback fixture

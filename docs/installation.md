@@ -40,10 +40,25 @@ macOS and Windows. The curl build detects installed zlib, Brotli, Zstd and
 HTTP/2 libraries automatically. Only supported response encodings are advertised
 to servers.
 
-Native and source installations receive OpenSSL fixes through the system package
-manager. Portable Linux wheels bundle OpenSSL and other non-platform shared
-libraries; those copies receive security updates through new device releases.
-macOS and Windows use operating-system TLS in both native builds and wheels.
+Source builds receive OpenSSL fixes through the system package manager. Linux
+wheels and C++ archives bundle OpenSSL and other shared libraries. Those copies
+receive security updates through new device releases. macOS and Windows use
+operating-system TLS.
+
+## Prebuilt C++ device
+
+Download the archive for your operating system and CPU from the [Releases page].
+Extract `pasqal-qdmi-device_*.tar.gz`. When configuring your project, set
+`CMAKE_PREFIX_PATH` to the extracted `pasqal-qdmi-device/` directory.
+
+```cmake
+find_package(pasqal-qdmi-device CONFIG REQUIRED)
+target_link_libraries(my-application PRIVATE pasqal-qdmi-device)
+```
+
+On Windows, add the archive's `bin/` directory to `PATH` before running your
+application. Linux archives require glibc 2.28 or newer, and macOS archives
+require macOS 13.3 or newer.
 
 ## Native CMake installation
 
@@ -82,15 +97,4 @@ or `lib64` (`bin` on Windows), with headers and CMake metadata elsewhere under
 `pasqal/qdmi/data`. `pasqal.qdmi` exposes their paths; Python applications use
 the optional `mqt.core.qdmi` API.
 
-## Native CMake package
-
-Download the archive for your platform and its `SHA256SUMS` file from the
-[GitHub release](https://github.com/munich-quantum-software/pasqal-qdmi-device/releases).
-Verify the archive checksum and extract it. Set `CMAKE_PREFIX_PATH` to the
-extracted `pasqal-qdmi-device` directory when configuring a consumer that calls
-`find_package(pasqal-qdmi-device CONFIG REQUIRED)`.
-
-The platform tag in the filename identifies the operating system and
-architecture. Check the matching entry in `SHA256SUMS` with
-`sha256sum --check --ignore-missing SHA256SUMS`. On Windows, add the extracted
-`bin` directory to `PATH` when running the consumer.
+[Releases page]: https://github.com/munich-quantum-software/pasqal-qdmi-device/releases
