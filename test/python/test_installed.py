@@ -39,7 +39,7 @@ from pulser.register import RegisterLayout
 from pulser.register.mappable_reg import MappableRegister
 from pulser_simulation import QutipBackendV2
 
-from pasqal.qdmi.constants import ProgramFormat
+from pasqal.qdmi.constants import DeviceProperty, ProgramFormat
 from pasqal.qdmi.pulser import QDMIConnection
 
 if TYPE_CHECKING:
@@ -126,6 +126,10 @@ def test_pulser_connection_round_trip(cloud: Cloud) -> None:
     connection = QDMIConnection(**session)
     assert ("GET", "/core-fast/api/v1/devices?device_type=EMU_TN", None) in cloud.requests
     device = connection.device
+    metadata = device.query_custom_property(DeviceProperty.BACKEND_METADATA, str)
+    assert metadata is not None
+    assert json.loads(metadata)["device_type"] == cloud.device["device_type"]
+    assert device.supported_program_formats() == [ProgramFormat.PULSER]
     assert len(device.sites()) == device.qubits_num() == 6
     assert [site.index() for site in device.regular_sites()] == list(range(6))
     assert device.sites()[0].x_coordinate() is None
