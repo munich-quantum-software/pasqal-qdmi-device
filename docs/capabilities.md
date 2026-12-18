@@ -23,10 +23,10 @@ permissions.
 | `pasqal.fresnel-can1`               | FRESNEL_CAN1                  | Global; hardware in Canada |
 | `pasqal.fresnel-sa1`                | FRESNEL_SA1                   | Saudi Arabia               |
 
-Set the QDMI session backend parameter or pass `backend` to MQT Core's
-`builtin_driver.open_device` to select a Pasqal Cloud backend. A session without
-a selector checks `PASQAL_QDMI_BACKEND` and defaults to `EMU_FREE`. The C API
-also accepts the legacy backend selector.
+Pass `backend` to `pasqal.qdmi.open_device` or `QDMIConnection` to override the
+catalogue selection. Both use `QDMI_DEVICE_SESSION_PARAMETER_BACKEND`. A native
+session without a selector checks `PASQAL_QDMI_BACKEND` and defaults to
+`EMU_FREE`.
 
 Listing these IDs is offline. Opening a device reads current cloud metadata;
 public visibility does not grant permission to execute. Capacity, status,
@@ -59,7 +59,6 @@ validated.
 
 | Field                               | Type and meaning                                                                                                          | Lifetime/units                                                                                                                                                                      |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Session `CUSTOM1` / `BACKEND`       | NUL-terminated UTF-8 backend identifier; installed IDs select the corresponding cloud backend                             | Copied during configuration, fixed once initialized; unitless                                                                                                                       |
 | Device `CUSTOM1` / `PULSERSPECS`    | NUL-terminated UTF-8 JSON array with full Pulser device specifications                                                    | Immutable session snapshot; retain the source schema's units (e.g. duration ns, positions µm, angular frequency rad/µs), without converting them into unrelated standard properties |
 | Device `CUSTOM2` / backend metadata | NUL-terminated UTF-8 JSON selected `/devices` entry: capacity, status, emulator/billing flags and other provider metadata | Immutable session snapshot; counts are dimensionless; no invented calibration lifetime                                                                                              |
 | Program format `CUSTOM1` / `PULSER` | UTF-8 JSON from a built `Sequence.to_abstract_repr()`                                                                     | Copied into job; units and measurement basis follow Pulser serialization                                                                                                            |

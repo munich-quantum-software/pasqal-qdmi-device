@@ -28,7 +28,6 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pytest
 from cloud import PROGRAMS, Cloud
-from mqt.core.qdmi import builtin_driver
 from pasqal_cloud.backends import RemoteMPSBackend
 from pulser import Pulse, QPUBackend, Sequence
 from pulser.backend import EmulationConfig
@@ -39,25 +38,15 @@ from pulser.register import RegisterLayout
 from pulser.register.mappable_reg import MappableRegister
 from pulser_simulation import QutipBackendV2
 
+from pasqal.qdmi import open_device
 from pasqal.qdmi.constants import DeviceProperty, ProgramFormat
 from pasqal.qdmi.pulser import QDMIConnection
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from mqt.core.qdmi import Device
     from mqt.core.typing import QDMISessionParameters
     from pulser.backend.remote import JobParams
-
-
-def open_device(cloud: Cloud) -> Device:
-    """Return the installed provider connected to the local fixture server."""
-    return builtin_driver.open_device(
-        "pasqal.emu-free",
-        base_url=cloud.base,
-        token="token",  # ruff: ignore[hardcoded-password-func-arg] - local fixture credential
-        project_id="project",
-    )
 
 
 def test_base_package_without_optional_dependencies() -> None:
@@ -97,9 +86,14 @@ assert 'site-packages' in str(PASQAL_QDMI_LIBRARY_PATH)
 
 def test_core_submit_error_does_not_retry(cloud: Cloud) -> None:
     """A lost submission response must not create a second remote batch."""
+    device = open_device(
+        base_url=cloud.base,
+        token="token",  # ruff: ignore[hardcoded-password-func-arg] - local fixture credential
+        project_id="project",
+    )
     cloud.drop_submission = True
     with pytest.raises(RuntimeError):
-        open_device(cloud).submit_job(PROGRAMS, ProgramFormat.PULSER, num_shots=9)
+        device.submit_job(PROGRAMS, ProgramFormat.PULSER, num_shots=9)
     assert len(cloud.submissions) == 1
 
 

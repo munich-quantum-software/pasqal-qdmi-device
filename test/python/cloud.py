@@ -41,6 +41,7 @@ if TYPE_CHECKING:
 
 from pasqal.qdmi import PASQAL_QDMI_LIBRARY_PATH
 
+BACKEND = 9
 CUSTOM1 = 999_999_995
 PROGRAMS = [
     (Path(__file__).parent / "fixtures" / name).read_text().strip() for name in ("first-atom.json", "last-atom.json")
@@ -255,7 +256,7 @@ class Cloud:
         params = [
             (0, self.base),
             (3, self.base + "/auth"),
-            (CUSTOM1, backend),
+            (BACKEND, backend),
             (8, "project"),
         ]
         if token is not None:

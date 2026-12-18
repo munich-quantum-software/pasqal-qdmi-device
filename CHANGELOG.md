@@ -12,8 +12,6 @@ releases may include breaking changes.
 
 ### Added
 
-- ✨ Select the Pasqal Cloud backend through the standard QDMI session parameter
-  ([#70]) ([**@marcelwa**])
 - ✨ Expose typed QDMI aliases in `pasqal.qdmi.constants` and accept `backend`
   and `project_id` in `open_device` and Pulser’s `QDMIConnection` ([#69])
   ([**@marcelwa**])
@@ -28,6 +26,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- 💥 Replace the custom Pasqal backend selector with the standard QDMI `BACKEND`
+  session parameter ([#70]) ([**@marcelwa**], [**@burgholzer**])
 - ♻️ Select the Pasqal project with the standard QDMI device session parameter
   and the Python `project_id` keyword ([#68]) ([**@burgholzer**])
 - ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#22])

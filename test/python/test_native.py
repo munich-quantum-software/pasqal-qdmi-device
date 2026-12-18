@@ -27,7 +27,7 @@ from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, urlparse
 
 import pytest
-from cloud import CUSTOM1, EXPECTED, PROGRAMS, Cloud, CloudHandler
+from cloud import BACKEND, CUSTOM1, EXPECTED, PROGRAMS, Cloud, CloudHandler
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -301,7 +301,7 @@ def test_credentials_precedence(cloud: Cloud, monkeypatch: pytest.MonkeyPatch, t
     session = ctypes.c_void_p()
     assert cloud.api.session_alloc(ctypes.byref(session)) == 0
     cloud.cleanup.callback(cloud.api.session_free, session)
-    params = [(0, cloud.base), (3, cloud.base + "/auth"), (999999995, "EMU_FREE")]
+    params = [(0, cloud.base), (3, cloud.base + "/auth"), (BACKEND, "EMU_FREE")]
     if source == "session":
         params += [(4, source), (5, source), (8, source)]
     for param, value in params:
