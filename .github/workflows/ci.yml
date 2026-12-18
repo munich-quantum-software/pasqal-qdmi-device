@@ -25,7 +25,7 @@ jobs:
       additional-python-files: >-
         [".github/workflows/live-tests.yml", "test/python/fixtures/**"]
       additional-cd-files: >-
-        [".github/workflows/ci.yml", ".github/workflows/cd.yml", ".github/cpp-packaging.json", "test/install.cmake", "pyproject.toml", "test/python/test_installed.py", "test/python/test_native.py"]
+        [".github/cpp-packaging.json", "test/install.cmake"]
     permissions:
       pull-requests: read
 

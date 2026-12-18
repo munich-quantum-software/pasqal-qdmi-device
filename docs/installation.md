@@ -31,24 +31,10 @@ The Pulser backend, `pasqal.qdmi.pulser`, needs both extras. The base package
 has no Python runtime dependencies. Native C/C++ applications can use the
 installed QDMI library without MQT Core or the Pasqal Python SDK.
 
-Wheel builds target Linux x86_64/ARM64 with manylinux_2_28 (glibc >=2.28), macOS
-ARM64 >=13.3, and Windows x86_64. CPR is linked statically on every platform.
-Linux and Windows also link curl statically, using installed OpenSSL 3 on Linux
-and Schannel on Windows. macOS uses Apple's system curl. Certificate
-verification uses the host's CA bundle on Linux and the native trust stores on
-macOS and Windows. The curl build detects installed zlib, Brotli, Zstd and
-HTTP/2 libraries automatically. Only supported response encodings are advertised
-to servers.
-
-Source builds receive OpenSSL fixes through the system package manager. Linux
-wheels and C++ archives bundle OpenSSL and other shared libraries. Those copies
-receive security updates through new device releases. macOS and Windows use
-operating-system TLS.
-
 ## Prebuilt C++ device
 
-Download the archive for your operating system and CPU from the [Releases page].
-Extract `pasqal-qdmi-device_*.tar.gz`. When configuring your project, set
+Download the archive for your operating system and CPU from the [Releases page]
+and extract `pasqal-qdmi-device_*.tar.gz`. To configure your project, set
 `CMAKE_PREFIX_PATH` to the extracted `pasqal-qdmi-device/` directory.
 
 ```cmake
