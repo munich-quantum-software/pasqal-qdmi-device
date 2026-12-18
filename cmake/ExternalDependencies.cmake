@@ -25,7 +25,7 @@ set(QDMI_MINIMUM_VERSION
 if(NOT TARGET qdmi::qdmi)
   # QDMI source revision.
   set(QDMI_REV
-      "fbcea616c50a2037aa22165fdb526d9d74863821"
+      "83c42478fa8fbc2958a17c60751e0bf21fc01c6e"
       CACHE STRING "QDMI identifier (tag, branch or commit hash)")
   set(QDMI_REPO_OWNER
       "Munich-Quantum-Software-Stack"
@@ -147,7 +147,7 @@ if(BUILD_PASQAL_QDMI_TESTS AND NOT TARGET httplib::httplib)
     set(HTTPLIB_USE_${feature}_IF_AVAILABLE OFF)
   endforeach()
   # renovate: datasource=github-tags depName=yhirose/cpp-httplib
-  set(HTTPLIB_REV "22a57ffeba9f319d529ae8a1380773eaee591678" # tag=v0.69.0
+  set(HTTPLIB_REV "1f59c57662156cc07bd7638b68534d90b430dff1" # tag=v0.70.0
   )
   FetchContent_Declare(
     httplib URL https://github.com/yhirose/cpp-httplib/archive/${HTTPLIB_REV}.tar.gz

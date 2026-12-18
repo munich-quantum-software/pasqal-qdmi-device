@@ -21,9 +21,11 @@ jobs:
     uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-change-detection.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
     with:
       additional-cpp-files: >-
-        [".github/workflows/reusable-live-tests.yml"]
+        [".github/workflows/live-tests.yml"]
       additional-python-files: >-
-        [".github/workflows/reusable-live-tests.yml", "test/python/fixtures/**"]
+        [".github/workflows/live-tests.yml", "test/python/fixtures/**"]
+      additional-cd-files: >-
+        [".github/cpp-packaging.json", "test/install.cmake"]
     permissions:
       pull-requests: read
 
@@ -170,30 +172,43 @@ jobs:
       enable-ty: true
       enable-mypy: false
 
-  packaging:
+  build-python:
     name: 🐍 Packaging
     needs: change-detection
-    if: fromJSON(needs.change-detection.outputs.run-python-tests) || fromJSON(needs.change-detection.outputs.run-cd)
+    if: fromJSON(needs.change-detection.outputs.run-cd)
     uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-python-packaging-cibuildwheel.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
+
+  build-cpp:
+    name: 📦 Package C++ binaries
+    needs: [change-detection, build-python]
+    if: fromJSON(needs.change-detection.outputs.run-cd)
+    strategy:
+      fail-fast: false
+      matrix:
+        runs-on:
+          - ubuntu-26.04
+          - ubuntu-26.04-arm
+          - macos-26
+          - windows-2025
+          - windows-11-arm
+    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-cpp-packaging.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
+    with:
+      runs-on: ${{ matrix.runs-on }}
 
   live-tests:
     name: ☁️ Live tests
-    needs:
-      - change-detection
-      - cpp-tests-ubuntu
-      - cpp-tests-macos
-      - cpp-tests-windows
-      - python-tests
-      - packaging
+    needs: change-detection
     if: >-
       !cancelled()
-      && !contains(needs.*.result, 'failure')
-      && !contains(needs.*.result, 'cancelled')
+      && (
+        needs.change-detection.outputs.run-cpp-tests == 'true'
+        || needs.change-detection.outputs.run-python-tests == 'true'
+      )
       && (
         github.event_name != 'pull_request'
         || github.event.pull_request.head.repo.full_name == github.repository
       )
-    uses: $/.github/workflows/reusable-live-tests.yml
+    uses: $/.github/workflows/live-tests.yml
     secrets:
       PASQAL_EMAIL: ${{ secrets.PASQAL_EMAIL }}
       PASQAL_PASSWORD: ${{ secrets.PASQAL_PASSWORD }}
@@ -216,7 +231,8 @@ jobs:
       - python-tests
       - python-coverage
       - python-linter
-      - packaging
+      - build-python
+      - build-cpp
       - live-tests
     runs-on: ubuntu-slim
     steps:
@@ -246,13 +262,16 @@ jobs:
               && 'python-linter,' || ''
             }}
             ${{
-              !fromJSON(needs.change-detection.outputs.run-python-tests)
-              && !fromJSON(needs.change-detection.outputs.run-cd)
-              && 'packaging,' || ''
+              !fromJSON(needs.change-detection.outputs.run-cd)
+              && 'build-python, build-cpp,' || ''
             }}
             ${{
-              github.event_name == 'pull_request'
-              && github.event.pull_request.head.repo.full_name != github.repository
+              (
+                !fromJSON(needs.change-detection.outputs.run-cpp-tests)
+                && !fromJSON(needs.change-detection.outputs.run-python-tests)
+                || github.event_name == 'pull_request'
+                && github.event.pull_request.head.repo.full_name != github.repository
+              )
               && 'live-tests,' || ''
             }}
           jobs: ${{ toJSON(needs) }}
