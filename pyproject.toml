@@ -82,7 +82,6 @@ dev = [
 ]
 test = [
   { include-group = "test-base" },
-  "mqt-core>=4.3.0.dev0",
   "pulser>=1.9.1",
 ]
 docs = [
@@ -97,7 +96,7 @@ docs = [
   "sphinx-design>=0.7",
 ]
 build = [ "scikit-build-core>=1.1.1" ]
-test-base = [ "pytest>=9.1.1", "pytest-cov>=7.1", "pytest-xdist>=3.8" ]
+test-base = [ "mqt-core>=4.3.0.dev0", "pytest>=9.1.1", "pytest-cov>=7.1", "pytest-xdist>=3.8" ]
 
 
 [tool.scikit-build]
@@ -141,7 +140,7 @@ cache-keys = [
 ]
 
 [tool.uv.sources]
-mqt-core = { git = "https://github.com/munich-quantum-toolkit/core.git", rev = "d4265c3d09a747bfcd0bf18eb73a97a395e26afc" }
+mqt-core = { git = "https://github.com/munich-quantum-toolkit/core.git", rev = "19d9eae4a862ccafa31fedd8538cc2fe292ac9f0" }
 pasqal-qdmi = { workspace = true }
 
 
@@ -180,7 +179,6 @@ test-command = [
   'python -c "import sys, pasqal.qdmi, mqt.core.qdmi; assert not sys._is_gil_enabled()"',
   "pytest -n 0 test/python/test_native.py",
 ]
-test-requires = [ "mqt-core" ]
 
 
 [tool.ruff]
