@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Added
 
+- 📦 Ship installable C++ archives for Linux, macOS, and Windows with GitHub
+  Releases ([#55]) ([**@marcelwa**], [**@denialhaag**])
 - ✨ Configure per-request timeouts for Pasqal Cloud device sessions. The Python
   integration requires MQT Core 4.3 ([#67]) ([**@burgholzer**])
 - 🧪 Run the shared QDMI conformance checks against the Pasqal loopback fixture
@@ -92,6 +94,7 @@ releases may include breaking changes.
 
 [#68]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/68
 [#67]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/67
+[#55]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/55
 [#42]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/42
 [#41]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/41
 [#32]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/32
