@@ -98,7 +98,7 @@ class CloudServer(ThreadingHTTPServer):
 class CloudHandler(BaseHTTPRequestHandler):
     """Implement the endpoint shapes consumed by the native provider and SDK."""
 
-    def log_message(self, format: str, *args: object) -> None:  # ruff: ignore[builtin-argument-shadowing] - stdlib interface
+    def log_message(self, format: str, *args: object) -> None:  # ruff: ignore[builtin-parameter-shadowing] - stdlib interface
         """Silence request logging, including synthetic authentication responses."""
 
     def reply(self, body: object, status: int = 200) -> None:
@@ -243,7 +243,7 @@ class Cloud:
 
     def session(
         self,
-        token: str | None = "token",  # ruff: ignore[hardcoded-password-default] - local fixture credential
+        token: str | None = "token",  # ruff: ignore[hardcoded-password-parameter-default] - local fixture credential
         *,
         credentials: bool = False,
         backend: str = "EMU_FREE",

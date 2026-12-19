@@ -95,8 +95,8 @@ class QDMIConnection(RemoteConnection):
     def submit(
         self,
         sequence: Sequence,
-        wait: bool = False,  # ruff: ignore[boolean-default-value-positional-argument, boolean-type-hint-positional-argument] - Pulser interface
-        open: bool = False,  # ruff: ignore[builtin-argument-shadowing, boolean-default-value-positional-argument, boolean-type-hint-positional-argument] - Pulser interface
+        wait: bool = False,  # ruff: ignore[boolean-positional-parameter-default, boolean-annotated-positional-parameter] - Pulser interface
+        open: bool = False,  # ruff: ignore[builtin-parameter-shadowing, boolean-positional-parameter-default, boolean-annotated-positional-parameter] - Pulser interface
         batch_id: str | None = None,
         **kwargs: Any,  # ruff: ignore[any-type] - Pulser interface
     ) -> RemoteResults:
@@ -191,7 +191,7 @@ class QDMIConnection(RemoteConnection):
             results.append(result)
         return tuple(results)
 
-    def supports_open_batch(self) -> bool:  # ruff: ignore[no-self-use] - Pulser interface
+    def supports_open_batch(self) -> bool:  # ruff: ignore[unused-self] - Pulser interface
         """Report that QDMI batches cannot stay open.
 
         Returns:
