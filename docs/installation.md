@@ -31,6 +31,14 @@ The Pulser backend, `pasqal.qdmi.pulser`, needs both extras. The base package
 has no Python runtime dependencies. Native C/C++ applications can use the
 installed QDMI library without MQT Core or the Pasqal Python SDK.
 
+## Certificate verification
+
+Set `CURL_CA_BUNDLE` to the path of a CA bundle. If it is unset or empty, the
+device checks `SSL_CERT_FILE`. If neither variable specifies a bundle, the
+device searches for a readable system bundle on Linux. If it finds none, it uses
+curl's default trust configuration. Depending on the TLS backend, curl may also
+consult a certificate directory or the native trust store.
+
 ## Prebuilt C++ device
 
 Download the archive for your operating system and CPU from the [Releases page]
