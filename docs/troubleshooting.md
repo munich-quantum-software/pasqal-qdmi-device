@@ -1,42 +1,51 @@
 # Troubleshooting
 
-**The device ID is missing.** Install the wheel into the same environment as MQT
-Core. Check `pasqal.qdmi.PASQAL_QDMI_CATALOG_PATH` and the distribution entry
-point `mqt.core.qdmi.manifests`. A checkout alone is not an installed package.
-Discovery does not require credentials.
+## I can't find the device
 
-**The native library cannot load.** Check the wheel's platform and architecture.
-Source installs must retain the library and adjacent relative manifest.
+[Check the installation](installation.md#check-the-installation) in the same
+Python environment as your application. A source checkout alone does not
+register devices. MQT Core discovers the catalogue through the
+`mqt.core.qdmi.manifests` entry point. Check the file at
+`pasqal.qdmi.PASQAL_QDMI_CATALOG_PATH` if no Pasqal IDs appear.
 
-**Authentication fails or expires.** Recheck your account credentials, auth file
-and project membership. Use the documented authentication URL and create a fresh
-session after replacing credentials. Never include passwords, bearer tokens,
-authentication bodies or complete credential files in an issue.
+If you see the ID but the library fails to load, check the wheel's platform and
+architecture. A native installation needs both the shared library and the
+manifest beside it.
 
-**The project identifier is rejected.** Pasqal submission requires a project
-UUID. Resolve an account's short project ID through its authenticated project
-listing; do not guess or substitute another project.
+## I can't open a session
 
-**A wait times out.** A wait timeout does not cancel the cloud job. Preserve its
-batch ID, inspect its status and retrieve it later. All live validation should
-have a finite local deadline.
+Check the [credentials and project](authentication.md) used by your application.
+Use the full project UUID from your account's project list. Open a new session
+after changing credentials. For FRESNEL_SA1, check the
+[regional credentials](capabilities.md#device-catalogue).
 
-**Submission failed without a batch ID.** A dropped response can hide an
-accepted batch. Do not retry automatically; reconcile the cloud project's jobs
-first. The provider intentionally prevents repeated submission of the same
-attempted QDMI job.
+## My job timed out
 
-**Counts look reversed.** QDMI/MQT Core uses the rightmost character for
-register atom zero. The official SDK uses Pulser register order from the left.
-Reverse each key once for comparison; do not sort atom labels or discard leading
-zeros.
+A wait timeout leaves the batch on Pasqal Cloud. If you have its ID,
+[retrieve the batch](usage.md#retrieve-from-a-fresh-session) to check its
+status. The [request timeout](authentication.md#device-session-parameters)
+limits individual HTTP requests.
 
-**A property returns NOTSUPPORTED.** Unsupported properties are deliberate when
-no trustworthy provider mapping exists. Examples include fixed calibrated sites,
-gate operations, unknown queue position, chronological shot records and
-statevectors. See [capabilities](capabilities.md).
+If submission failed before you received a batch ID, check your project's jobs
+in Pasqal Cloud before trying again. Pasqal may have accepted the batch even if
+the response never reached you. See
+[submission and recovery](capabilities.md#submission-and-recovery).
 
-For a report, include the package/MQT Core/Pulser versions, platform, sanitized
-error category, batch ID if known, and a minimal nonsecret sequence. Describe
-whether the issue occurs with a local HTTP test or the free emulator. Keep
-credential material and private endpoint responses out of reports.
+## My counts look reversed
+
+Pulser places the first atom on the left. MQT Core places it on the right. See
+[atom ordering](usage.md#interpret-atom-ordering) for a comparison.
+
+## A query returns `QDMI_ERROR_NOTSUPPORTED`
+
+Check the [supported properties](capabilities.md#qdmi-capabilities). For
+example, you can query the queue length, but you cannot determine how many jobs
+are ahead of yours.
+
+## Report a problem
+
+[Open an issue](https://github.com/munich-quantum-software/pasqal-qdmi-device/issues)
+with your platform, package versions, a minimal sequence, and the error. Mention
+whether you used a local fixture or EMU_FREE. Share a batch ID with support
+privately if needed. Remove credentials, tokens, and private service responses
+from examples and logs.

@@ -6,12 +6,12 @@ language_info:
   name: python
 ---
 
-# Authentication
+# Authentication and session settings
 
-Use your Pasqal Cloud account email, password and project UUID. The provider
-uses Pasqal's password-realm authentication lifecycle and keeps access tokens in
-memory. It refreshes authentication when expiry requires it; a manually copied
-static API token is unnecessary.
+For the global Pasqal Cloud service, use your account email, password, and the
+full UUID of a project you can access. The device keeps access tokens in memory
+and refreshes them automatically. For FRESNEL_SA1, see the
+[regional access requirements](capabilities.md#device-catalogue).
 
 ## Environment variables
 
@@ -40,6 +40,13 @@ these same variables; see [service setup](maintenance.md#credentials).
 
 ## Device session parameters
 
+Both `QDMIConnection` and `open_device` accept MQT Core 4.3's
+[session parameters](https://mqt.readthedocs.io/projects/core/latest/qdmi/driver.html#set-session-parameters).
+Use `backend` to override the
+[catalogue selection](capabilities.md#device-catalogue) and `project_id` to
+choose another project. The [Pulser guide](usage.md#select-a-device) shows how
+to set a timeout with `QDMIConnection`.
+
 Set `request_timeout_ms` in the device session options to limit each HTTP
 request. The native `QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT` accepts a
 positive `uint64_t` in milliseconds. By default, requests time out after 60
@@ -48,32 +55,20 @@ seconds. An earlier job-wait deadline still applies.
 ```{code-cell} ipython3
 :tags: [skip-execution]
 
-device = open_device(
-    "pasqal.emu-free",
-    username=email,
-    password=password,
-    project_id=project_uuid,
-    request_timeout_ms=30_000,
-)
+device = open_device("pasqal.emu-free", request_timeout_ms=30_000)
 ```
 
-Both `open_device` and Pulser's `QDMIConnection` accept `backend` and
-`project_id`. Omit them to use catalogue and environment defaults. When using
-MQT Core directly, pass the same keywords to `builtin_driver.open_device`.
+To pass credentials directly, supply `username`, `password`, and `project_id`
+from a secret manager or prompt for the password with `getpass.getpass()`. The
+native project parameter is `QDMI_DEVICE_SESSION_PARAMETER_PROJECTID`. Use the
+full UUID, even if a dashboard shows only a prefix.
 
-Obtain `email`, `password` and `project_uuid` securely in the calling
-application, for example with Python's `getpass.getpass()` for the password. Do
-not print them. Standard QDMI `AUTHURL` and `AUTHFILE` are available for
-documented account/configuration cases; ordinary users should keep the default
-Pasqal endpoints. The standard QDMI device session parameter
-`QDMI_DEVICE_SESSION_PARAMETER_PROJECTID` selects the project. The cloud account
-must have access to it. Use the full project UUID from Pasqal Cloud, not the
-abbreviated identifier displayed in some views.
+Create a new session after changing credentials. To retrieve an earlier batch,
+use the same account and project. See
+[submission and recovery](capabilities.md#submission-and-recovery) if you lost
+the response to a submission.
 
-Create a fresh session after changing credentials. The same account/project is
-needed to retrieve earlier jobs. Authentication failure does not justify
-retrying a submission whose response was lost; see
-[failure behavior](capabilities.md#submission-and-recovery).
+## Authentication file
 
 For applications using QDMI `AUTHFILE`, the file is a private UTF-8 `key=value`
 file. Recognized keys are `username`, `password`, `project_id`, `auth_endpoint`,
@@ -96,5 +91,10 @@ project_id=YOUR_PROJECT_UUID
 ```{code-cell} ipython3
 :tags: [skip-execution]
 
+from pathlib import Path
+
+from pasqal.qdmi import open_device
+
+auth_path = Path.home() / ".pasqal" / "config"
 device = open_device("pasqal.emu-free", auth_file=auth_path)
 ```

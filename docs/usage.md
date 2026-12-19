@@ -6,50 +6,64 @@ language_info:
   name: python
 ---
 
-# Native Pulser usage
+# Pulser
 
-Install the `mqt-core` and `pulser` extras and
-[configure your credentials](authentication.md). This example submits one batch
-of two small programs to Pasqal's free EMU_FREE service. Other emulators can
-consume credits.
+Run a pulse sequence on Pasqal's free cloud emulator, EMU_FREE. You'll vary the
+pulse duration and compare the results of two programs in one batch.
 
-## Connect to EMU_FREE
+## Install
 
-`QDMIConnection` connects Pulser's `QPUBackend` to the installed provider
-through MQT Core. Its `device` exposes Core's native QDMI interface. The native
-library reads `PASQAL_EMAIL`, `PASQAL_PASSWORD` and `PASQAL_PROJECT_ID` and
-manages access tokens.
+```console
+uv pip install "pasqal-qdmi[mqt-core,pulser]"
+```
+
+[Configure your Pasqal Cloud account and project](authentication.md).
+EMU_FREE requires an account. Other emulators and hardware may consume credits.
+
+## Select a device
+
+Pass the [catalogue ID](capabilities.md#device-catalogue) to `QDMIConnection`.
+The connection opens a session through MQT Core 4.3. Check that you are
+connected to the free emulator before submitting the batch.
 
 ```{code-cell} ipython3
 import json
 
 from mqt.core.qdmi import Job
 
-from pasqal.qdmi.constants import DeviceProperty, ProgramFormat
+from pasqal.qdmi.constants import DeviceProperty
 from pasqal.qdmi.pulser import QDMIConnection
 ```
 
 ```{code-cell} ipython3
 :tags: [skip-execution]
 
-connection = QDMIConnection("pasqal.emu-free")
+connection = QDMIConnection("pasqal.emu-free", request_timeout_ms=30_000)
 device = connection.device
-metadata = json.loads(device.query_custom_property(DeviceProperty.BACKEND_METADATA, str))
-assert metadata["device_type"] == "EMU_FREE"
-assert metadata["is_emulator"] is True and metadata["bill_usage"] is False
+raw = device.query_custom_property(DeviceProperty.BACKEND_METADATA, str)
+metadata = json.loads(raw)
+if (
+    metadata["device_type"] != "EMU_FREE"
+    or not metadata["is_emulator"]
+    or metadata["bill_usage"]
+):
+    raise RuntimeError("Expected the free EMU_FREE emulator")
 print(f"EMU_FREE: {device.qubits_num()} atoms")
 ```
 
-The catalogue ID selects the backend unless you override it with `backend`.
-`QPUBackend` validates hardware constraints even when the connection targets
-EMU_FREE. Emulator-specific backend options are unsupported.
+The [request timeout](authentication.md#device-session-parameters) limits each
+HTTP request to 30 seconds. You can choose how long to wait for the batch
+separately.
 
 ## Build the programs
 
-Pulser defines the register, pulses and measurement. Use the public device
-specifications exposed by the connection for `QPUBackend`. This example uses
-FRESNEL_CAN1's calibrated layout with traps at `(-5, 0)`, `(0, 0)` and `(5, 0)`
-µm. Two sweep durations prepare the antiferromagnetic state `101`:
+The **connection** selects where the programs run. The **device specification**
+tells Pulser which layouts and pulses it can use. Here, Pulser checks the
+sequence against the constraints of FRESNEL_CAN1, but both programs run on
+EMU_FREE. Choosing a hardware layout does not submit a hardware job.
+
+Place three atoms at `(-5, 0)`, `(0, 0)`, and `(5, 0)` µm. Sweep the detuning
+over 4,000 and 6,000 ns to prepare the antiferromagnetic state `101`.
 
 ```{code-cell} ipython3
 import math
@@ -62,7 +76,11 @@ from pulser.waveforms import InterpolatedWaveform, RampWaveform
 :tags: [skip-execution]
 
 fresnel = connection.fetch_available_devices()["FRESNEL_CAN1"]
-layout = next(l for l in fresnel.pre_calibrated_layouts if l.number_of_traps == fresnel.min_layout_traps)
+layout = next(
+    layout
+    for layout in fresnel.pre_calibrated_layouts
+    if layout.number_of_traps == fresnel.min_layout_traps
+)
 traps = [layout.get_traps_from_coordinates((x, 0.0))[0] for x in (-5.0, 0.0, 5.0)]
 register = layout.define_register(*traps, qubit_ids=["z", "a", "m"])
 sequence = Sequence(register, fresnel)
@@ -72,19 +90,20 @@ omega, delta = 2 * math.pi, 4 * math.pi
 amplitude = InterpolatedWaveform(duration, [1e-9, omega, omega, 1e-9])
 sequence.add(Pulse(amplitude, RampWaveform(duration, -delta, delta), 0), "ising")
 sequence.measure("ground-rydberg")
-job_params = [{"runs": 100, "variables": {"duration": value}} for value in (4000, 6000)]
+job_params = [
+    {"runs": 100, "variables": {"duration": value}} for value in (4000, 6000)
+]
 ```
-
-The connection builds one program per parameter set, including register mappings
-when present. Without variables or a mappable register, each parameter set
-repeats the same program. Pulse construction and validation belong to Pulser;
-the native provider accepts built abstract JSON and does not compile gate
-circuits.
 
 ## Submit and wait
 
-Choose Pulser's backend or Core's native interface for submission. Both send one
-closed batch with a common shot count. The executable example uses Pulser:
+`QPUBackend` submits both programs in one batch, with 100 shots each. Once
+submitted, the batch is closed. Save its ID so you can
+[retrieve the results later](#retrieve-from-a-fresh-session).
+
+If you already have serialized programs, you can
+[submit them directly with MQT Core](pulser-api.md#submit-directly-with-mqt-core).
+Use only one of the two submission methods.
 
 ```{code-cell} ipython3
 :tags: [skip-execution]
@@ -93,68 +112,65 @@ results = QPUBackend(sequence, connection).run(job_params)
 print("Batch ID:", results.batch_id, flush=True)
 ```
 
-The equivalent Core submission accepts serialized programs in input order:
-
-```{code-cell} ipython3
-:tags: [skip-execution]
-
-programs = [sequence.build(**params["variables"]).to_abstract_repr() for params in job_params]
-job = device.submit_job(programs, ProgramFormat.PULSER, num_shots=100)
-```
-
-Keep the batch ID before waiting. A timeout does not cancel the job: retrieve
-that ID later instead of submitting again. Core callers can wait on the returned
-`job` directly. For the Pulser path, retrieve Core's job handle to bound the
-wait:
+Wait up to five minutes. If the wait times out, the batch can still finish on
+Pasqal Cloud. Use the saved ID to check again. Submitting the sequence again
+creates another batch.
 
 ```{code-cell} ipython3
 :tags: [skip-execution]
 
 job = device.retrieve_job_by_id(results.batch_id)
-assert job.wait(timeout=300), f"Retrieve pending job {results.batch_id} later"
-assert job.check() == Job.Status.DONE
+if not job.wait(timeout=300):
+    raise TimeoutError(f"Retrieve pending batch {results.batch_id} later")
+if job.check() != Job.Status.DONE:
+    raise RuntimeError(f"Check batch {results.batch_id} in Pasqal Cloud")
 counts = [result.final_bitstrings for result in results.results]
-for counter in counts:
-    assert sum(counter.values()) == 100 and counter.get("101", 0) >= 90
 print(counts)
 ```
 
-Pulser job IDs are `<batch ID>#<program index>`. Open batches, appending
-programs and differing shot counts within a batch are unsupported. See
-[submission and recovery](capabilities.md#submission-and-recovery) for failed
-submissions and cancellation.
+The first counter corresponds to 4,000 ns and the second to 6,000 ns. Expect
+most of the 100 shots in each counter to give `101`. Pasqal returns counts, so
+you cannot reconstruct the order of the shots. See the
+[Pulser connection API](pulser-api.md) for batch options and
+[submission and recovery](capabilities.md#submission-and-recovery) for failures.
 
 ## Retrieve from a fresh session
 
+Open a connection to the same backend with the same account and project. After
+restarting Python, pass your saved batch ID in place of `results.batch_id`.
+
 ```{code-cell} ipython3
 :tags: [skip-execution]
 
-from pulser.backend.remote import RemoteResults
+from pulser.backend.remote import BatchStatus, RemoteResults
+
+from pasqal.qdmi.pulser import QDMIConnection
 
 fresh = RemoteResults(results.batch_id, QDMIConnection("pasqal.emu-free"))
-assert [result.final_bitstrings for result in fresh.results] == counts
-assert [result.atom_order for result in fresh.results] == [("z", "a", "m")] * 2
+status = fresh.get_batch_status()
+print(status)
+if status == BatchStatus.DONE:
+    for result in fresh.results:
+        print(result.atom_order, result.final_bitstrings)
 ```
 
-Core callers use `device.retrieve_job_by_id(batch_id)` and access programs and
-results by their input index. Pulser callers can select individual results with
-`RemoteResults(batch_id, connection, job_ids=[...])`.
+To select individual programs, pass `job_ids` to `RemoteResults`. Each ID has
+the form `<batch ID>#<program index>`, starting at zero.
 
 ## Interpret atom ordering
 
-Pulser's atom order is register insertion order, independent of label sorting,
-coordinates or trap number. Pulser and Pasqal SDK counter strings follow this
-order from left to right. Core/QDMI puts atom index zero at the right.
+Pulser reads atom labels from left to right in the order you added them to the
+register. MQT Core puts the first atom on the right. For `("z", "a", "m")`, a
+shot with only `z` excited reads `100` in Pulser and `001` in MQT Core. The
+expected `101` looks the same in both orders.
 
-For labels `("z", "a", "m")`, Pulser key `"100"` becomes Core/QDMI key `"001"`.
-The connection performs the conversion when returning Pulser results. Native
-Core counts can be compared explicitly:
+`QDMIConnection` converts the keys for you. When comparing Pulser results with
+`job.get_counts()` directly, reverse each key once and keep the leading zeros.
 
 ```{code-cell} ipython3
 :tags: [skip-execution]
 
-assert [{bits[::-1]: count for bits, count in job.get_counts(i).items()} for i in range(2)] == counts
+for i, counter in enumerate(counts):
+    native = job.get_counts(i)
+    assert {bits[::-1]: count for bits, count in native.items()} == counter
 ```
-
-Leading zeros remain significant, and each counter's total equals its run count.
-Chronological shot ordering cannot be reconstructed from a counter.

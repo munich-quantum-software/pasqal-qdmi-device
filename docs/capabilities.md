@@ -1,16 +1,15 @@
 # Capabilities and limits
 
-The native interface targets QDMI 1.4.1. Python integration uses MQT Core
-directly or through Pulser's `QPUBackend` with `QDMIConnection`. Programs use
-native Pulser transport; gate-based frontend compilation is unsupported.
-EMU_FREE has been validated end to end; hardware execution has not.
+Use the [Pulser guide](usage.md) to submit a measured sequence or the
+[connection API](pulser-api.md) to work with batches. The native library
+implements QDMI 1.4.1. End-to-end tests cover EMU_FREE. Hardware execution has
+not been validated.
 
 ## Device catalogue
 
-The installed catalogue follows the
+Choose an ID from the installed catalogue. It follows the
 [official cloud offering](https://docs.pasqal.com/qpu-emulators/) and the public
-device API. It includes systems independently of the current account's execution
-permissions.
+device API. A listed system may be unavailable to your account.
 
 | Installed ID                        | Cloud backend                 | Region                     |
 | ----------------------------------- | ----------------------------- | -------------------------- |
@@ -36,31 +35,30 @@ not included because it does not support the Pulser counter-result contract.
 
 FRESNEL_SA1 selects the Saudi API endpoint. Execution there requires a bearer
 token issued for that region and an authorized regional project; global
-username/password authentication does not apply. No hardware execution has been
-validated.
+username/password authentication does not apply.
 
 ## QDMI capabilities
 
-| QDMI capability | Behavior                                                                                                                                                                                                    |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Discovery       | Installed catalogue IDs cover Pasqal Cloud systems; `pasqal.default` selects EMU_FREE unless configured otherwise. Discovery itself needs no authentication.                                                |
-| Authentication  | Standard username/password/auth URL/auth file fields; in-memory access-token lifecycle.                                                                                                                     |
-| Metadata        | Selected backend capacity and status come from `/devices`; raw Pulser constraints are a separate custom property. Current EMU_FREE metadata reports 12 atoms and unbilled emulator execution.               |
-| Sites           | Regular atom slots indexed from zero to backend capacity minus one, in program register order. `INDEX` and `ISZONE` (false) are supported; labels and geometry come from the Pulser register.               |
-| Operations      | Empty standard list. A Pulser channel is a pulse control resource, not an advertised gate.                                                                                                                  |
-| Program format  | `CUSTOM1`: built Pulser abstract JSON, including register insertion order and measurement basis. OpenQASM, QIR, unbound variables and other formats are unsupported.                                        |
-| Batching        | Ordered programs with common shot count, one closed native Pasqal batch; indexed status/results and fresh-session retrieval.                                                                                |
-| Results         | Validated histogram keys and integer counts; atom zero appears at the right in MQT Core/QDMI. Counter totals must match runs. Raw chronological shots, statevectors and probability arrays are unsupported. |
-| Job retrieval   | Native batch ID; individual cloud job IDs may be retrieved as a single program.                                                                                                                             |
-| Cancellation    | Request followed by one refresh: confirmed canceled returns success; pending confirmation returns FATAL (MQT Core raises; poll status); already completed returns INVALIDARGUMENT and retains results.      |
-| Queue           | Validated backend queue length sums waiting jobs. Queue position returns `QDMI_ERROR_NOTSUPPORTED`: the published batch-position field does not establish QDMI's required number-of-jobs-ahead meaning.     |
+| QDMI capability | Behavior                                                                                                                                                                                 |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Discovery       | List [installed IDs](installation.md#check-the-installation) offline. `pasqal.default` selects EMU_FREE unless configured otherwise.                                                     |
+| Authentication  | Set [session credentials](authentication.md) directly or use a file. The device keeps access tokens in memory.                                                                           |
+| Metadata        | Query capacity and status for the selected backend. A separate property provides Pulser device specifications.                                                                           |
+| Sites           | Site indices run from zero to capacity minus one. `INDEX` follows register order and `ISZONE` is false. The register supplies atom labels and positions.                                 |
+| Operations      | The list is empty. Pulser channels control pulses and do not describe gates.                                                                                                             |
+| Program format  | Submit built, measured Pulser abstract JSON. Bind all variables first. The device cannot execute OpenQASM or QIR.                                                                        |
+| Batching        | Each submission creates one closed batch. Programs share a shot count. Query status and results by input index.                                                                          |
+| Results         | Counts sum to the requested runs. Check [atom ordering](usage.md#interpret-atom-ordering) before comparing keys. Individual shots, statevectors, and probability arrays are unavailable. |
+| Job retrieval   | Retrieve a batch by ID in a new session or use a cloud job ID to retrieve a single program.                                                                                              |
+| Cancellation    | Check the status after a [cancellation request](#submission-and-recovery). Completed jobs retain their results.                                                                          |
+| Queue           | Queue length counts waiting jobs. Queue position returns `QDMI_ERROR_NOTSUPPORTED` because a batch position does not tell you how many jobs are ahead of yours.                          |
 
 ## Custom field contract
 
 | Field                               | Type and meaning                                                                                                          | Lifetime/units                                                                                                                                                                      |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Device `CUSTOM1` / `PULSERSPECS`    | NUL-terminated UTF-8 JSON array with full Pulser device specifications                                                    | Immutable session snapshot; retain the source schema's units (e.g. duration ns, positions µm, angular frequency rad/µs), without converting them into unrelated standard properties |
-| Device `CUSTOM2` / backend metadata | NUL-terminated UTF-8 JSON selected `/devices` entry: capacity, status, emulator/billing flags and other provider metadata | Immutable session snapshot; counts are dimensionless; no invented calibration lifetime                                                                                              |
+| Device `CUSTOM2` / backend metadata | NUL-terminated UTF-8 JSON selected `/devices` entry: capacity, status, emulator/billing flags and other provider metadata | Immutable session snapshot; counts are dimensionless; no calibration lifetime is implied                                                                                            |
 | Program format `CUSTOM1` / `PULSER` | UTF-8 JSON from a built `Sequence.to_abstract_repr()`                                                                     | Copied into job; units and measurement basis follow Pulser serialization                                                                                                            |
 
 The job property `JobProperty.FAILURE_REASONS` (`CUSTOM1`) returns a
@@ -81,14 +79,15 @@ sessions may run in parallel.
 
 The cloud API does not document an idempotency key for batch creation. The
 provider never automatically repeats a POST after a lost response. If the
-response is lost before a batch ID is known, work may have been accepted
-remotely; do not blindly resubmit. Inspect the project's cloud jobs or contact
-the provider to reconcile the ambiguity.
+response is lost before a batch ID is known, Pasqal may already have accepted
+the batch. Check your project's jobs in Pasqal Cloud or contact support before
+trying again. MQT Core raises on failed submission and does not return the
+failed job object.
 
 Once a batch ID is known, later metadata failures do not require resubmission.
-Retain that ID and retry safe reads or retrieve from a fresh session. A repeated
-submit on the same attempted QDMI job is rejected. The Pulser connection
-includes an accepted batch ID in the exception note if waiting fails.
+Retain that ID and retry safe reads or retrieve from a fresh session. You cannot
+submit the same QDMI job twice. The Pulser connection includes an accepted batch
+ID in the exception note if waiting fails.
 
 Standalone metadata and result reads retry once after a transient connection
 failure or HTTP 502, 503 or 504. The configured request timeout (60 seconds by
@@ -96,10 +95,9 @@ default) covers authentication, the retry delay and both attempts. An earlier
 caller deadline still applies. The wait loop handles its own retries. A
 server-supplied `Retry-After` header leaves the next attempt to the caller.
 
-MQT Core raises on failed submission and does not return the failed job object.
-If no batch ID is available, reconcile the submission through Pasqal Cloud
-before creating another batch.
-
-Cancellation cannot undo already completed work. Queue data, backend capacity
-and availability can change; runtime metadata takes precedence over historical
-documentation. EMU_FREE success establishes emulator compatibility only.
+After requesting cancellation, the device checks the job status once. Confirmed
+cancellation returns `QDMI_SUCCESS`. If confirmation is pending, the device
+returns `QDMI_ERROR_FATAL` and MQT Core raises an exception. Poll the status to
+see whether cancellation succeeded. A completed or failed job returns
+`QDMI_ERROR_INVALIDARGUMENT` on cancellation. Completed results remain
+available.

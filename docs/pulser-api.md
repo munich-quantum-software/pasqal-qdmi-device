@@ -21,7 +21,10 @@ backend.
 `RemoteResults` for one closed batch. Pass a nonempty list of parameter sets as
 `job_params`. Each entry supplies `runs` and may supply `variables` for building
 the sequence. All entries must use the same run count. The order of the entries
-determines the program indices.
+determines the program indices. The connection applies register mappings and
+binds variables before submission. A fixed sequence with no variables or
+register mapping repeats once per entry. Emulator-specific options are
+unsupported.
 
 With `wait=True`, the call waits for the batch to finish. If waiting raises
 after submission, the exception note includes the accepted batch ID. Use that ID
@@ -30,3 +33,28 @@ to
 
 `connection.supports_open_batch()` returns `False`. Passing `open=True`, an
 existing `batch_id`, or other submission options raises `NotImplementedError`.
+
+## Submit directly with MQT Core
+
+MQT Core accepts measured Pulser sequences in Pulser's abstract JSON format.
+This example builds and serializes the two programs from the
+[Pulser guide](usage.md#build-the-programs). It uses the same `device`,
+`sequence`, and `job_params`. Skip the guide's `QPUBackend.run` call if you
+submit the programs here. Running both examples submits two batches.
+
+```python
+from pasqal.qdmi.constants import ProgramFormat
+
+programs = []
+for params in job_params:
+    built = sequence.build(**params["variables"])
+    programs.append(built.to_abstract_repr())
+job = device.submit_job(programs, ProgramFormat.PULSER, num_shots=100)
+print("Batch ID:", job.id, flush=True)
+```
+
+Use `job.wait(timeout=300)` to wait up to five minutes. Once the job finishes
+successfully, read the first program's counts with `job.get_counts(0)`. See
+[atom ordering](usage.md#interpret-atom-ordering) before comparing the counts
+with Pulser. To resume in a new session, call
+`device.retrieve_job_by_id(batch_id)` with the saved ID.
