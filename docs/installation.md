@@ -1,35 +1,57 @@
+---
+file_format: mystnb
+kernelspec:
+  name: python3
+language_info:
+  name: python
+---
+
 # Installation
 
-The Python package includes the native library and its device catalogue. It
-requires Python 3.11.5 or later; MQT Core and Pulser are optional. The full
-Pulser distribution includes the official Pasqal SDK and local simulation
-support. Install the package with the integrations you need:
+## Python package
+
+Use Python 3.11.5 or later. To follow the [Pulser guide](usage.md), install both
+extras.
 
 ```console
-uv pip install 'pasqal-qdmi[mqt-core,pulser]'
+uv pip install "pasqal-qdmi[mqt-core,pulser]"
 ```
 
-To build a wheel from a source checkout:
+The base package includes the native library and device catalogue. It has no
+Python runtime dependencies.
+
+| Extra      | What it provides                                                     |
+| ---------- | -------------------------------------------------------------------- |
+| `mqt-core` | MQT Core 4.3 for device discovery, sessions, jobs, and results       |
+| `pulser`   | Pulser 1.9.1 or later, including local simulation and the Pasqal SDK |
+
+## Check the installation
+
+List the [catalogue IDs](capabilities.md#device-catalogue) in the same Python
+environment where you installed the package. This reads the manifest without
+loading the native library or contacting Pasqal Cloud.
+
+```{code-cell} ipython3
+from mqt.core.qdmi import builtin_driver
+
+for name in builtin_driver.registered_device_ids():
+    if name.startswith("pasqal."):
+        print(name)
+```
+
+Look for `pasqal.emu-free` in the output. To open it,
+[configure your account and project](authentication.md).
+
+## Build a wheel from source
 
 ```sh
 uv build
 uv venv build/consumer
-uv pip install --python build/consumer/bin/python --find-links dist 'pasqal-qdmi[mqt-core]'
-build/consumer/bin/python -c "from mqt.core.qdmi import builtin_driver; print(builtin_driver.registered_device_ids())"
+uv pip install --python build/consumer/bin/python dist/pasqal_qdmi-*.whl "mqt-core>=4.3"
 ```
 
-Use `build/consumer/Scripts/python.exe` on Windows. Listing installed IDs reads
-the manifest without authenticating or loading the provider. See the
-[device catalogue](capabilities.md#device-catalogue) for the available systems.
-
-| Extra      | Purpose                                                                                 |
-| ---------- | --------------------------------------------------------------------------------------- |
-| `mqt-core` | Shared QDMI Python API through MQT Core                                                 |
-| `pulser`   | Full Pulser >=1.9.1 distribution, including the official cloud SDK and local simulation |
-
-The Pulser backend, `pasqal.qdmi.pulser`, needs both extras. The base package
-has no Python runtime dependencies. Native C/C++ applications can use the
-installed QDMI library without MQT Core or the Pasqal Python SDK.
+On Windows, use `build/consumer/Scripts/python.exe`. Run the check above with
+the Python interpreter in `build/consumer`.
 
 ## Certificate verification
 

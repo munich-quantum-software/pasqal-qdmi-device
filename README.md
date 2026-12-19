@@ -32,54 +32,40 @@ API.
 </p>
 <!-- rumdl-enable MD033 -->
 
-## Key Features
+## Getting started
 
-- A stable generic device, `pasqal.default`, for runtime configuration.
-- An installed catalogue of stable IDs for Pasqal Cloud systems.
-- Native Pulser programs and ordered batches through QDMI 1.4.
-- Device metadata, queue length, indexed counts, job retrieval and cancellation.
-- Password-realm authentication with automatic token refresh.
-- A native C++ library and optional Python integration through MQT Core.
-
-The provider accepts built, measured Pulser sequences. It does not compile gate
-circuits into pulses. EMU_FREE is validated end to end; access to other
-emulators and quantum processors depends on your Pasqal account and region.
-
-## Getting Started
-
-Install the Python package with the optional Core and Pulser integrations:
+Install the Python package with Pulser and MQT Core 4.3.
 
 ```console
-uv pip install 'pasqal-qdmi[mqt-core,pulser]'
+uv pip install "pasqal-qdmi[mqt-core,pulser]"
 ```
 
-Building from source requires a C++20 compiler, CMake 3.28 or newer, and OpenSSL
-3 development files on Linux. macOS uses Apple's curl and Windows uses Schannel.
-CMake builds CPR and, outside macOS, curl; installed compression libraries are
-detected automatically. A native installation does not require Python:
+You can list the
+[installed devices](https://pasqal-qdmi-device.readthedocs.io/stable/installation.html#check-the-installation)
+offline. To run your first sequence,
+[configure your Pasqal Cloud account and project](https://pasqal-qdmi-device.readthedocs.io/stable/authentication.html)
+and follow the
+[Pulser guide](https://pasqal-qdmi-device.readthedocs.io/stable/usage.html). It
+submits two programs in one batch to `pasqal.emu-free`, the free cloud emulator.
+Other emulators and hardware may consume credits.
 
-```console
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_PASQAL_QDMI_TESTS=OFF
-cmake --build build --config Release
-cmake --install build --prefix /path/to/install
-```
+Pasqal accepts built, measured Pulser sequences. If you have a gate circuit, you
+need to express it as pulses before submitting it. The Qiskit, PennyLane, and
+CUDA-Q adapters in MQT Core cannot perform this conversion.
 
-See
-[installation](https://pasqal-qdmi-device.readthedocs.io/stable/installation.html)
-for wheel installation and platform support.
+## Where to start
 
-## Where to Start
+| I want to…                                       | Start here                                                                                                              |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Install the Python package or native C++ library | [Installation](https://pasqal-qdmi-device.readthedocs.io/stable/installation.html)                                      |
+| Select an emulator or processor                  | [Device catalogue](https://pasqal-qdmi-device.readthedocs.io/stable/capabilities.html#device-catalogue)                 |
+| Run a sequence and interpret the counts          | [Pulser](https://pasqal-qdmi-device.readthedocs.io/stable/usage.html)                                                   |
+| Submit a batch of serialized sequences           | [Pulser connection API](https://pasqal-qdmi-device.readthedocs.io/stable/pulser-api.html#submit-directly-with-mqt-core) |
+| Check queue, result, and cancellation support    | [Capabilities and limits](https://pasqal-qdmi-device.readthedocs.io/stable/capabilities.html)                           |
+| Recover a batch or diagnose an error             | [Troubleshooting](https://pasqal-qdmi-device.readthedocs.io/stable/troubleshooting.html)                                |
+| Build and test the provider                      | [Maintenance](https://pasqal-qdmi-device.readthedocs.io/stable/maintenance.html)                                        |
 
-| I want to...                                          | Read...                                                                                   |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| install the package or build from source              | [Installation](https://pasqal-qdmi-device.readthedocs.io/stable/installation.html)        |
-| configure my account and project                      | [Authentication](https://pasqal-qdmi-device.readthedocs.io/stable/authentication.html)    |
-| choose a cloud system and understand its capabilities | [Device capabilities](https://pasqal-qdmi-device.readthedocs.io/stable/capabilities.html) |
-| submit Pulser sequences and retrieve results          | [Usage](https://pasqal-qdmi-device.readthedocs.io/stable/usage.html)                      |
-| diagnose authentication or job failures               | [Troubleshooting](https://pasqal-qdmi-device.readthedocs.io/stable/troubleshooting.html)  |
-| develop and test the provider                         | [Development](https://pasqal-qdmi-device.readthedocs.io/stable/development.html)          |
-
-## Contributors and Support
+## Contributors and support
 
 The Pasqal QDMI Device is developed by [MQSC](https://mq.sc) and
 [Pasqal](https://www.pasqal.com/).
