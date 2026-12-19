@@ -19,6 +19,10 @@ and minimum-version sessions exclude `live` tests, including in a credentialed
 shell. CI runs native tests on Linux, macOS and Windows, with Python tests and
 minimums in a separate Linux job. Wheel and release builds test local fixtures.
 
+The shared QDMI conformance checks cover metadata and pre-submission job
+behavior against an in-process loopback HTTP fixture. Select them with
+`ctest --preset release -R DeviceConformance`.
+
 On Linux, collect native coverage with the instrumented build:
 
 ```console
@@ -38,9 +42,10 @@ uvx nox -s tests-3.14 -- --cov --cov-report=xml:coverage.xml
 `.github/codecov.yml` defines the source paths and reporting thresholds.
 Coverage checks stay offline and do not include EMU_FREE or other live tests.
 
-CI runs live tests on EMU_FREE for non-fork pull requests after any selected
-offline checks pass. The tests verify that the backend is an unbilled emulator
-before submitting a small workload.
+CI runs EMU_FREE checks in parallel with the offline matrix when C++ or Python
+tests are selected. Fork PRs receive no credentials. The workflow validates its
+native build and candidate wheel offline before submitting a small workload to
+an unbilled emulator.
 
 For an explicitly intended free-cloud check, configure the credentials below and
 use `uvx nox -s live-tests`. Keep hardware and billed emulators outside this
@@ -75,17 +80,15 @@ consume credits and are not used by the test suite.
 
 ## Documentation
 
-Build HTML with `uvx nox --non-interactive -s docs`. It installs the provider,
-MQT Core and Pulser and renders the end-to-end example without execution. Use
-`uvx nox --non-interactive -s docs -- --live` to execute the EMU_FREE example.
-Successful notebook executions are cached; errors and Sphinx warnings fail the
-build. Clear `docs/_build/.jupyter_cache` to force execution after changing
-credentials. A fresh execution submits one small EMU_FREE batch.
+Install `uv` and put Doxygen 1.15+ on `PATH`. Edit guides in `docs/` and API
+docs in public headers and docstrings.
 
-Read the Docs builds the default branch and pull requests with
-`.readthedocs.yaml`, Python 3.14 and the same Nox command. These builds need no
-cloud credentials. Notebook execution is a local opt-in. Inspect rendered pages
-with Chrome DevTools after layout changes.
+- Build HTML in `docs/_build/html/` with `uvx nox --non-interactive -s docs`.
+- Preview locally with `uvx nox -s docs`.
+- Check links with `uvx nox -s docs -- -b linkcheck`.
+
+MyST cells run during the build. Tag cells that need credentials or Slurm with
+`:tags: [skip-execution]`.
 
 ## Releases
 

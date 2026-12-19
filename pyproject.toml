@@ -23,7 +23,9 @@ requires = [ "scikit-build-core>=1.1.1" ]
 
 [project]
 name = "pasqal-qdmi"
-version = "1.2.1"
+version = "1.3.0.dev0"
+import-names = [ "pasqal.qdmi" ]
+import-namespaces = [ "pasqal" ]
 description = "Pasqal QDMI Device Implementation"
 readme = "README.md"
 license = "Apache-2.0 WITH LLVM-exception"
@@ -49,7 +51,6 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Quantum Computing",
   "Typing :: Typed",
 ]
-dynamic = [ "import-names", "import-namespaces" ]
 
 [[project.authors]]
 name = "Lukas Burgholzer"
@@ -60,12 +61,12 @@ name = "Aleksander Wennersteen"
 email = "aleksander.wennersteen@pasqal.com"
 
 [project.optional-dependencies]
-mqt-core = [ "mqt-core>=4.2.1" ]
+mqt-core = [ "mqt-core>=4.3.0.dev0" ]
 pulser = [ "pulser>=1.9.1" ]
 
 [project.urls]
 Homepage = "https://github.com/munich-quantum-software/pasqal-qdmi-device"
-Documentation = "https://pasqal-qdmi-device.readthedocs.io/en/stable/"
+Documentation = "https://pasqal-qdmi-device.readthedocs.io/stable/"
 Issues = "https://github.com/munich-quantum-software/pasqal-qdmi-device/issues"
 
 [project.entry-points]
@@ -76,25 +77,27 @@ Issues = "https://github.com/munich-quantum-software/pasqal-qdmi-device/issues"
 dev = [
   { include-group = "build" },
   { include-group = "test" },
+  "mqt-nox~=1.0.2",
   "nox>=2026.10.20",
 ]
 test = [
-  "mqt-core>=4.2.1",
+  { include-group = "test-base" },
+  "mqt-core>=4.3.0.dev0",
   "pulser>=1.9.1",
-  "pytest>=9.1.1",
-  "pytest-cov>=7.1",
-  "pytest-sugar>=1.1.1",
-  "pytest-xdist>=3.8",
 ]
 docs = [
+  "cmake>=3.28",
   "furo>=2025.12.19",
-  "mqt-core>=4.2.1",
+  "mqt-core>=4.3.0.dev0",
   "myst-nb>=1.4",
   "pulser>=1.9.1",
   "sphinx>=9.0.4",
+  "sphinx-autoapi>=3.6.1",
   "sphinx-copybutton>=0.5.2",
+  "sphinx-design>=0.7",
 ]
 build = [ "scikit-build-core>=1.1.1" ]
+test-base = [ "pytest>=9.1.1", "pytest-cov>=7.1", "pytest-xdist>=3.8" ]
 
 
 [tool.scikit-build]
@@ -111,7 +114,6 @@ version = "CMakeLists.txt"
 BUILD_PASQAL_QDMI_TESTS = "OFF"
 
 [tool.scikit-build.sdist]
-include = [ "python/pasqal/qdmi/_version.py" ]
 exclude = [
   "**/docs",
   "**/test",
@@ -126,12 +128,6 @@ install-dir = "pasqal/qdmi/data"
 [tool.scikit-build.install]
 components = [ "pasqal-qdmi-device_Runtime", "pasqal-qdmi-device_Development" ]
 
-[[tool.scikit-build.generate]]
-path = "pasqal/qdmi/_version.py"
-template = '''
-version = "${version}"
-'''
-
 
 [tool.uv]
 required-version = ">=0.13.4"
@@ -145,6 +141,8 @@ cache-keys = [
 ]
 
 [tool.uv.sources]
+# Use QDMI 1.4.1 device session parameters until MQT Core 4.3.0 is released.
+mqt-core = { git = "https://github.com/munich-quantum-toolkit/core.git", rev = "2b4390a8c952dc51b1a5d971bacf3ca5803625b8" }
 pasqal-qdmi = { workspace = true }
 
 
@@ -153,8 +151,8 @@ build = "cp3*"
 skip = [ "*-musllinux_*", "cp314t-*" ]
 archs = "auto64"
 build-frontend = "uv"
+before-test = 'uv pip install --group "{project}/pyproject.toml:test"'
 test-command = "pytest test/python"
-test-groups = [ "test" ]
 test-sources = [ "test/python", "pyproject.toml" ]
 
 [tool.cibuildwheel.macos]
@@ -166,7 +164,7 @@ repair-wheel-command = "delvewheel repair -w {dest_dir} {wheel} --namespace-pkg 
 [[tool.cibuildwheel.overrides]]
 select = "cp3??-win_arm64"
 # The Pasqal Cloud SDK needs cryptography. Building it from source requires OpenSSL.
-before-test = "uv pip install --only-binary :all: cryptography"
+before-test = 'uv pip install --only-binary cryptography --group "{project}/pyproject.toml:test"'
 # Import Pulser and its numerical libraries once for the local HTTP tests.
 test-command = "pytest -n 0 test/python"
 
@@ -178,12 +176,12 @@ before-all = "yum install -y openssl3-devel zlib-devel"
 
 [[tool.cibuildwheel.overrides]]
 select = "cp3??t-*"
+before-test = 'uv pip install --group "{project}/pyproject.toml:test-base"'
 test-command = [
   'python -c "import sys, pasqal.qdmi, mqt.core.qdmi; assert not sys._is_gil_enabled()"',
   "pytest -n 0 test/python/test_native.py",
 ]
-test-requires = [ "mqt-core>=4.2.1", "pytest>=9.1.1", "pytest-xdist>=3.8" ]
-test-groups = []
+test-requires = [ "mqt-core" ]
 
 
 [tool.ruff]
@@ -215,7 +213,7 @@ ignore = [
   "PLR2004", # Magic value used in comparison
   "S101",    # Use of assert detected
   "S404",    # `subprocess` module is possibly insecure
-  "TID252"  # Prefer absolute imports over relative imports from parent modules
+  "TID252",  # Prefer absolute imports over relative imports from parent modules
 ]
 future-annotations = true
 
@@ -254,7 +252,11 @@ error-on-warning = true
 
 [tool.pytest]
 addopts = [ "-m", "not live", "-ra", "--numprocesses=auto" ]
-filterwarnings = [ "error" ]
+filterwarnings = [
+  "error",
+  # The EMU_FREE CI job uses the Pasqal SDK's non-interactive password login.
+  "ignore:^Authenticating with username/password is discouraged:UserWarning",
+]
 log_level = "INFO"
 markers = [
   "live: explicit provider access",
@@ -263,8 +265,6 @@ minversion = "9.1"
 strict = true
 testpaths = [ "test/python" ]
 
-
-[tool.coverage]
 
 [tool.coverage.run]
 source = [ "pasqal.qdmi" ]
@@ -275,11 +275,14 @@ disable_warnings = [
 core = "sysmon"
 
 [tool.coverage.report]
+precision = 1
 exclude_also = [
   "@overload",                 # Overloads are only for static typing
   '\.\.\.',
   "def __dir__()",             # Ignore __dir__ method that exists mainly for better IDE support
   "if TYPE_CHECKING:",
   "raise AssertionError",
-  "raise NotImplementedError"
+  "raise NotImplementedError",
 ]
+skip_empty = true
+show_missing = true

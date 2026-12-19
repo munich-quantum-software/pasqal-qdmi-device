@@ -19,8 +19,17 @@ has not been validated.
 installation
 authentication
 usage
+pulser-api
 capabilities
 troubleshooting
 maintenance
 development
+```
+
+```{toctree}
+:maxdepth: 1
+:caption: API reference
+
+C/C++ API reference <c-cpp-api>
+Python API reference <python-api/pasqal/qdmi/index>
 ```

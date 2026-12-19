@@ -14,7 +14,7 @@ To build a wheel from a source checkout:
 ```sh
 uv build
 uv venv build/consumer
-uv pip install --python build/consumer/bin/python dist/pasqal_qdmi-*.whl 'mqt-core>=4.2.1'
+uv pip install --python build/consumer/bin/python --find-links dist 'pasqal-qdmi[mqt-core]'
 build/consumer/bin/python -c "from mqt.core.qdmi import builtin_driver; print(builtin_driver.registered_device_ids())"
 ```
 
@@ -24,32 +24,35 @@ the manifest without authenticating or loading the provider. See the
 
 | Extra      | Purpose                                                                                 |
 | ---------- | --------------------------------------------------------------------------------------- |
-| `mqt-core` | Shared QDMI Python API through MQT Core >=4.2.1                                         |
+| `mqt-core` | Shared QDMI Python API through MQT Core                                                 |
 | `pulser`   | Full Pulser >=1.9.1 distribution, including the official cloud SDK and local simulation |
 
 The Pulser backend, `pasqal.qdmi.pulser`, needs both extras. The base package
 has no Python runtime dependencies. Native C/C++ applications can use the
 installed QDMI library without MQT Core or the Pasqal Python SDK.
 
-Wheel builds target Linux x86_64/ARM64 with manylinux_2_28 (glibc >=2.28), macOS
-ARM64 >=13.3, and Windows x86_64. CPR is linked statically on every platform.
-Linux and Windows also link curl statically, using installed OpenSSL 3 on Linux
-and Schannel on Windows. macOS uses Apple's system curl.
+## Certificate verification
 
-To select a CA bundle, set `CURL_CA_BUNDLE` to its path. If that variable is
-unset or empty, the device checks `SSL_CERT_FILE`. If both are unset or empty,
-the device looks for a readable system CA bundle on Linux. When it finds no
-bundle, it uses curl's default trust configuration. Depending on the TLS
-backend, curl may also consult a certificate directory or the native trust store
-even when you select a bundle.
+Set `CURL_CA_BUNDLE` to the path of a CA bundle. If it is unset or empty, the
+device checks `SSL_CERT_FILE`. If neither variable specifies a bundle, the
+device searches for a readable system bundle on Linux. If it finds none, it uses
+curl's default trust configuration. Depending on the TLS backend, curl may also
+consult a certificate directory or the native trust store.
 
-The curl build detects installed zlib, Brotli, Zstd and HTTP/2 libraries
-automatically. Only supported response encodings are advertised to servers.
+## Prebuilt C++ device
 
-Native and source installations receive OpenSSL fixes through the system package
-manager. Portable Linux wheels bundle OpenSSL and other non-platform shared
-libraries; those copies receive security updates through new device releases.
-macOS and Windows use operating-system TLS in both native builds and wheels.
+Download the archive for your operating system and CPU from the [Releases page]
+and extract `pasqal-qdmi-device_*.tar.gz`. To configure your project, set
+`CMAKE_PREFIX_PATH` to the extracted `pasqal-qdmi-device/` directory.
+
+```cmake
+find_package(pasqal-qdmi-device CONFIG REQUIRED)
+target_link_libraries(my-application PRIVATE pasqal-qdmi-device)
+```
+
+On Windows, add the archive's `bin/` directory to `PATH` before running your
+application. Linux archives require glibc 2.28 or newer, and macOS archives
+require macOS 13.3 or newer.
 
 ## Native CMake installation
 
@@ -87,3 +90,5 @@ The wheel carries the native library and manifest under `pasqal/qdmi/data/lib`
 or `lib64` (`bin` on Windows), with headers and CMake metadata elsewhere under
 `pasqal/qdmi/data`. `pasqal.qdmi` exposes their paths; Python applications use
 the optional `mqt.core.qdmi` API.
+
+[Releases page]: https://github.com/munich-quantum-software/pasqal-qdmi-device/releases

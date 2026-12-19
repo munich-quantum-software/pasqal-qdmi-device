@@ -18,7 +18,6 @@
 
 #include "pasqal-qdmi-device/Cloud.hpp"
 
-#include "cpr/connection_pool.h"
 #include "cpr/error.h"
 #include "cpr/payload.h"
 #include "cpr/response.h"
@@ -61,7 +60,6 @@ constexpr auto AUTH_GRANT_TYPE =
 constexpr auto AUTH_REALM = "pcs-users";
 constexpr auto AUTH_CLIENT_ID = "PeZvo7Atx7IVv3iel59asJSb4Ig7vuSB";
 constexpr auto AUTH_AUDIENCE = "https://apis.pasqal.cloud/account/api/v1";
-constexpr std::chrono::seconds REQUEST_TIMEOUT{60};
 constexpr std::chrono::seconds CONNECT_TIMEOUT{10};
 
 std::string upper(std::string_view text) {
@@ -183,30 +181,6 @@ std::string ca_bundle() {
   return {};
 }
 
-void configure(cpr::Session& session, const std::string& url,
-               const cpr::ConnectionPool& connection_pool,
-               Deadline deadline = std::nullopt) {
-  validate_url(url);
-  auto timeout =
-      std::chrono::duration_cast<std::chrono::milliseconds>(REQUEST_TIMEOUT);
-  if (deadline) {
-    const auto remaining = std::chrono::ceil<std::chrono::milliseconds>(
-        *deadline - std::chrono::steady_clock::now());
-    if (remaining.count() <= 0) {
-      throw TimeoutError("request deadline expired");
-    }
-    timeout = std::min(timeout, remaining);
-  }
-  session.SetConnectionPool(connection_pool);
-  session.SetUrl(cpr::Url{url});
-  session.SetTimeout(cpr::Timeout{timeout});
-  session.SetConnectTimeout(cpr::ConnectTimeout{
-      std::min<std::chrono::milliseconds>(timeout, CONNECT_TIMEOUT)});
-  if (const auto bundle = ca_bundle(); !bundle.empty()) {
-    session.SetSslOptions(cpr::Ssl(cpr::ssl::CaInfo{bundle}));
-  }
-}
-
 /// Return the body of a successful response, throw `CloudError` otherwise.
 std::string checked(cpr::Response&& response) {
   if (response.error.code == cpr::ErrorCode::OPERATION_TIMEDOUT) {
@@ -296,6 +270,28 @@ JobState parse_state(const std::string& state) {
 
 } // namespace
 
+void CloudClient::configure(cpr::Session& session, const std::string& url,
+                            Deadline deadline) const {
+  validate_url(url);
+  auto timeout = config_.request_timeout;
+  if (deadline) {
+    const auto remaining = std::chrono::ceil<std::chrono::milliseconds>(
+        *deadline - std::chrono::steady_clock::now());
+    if (remaining.count() <= 0) {
+      throw TimeoutError("request deadline expired");
+    }
+    timeout = std::min(timeout, remaining);
+  }
+  session.SetConnectionPool(connection_pool_);
+  session.SetUrl(cpr::Url{url});
+  session.SetTimeout(cpr::Timeout{timeout});
+  session.SetConnectTimeout(cpr::ConnectTimeout{
+      std::min<std::chrono::milliseconds>(timeout, CONNECT_TIMEOUT)});
+  if (const auto bundle = ca_bundle(); !bundle.empty()) {
+    session.SetSslOptions(cpr::Ssl(cpr::ssl::CaInfo{bundle}));
+  }
+}
+
 bool is_cloud_id(std::string_view id) {
   return !id.empty() && std::ranges::all_of(id, [](unsigned char c) {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
@@ -371,7 +367,7 @@ std::string CloudClient::bearer(Deadline deadline, bool refresh) {
                     "are not configured");
   }
   cpr::Session session;
-  configure(session, config_.auth_endpoint, connection_pool_, deadline);
+  configure(session, config_.auth_endpoint, deadline);
   session.SetPayload(std::move(form));
   auto response = session.Post();
   if (response.error.code == cpr::ErrorCode::OK &&
@@ -417,13 +413,13 @@ std::string CloudClient::get(const std::string& path, bool authenticated,
   if (authenticated) {
     session.SetBearer(cpr::Bearer{bearer(deadline)});
   }
-  configure(session, config_.base_url + path, connection_pool_, deadline);
+  configure(session, config_.base_url + path, deadline);
   session.SetHeader(cpr::Header{{"Content-Type", "application/json"}});
   auto response = session.Get();
   if (authenticated && response.error.code == cpr::ErrorCode::OK &&
       response.status_code == 401) {
     session.SetBearer(cpr::Bearer{bearer(deadline, true)});
-    configure(session, config_.base_url + path, connection_pool_, deadline);
+    configure(session, config_.base_url + path, deadline);
     response = session.Get();
   }
   return checked(std::move(response));
@@ -432,7 +428,7 @@ std::string CloudClient::get(const std::string& path, bool authenticated,
 std::string CloudClient::post(const std::string& path,
                               const std::string& body) {
   cpr::Session session;
-  configure(session, config_.base_url + path, connection_pool_);
+  configure(session, config_.base_url + path);
   session.SetBearer(cpr::Bearer{bearer()});
   session.SetHeader(cpr::Header{{"Content-Type", "application/json"}});
   // The serialized body stays alive until this synchronous POST completes.
@@ -442,7 +438,7 @@ std::string CloudClient::post(const std::string& path,
 
 std::string CloudClient::patch(const std::string& path) {
   cpr::Session session;
-  configure(session, config_.base_url + path, connection_pool_);
+  configure(session, config_.base_url + path);
   session.SetBearer(cpr::Bearer{bearer()});
   session.SetHeader(cpr::Header{{"Content-Type", "application/json"}});
   return checked(session.Patch());
@@ -630,7 +626,7 @@ CloudClient::job_counts(const std::string& job_id, Deadline deadline) {
   }
   // The link is presigned: fetch it without the API bearer token.
   cpr::Session session;
-  configure(session, link.get<std::string>(), connection_pool_, deadline);
+  configure(session, link.get<std::string>(), deadline);
   const auto results = parse_json(checked(session.Get()));
   const auto& counter = field(results, "counter");
   if (!counter.is_object() || counter.empty()) {

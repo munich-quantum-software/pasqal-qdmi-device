@@ -24,8 +24,6 @@ import sys
 from importlib.metadata import distribution
 from pathlib import Path
 
-from ._version import version as __version__
-
 __all__ = [
     "PASQAL_QDMI_CATALOG_PATH",
     "PASQAL_QDMI_CMAKE_DIR",
@@ -33,7 +31,6 @@ __all__ = [
     "PASQAL_QDMI_INCLUDE_DIR",
     "PASQAL_QDMI_LIBRARY_PATH",
     "PASQAL_QDMI_PREFIX",
-    "__version__",
 ]
 
 PASQAL_QDMI_DEVICE_ID = "pasqal.default"

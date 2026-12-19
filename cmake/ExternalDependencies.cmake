@@ -19,26 +19,24 @@
 include(FetchContent)
 set(FETCH_PACKAGES "")
 
-if(TARGET qdmi::qdmi)
-  message(STATUS "QDMI is already available.")
-else()
-  # cmake-format: off
-  set(QDMI_VERSION 1.4.0
-          CACHE STRING "QDMI version")
-  # renovate: datasource=github-tags depName=Munich-Quantum-Software-Stack/QDMI
-  set(QDMI_REV "6db03d83ad602aaa9fe928b5c3fc5cce84b10061" # tag=v1.4.0
-          CACHE STRING "QDMI identifier (tag, branch or commit hash)")
-  set(QDMI_REPO_OWNER "Munich-Quantum-Software-Stack"
-          CACHE STRING "QDMI repository owner (change when using a fork)")
+set(QDMI_MINIMUM_VERSION
+    1.4.1
+    CACHE STRING "Minimum QDMI version")
+if(NOT TARGET qdmi::qdmi)
+  # QDMI source revision.
+  set(QDMI_REV
+      "a610b8db6f4571fb4cd004ee5db568cf876d8d0b"
+      CACHE STRING "QDMI identifier (tag, branch or commit hash)")
+  set(QDMI_REPO_OWNER
+      "Munich-Quantum-Software-Stack"
+      CACHE STRING "QDMI repository owner (change when using a fork)")
   set(INSTALL_QDMI
       OFF
-      CACHE BOOL "Generate installation instructions for QDMI")
-  # cmake-format: on
+      CACHE BOOL "Install the upstream QDMI package")
   FetchContent_Declare(
     qdmi
     GIT_REPOSITORY https://github.com/${QDMI_REPO_OWNER}/qdmi.git
-    GIT_TAG ${QDMI_REV}
-    FIND_PACKAGE_ARGS ${QDMI_VERSION})
+    GIT_TAG ${QDMI_REV})
   list(APPEND FETCH_PACKAGES qdmi)
 endif()
 
@@ -142,3 +140,18 @@ endif()
 # CPR and curl use BUILD_SHARED_LIBS to select their library type.
 set(BUILD_SHARED_LIBS OFF)
 FetchContent_MakeAvailable(${FETCH_PACKAGES})
+
+if(BUILD_PASQAL_QDMI_TESTS AND NOT TARGET httplib::httplib)
+  block()
+  foreach(feature IN ITEMS OPENSSL ZLIB BROTLI ZSTD)
+    set(HTTPLIB_USE_${feature}_IF_AVAILABLE OFF)
+  endforeach()
+  # renovate: datasource=github-tags depName=yhirose/cpp-httplib
+  set(HTTPLIB_REV "1f59c57662156cc07bd7638b68534d90b430dff1" # tag=v0.70.0
+  )
+  FetchContent_Declare(
+    httplib URL https://github.com/yhirose/cpp-httplib/archive/${HTTPLIB_REV}.tar.gz
+                EXCLUDE_FROM_ALL SYSTEM)
+  FetchContent_MakeAvailable(httplib)
+  endblock()
+endif()

@@ -17,35 +17,92 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 cmake_minimum_required(VERSION 3.28)
+set(package pasqal-qdmi-device)
 get_filename_component(source "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 set(work "${source}/build/install-check")
+string(
+  RANDOM
+  LENGTH 8
+  ALPHABET 0123456789abcdef suffix)
+set(prefix "${work}/prefix-${suffix}")
+set(consumer "${work}/consumer-${suffix}")
+
 function(run)
   execute_process(COMMAND ${ARGV} COMMAND_ERROR_IS_FATAL ANY)
 endfunction()
-string(
-  RANDOM
-  LENGTH 10
-  ALPHABET 0123456789abcdef suffix)
-set(prefix "${work}/prefix-${suffix}")
-run("${CMAKE_COMMAND}"
-    -S
-    "${source}"
-    -B
-    "${work}/producer"
-    -DCMAKE_BUILD_TYPE=Release
-    -DBUILD_PASQAL_QDMI_TESTS=OFF
-    -DINSTALL_PASQAL_QDMI_DEVICE=ON)
-run("${CMAKE_COMMAND}"
-    --build
-    "${work}/producer"
-    --config
+
+if(NOT DEFINED installed_prefix)
+  set(installed_prefix "${work}/relocated-${suffix}")
+  run("${CMAKE_COMMAND}"
+      --preset
+      release
+      -S
+      "${source}"
+      -B
+      "${work}/producer"
+      -DBUILD_PASQAL_QDMI_TESTS=OFF)
+  run("${CMAKE_COMMAND}" --build "${work}/producer" --config Release)
+  foreach(component Runtime Development)
+    run("${CMAKE_COMMAND}"
+        --install
+        "${work}/producer"
+        --config
+        Release
+        --prefix
+        "${prefix}"
+        --component
+        "${package}_${component}")
+  endforeach()
+  file(RENAME "${prefix}" "${installed_prefix}")
+endif()
+
+file(
+  WRITE "${consumer}/main.c"
+  [=[
+#include "pasqal_qdmi/device.h"
+
+int main(void) {
+  return PASQAL_QDMI_device_initialize() != QDMI_SUCCESS ||
+         PASQAL_QDMI_device_finalize() != QDMI_SUCCESS;
+}
+]=])
+file(
+  CONFIGURE
+  OUTPUT
+  "${consumer}/CMakeLists.txt"
+  CONTENT
+  [=[
+cmake_minimum_required(VERSION 3.28)
+project(installed-consumer LANGUAGES C)
+find_package(@package@ REQUIRED CONFIG PATHS "@installed_prefix@" NO_DEFAULT_PATH)
+add_executable(consumer main.c)
+target_compile_features(consumer PRIVATE c_std_11)
+target_link_libraries(consumer PRIVATE pasqal-qdmi-device)
+enable_testing()
+add_test(NAME installed-consumer COMMAND consumer)
+if(WIN32)
+  set_tests_properties(installed-consumer PROPERTIES ENVIRONMENT_MODIFICATION
+    "PATH=path_list_prepend:$<TARGET_FILE_DIR:pasqal-qdmi-device>")
+endif()
+foreach(property QDMI_DEVICE_ID QDMI_DEVICE_PREFIX QDMI_MANIFEST_NAME)
+  get_target_property(value pasqal-qdmi-device ${property})
+  if(NOT value)
+    message(FATAL_ERROR "Missing exported device property ${property}")
+  endif()
+endforeach()
+get_target_property(device_id pasqal-qdmi-device QDMI_DEVICE_ID)
+get_target_property(device_prefix pasqal-qdmi-device QDMI_DEVICE_PREFIX)
+if(NOT device_id STREQUAL "pasqal.default" OR NOT device_prefix STREQUAL "PASQAL")
+  message(FATAL_ERROR "Unexpected QDMI device identity")
+endif()
+]=]
+  @ONLY)
+run("${CMAKE_COMMAND}" -S "${consumer}" -B "${consumer}" -DCMAKE_BUILD_TYPE=Release)
+run("${CMAKE_COMMAND}" --build "${consumer}" --config Release)
+run("${CMAKE_CTEST_COMMAND}"
+    --test-dir
+    "${consumer}"
+    -C
     Release
-    --parallel
-    2)
-run("${CMAKE_COMMAND}"
-    --install
-    "${work}/producer"
-    --config
-    Release
-    --prefix
-    "${prefix}")
+    --output-on-failure
+    --no-tests=error)

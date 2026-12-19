@@ -25,6 +25,10 @@ import json
 
 from mqt.core.qdmi import CustomProperty, Job, ProgramFormat
 from pasqal.qdmi.pulser import QDMIConnection
+```
+
+```{code-cell} ipython3
+:tags: [skip-execution]
 
 connection = QDMIConnection("pasqal.emu-free")
 device = connection.device
@@ -50,6 +54,10 @@ import math
 
 from pulser import Pulse, QPUBackend, Sequence
 from pulser.waveforms import InterpolatedWaveform, RampWaveform
+```
+
+```{code-cell} ipython3
+:tags: [skip-execution]
 
 fresnel = connection.fetch_available_devices()["FRESNEL_CAN1"]
 layout = next(l for l in fresnel.pre_calibrated_layouts if l.number_of_traps == fresnel.min_layout_traps)
@@ -77,13 +85,17 @@ Choose Pulser's backend or Core's native interface for submission. Both send one
 closed batch with a common shot count. The executable example uses Pulser:
 
 ```{code-cell} ipython3
+:tags: [skip-execution]
+
 results = QPUBackend(sequence, connection).run(job_params)
 print("Batch ID:", results.batch_id, flush=True)
 ```
 
 The equivalent Core submission accepts serialized programs in input order:
 
-```python
+```{code-cell} ipython3
+:tags: [skip-execution]
+
 programs = [sequence.build(**params["variables"]).to_abstract_repr() for params in job_params]
 job = device.submit_job(programs, ProgramFormat.CUSTOM1, num_shots=100)
 ```
@@ -94,6 +106,8 @@ that ID later instead of submitting again. Core callers can wait on the returned
 wait:
 
 ```{code-cell} ipython3
+:tags: [skip-execution]
+
 job = device.retrieve_job_by_id(results.batch_id)
 assert job.wait(timeout=300), f"Retrieve pending job {results.batch_id} later"
 assert job.check() == Job.Status.DONE
@@ -111,6 +125,8 @@ submissions and cancellation.
 ## Retrieve from a fresh session
 
 ```{code-cell} ipython3
+:tags: [skip-execution]
+
 from pulser.backend.remote import RemoteResults
 
 fresh = RemoteResults(results.batch_id, QDMIConnection("pasqal.emu-free"))
@@ -133,6 +149,8 @@ The connection performs the conversion when returning Pulser results. Native
 Core counts can be compared explicitly:
 
 ```{code-cell} ipython3
+:tags: [skip-execution]
+
 assert [{bits[::-1]: count for bits, count in job.get_counts(i).items()} for i in range(2)] == counts
 ```
 

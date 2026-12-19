@@ -1,9 +1,9 @@
 # Capabilities and limits
 
-The native interface targets QDMI 1.4.0. Python integration uses MQT Core 4.2.0
-or later, directly or through Pulser's `QPUBackend` with `QDMIConnection`.
-Programs use native Pulser transport; gate-based frontend compilation is
-unsupported. EMU_FREE has been validated end to end; hardware execution has not.
+The native interface targets QDMI 1.4.1. Python integration uses MQT Core
+directly or through Pulser's `QPUBackend` with `QDMIConnection`. Programs use
+native Pulser transport; gate-based frontend compilation is unsupported.
+EMU_FREE has been validated end to end; hardware execution has not.
 
 ## Device catalogue
 
@@ -55,7 +55,6 @@ validated.
 | Field                               | Type and meaning                                                                                                          | Lifetime/units                                                                                                                                                                      |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Session `CUSTOM1` / `BACKEND`       | NUL-terminated UTF-8 backend identifier; installed IDs select the corresponding cloud backend                             | Copied during configuration, fixed once initialized; unitless                                                                                                                       |
-| Session `CUSTOM3` / `PROJECTID`     | NUL-terminated UTF-8 Pasqal project UUID                                                                                  | Copied during configuration, fixed once initialized; unitless                                                                                                                       |
 | Device `CUSTOM1` / `PULSERSPECS`    | NUL-terminated UTF-8 JSON array with full Pulser device specifications                                                    | Immutable session snapshot; retain the source schema's units (e.g. duration ns, positions µm, angular frequency rad/µs), without converting them into unrelated standard properties |
 | Device `CUSTOM2` / backend metadata | NUL-terminated UTF-8 JSON selected `/devices` entry: capacity, status, emulator/billing flags and other provider metadata | Immutable session snapshot; counts are dimensionless; no invented calibration lifetime                                                                                              |
 | Program format `CUSTOM1` / `PULSER` | UTF-8 JSON from a built `Sequence.to_abstract_repr()`                                                                     | Copied into job; units and measurement basis follow Pulser serialization                                                                                                            |

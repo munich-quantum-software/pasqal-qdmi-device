@@ -27,10 +27,6 @@
 #define PASQAL_QDMI_DEVICE_SESSION_PARAMETER_BACKEND                           \
   QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1
 
-/// NUL-terminated UTF-8 Pasqal project ID, copied and fixed at session init.
-#define PASQAL_QDMI_DEVICE_SESSION_PARAMETER_PROJECTID                         \
-  QDMI_DEVICE_SESSION_PARAMETER_CUSTOM3
-
 /// NUL-terminated UTF-8 JSON array of public Pulser constraint metadata entries
 /// {"device_type", "specs"}, copied from Pasqal as a session snapshot. These
 /// are candidate device models, not an exhaustive list of emulator-compatible

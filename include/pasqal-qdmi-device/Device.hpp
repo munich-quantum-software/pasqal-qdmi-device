@@ -24,6 +24,7 @@
 #include "pasqal-qdmi-device/Specs.hpp"
 #include "pasqal_qdmi/device.h"
 
+#include <chrono>
 #include <cstddef>
 #include <map>
 #include <memory>
@@ -69,6 +70,7 @@ struct PASQAL_QDMI_Site_impl_d {
 
 struct PASQAL_QDMI_Device_Session_impl_d {
   bool initialized = false;
+  std::optional<std::chrono::milliseconds> request_timeout;
   std::optional<std::string> base_url;
   std::optional<std::string> token;
   std::optional<std::string> authfile;
