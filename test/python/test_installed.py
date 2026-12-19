@@ -188,7 +188,7 @@ def test_pulser_wait_failure_preserves_batch_id(cloud: Cloud) -> None:
 )
 def test_pulser_failed_job_diagnostic(cloud: Cloud, error: str, reason: str) -> None:
     """Report only safe categories from the failed program's cached metadata."""
-    connection = QDMIConnection(base_url=cloud.base, token="token", project_id="project")  # ruff: ignore[hardcoded-password-func-arg] - fixture
+    connection = QDMIConnection(base_url=cloud.base, token="token", project_id="project")  # ruff: ignore[hardcoded-password-argument] - fixture
     cloud.statuses["job-a"] = "ERROR"
     cloud.job_errors["job-a"] = [None, error]
     results = connection.submit(Sequence.from_abstract_repr(PROGRAMS[0]), job_params=[{"runs": 9}] * 2)
