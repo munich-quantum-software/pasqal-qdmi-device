@@ -28,4 +28,5 @@ def test_custom_aliases() -> None:
     """Check that the provider aliases are MQT Core enum members."""
     assert constants.DeviceProperty.PULSER_SPECS is CustomProperty.CUSTOM1
     assert constants.DeviceProperty.BACKEND_METADATA is CustomProperty.CUSTOM2
+    assert constants.JobProperty.FAILURE_REASONS is CustomProperty.CUSTOM1
     assert constants.ProgramFormat.PULSER is QDMIProgramFormat.CUSTOM1

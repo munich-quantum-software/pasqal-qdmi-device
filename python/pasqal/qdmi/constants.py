@@ -23,7 +23,7 @@ from typing import Final
 from mqt.core.qdmi import CustomProperty
 from mqt.core.qdmi import ProgramFormat as QDMIProgramFormat
 
-__all__ = ["DeviceProperty", "ProgramFormat"]
+__all__ = ["DeviceProperty", "JobProperty", "ProgramFormat"]
 
 
 class DeviceProperty:
@@ -34,6 +34,13 @@ class DeviceProperty:
 
     #: Selected backend metadata as JSON.
     BACKEND_METADATA: Final = CustomProperty.CUSTOM2
+
+
+class JobProperty:
+    """Pasqal-specific QDMI job properties."""
+
+    #: Safe diagnostics by failed program index as JSON.
+    FAILURE_REASONS: Final = CustomProperty.CUSTOM1
 
 
 class ProgramFormat:
