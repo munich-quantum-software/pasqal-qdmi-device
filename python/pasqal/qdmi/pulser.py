@@ -23,7 +23,7 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, Any, cast
 
-from mqt.core.qdmi import CustomProperty, Job, ProgramFormat, builtin_driver
+from mqt.core.qdmi import Job
 from pulser import Sequence
 from pulser.backend.remote import (
     BatchStatus,
@@ -35,6 +35,9 @@ from pulser.backend.remote import (
 )
 from pulser.backend.results import Results
 from pulser.json.abstract_repr.deserializer import deserialize_device
+
+from . import open_device
+from .constants import DeviceProperty, ProgramFormat
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -69,20 +72,24 @@ class QDMIConnection(RemoteConnection):
         >>> results = QPUBackend(sequence, connection).run([{"runs": 100}], wait=True)
     """
 
-    def __init__(self, device_id: str = "pasqal.emu-free", **session: Unpack[QDMISessionParameters]) -> None:
+    def __init__(
+        self,
+        device_id: str = "pasqal.emu-free",
+        **session: Unpack[QDMISessionParameters],
+    ) -> None:
         """Open a QDMI device session.
 
         Args:
             device_id (str): QDMI device ID, e.g. "pasqal.emu-free" or "pasqal.fresnel".
-            **session: Session parameters for `builtin_driver.open_device`.
+            **session: Session settings including `backend` and `project_id` for `pasqal.qdmi.open_device`.
         """
-        self.device = builtin_driver.open_device(device_id, **session)
+        self.device = open_device(device_id, **session)
         self._jobs: dict[str, Job] = {}
 
     def fetch_available_devices(self) -> dict[str, Device]:
         """Return the Pulser devices of the cloud's public specifications, keyed by device type."""
         # This device always provides the specifications, and the cloud lists only physical devices.
-        specs = json.loads(cast("str", self.device.query_custom_property(CustomProperty.CUSTOM1, str)))
+        specs = json.loads(cast("str", self.device.query_custom_property(DeviceProperty.PULSER_SPECS, str)))
         return {s["device_type"]: cast("Device", deserialize_device(s["specs"])) for s in specs}
 
     def submit(
@@ -129,7 +136,7 @@ class QDMIConnection(RemoteConnection):
             ]
         else:
             programs = [self._add_measurement_to_sequence(sequence).to_abstract_repr()] * len(job_params)
-        job = self.device.submit_job(programs, ProgramFormat.CUSTOM1, runs.pop())
+        job = self.device.submit_job(programs, ProgramFormat.PULSER, runs.pop())
         self._jobs[job.id] = job
         if wait:
             try:

@@ -24,11 +24,12 @@ import json
 import subprocess
 import sys
 from typing import TYPE_CHECKING
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
 from cloud import PROGRAMS, Cloud
-from mqt.core.qdmi import ProgramFormat, builtin_driver
+from mqt.core.qdmi import builtin_driver
 from pasqal_cloud.backends import RemoteMPSBackend
 from pulser import Pulse, QPUBackend, Sequence
 from pulser.backend import EmulationConfig
@@ -39,6 +40,8 @@ from pulser.register import RegisterLayout
 from pulser.register.mappable_reg import MappableRegister
 from pulser_simulation import QutipBackendV2
 
+from pasqal import qdmi
+from pasqal.qdmi.constants import DeviceProperty, ProgramFormat, SessionParameter
 from pasqal.qdmi.pulser import QDMIConnection
 
 if TYPE_CHECKING:
@@ -57,6 +60,18 @@ def open_device(cloud: Cloud) -> Device:
         token="token",  # ruff: ignore[hardcoded-password-func-arg] - local fixture credential
         project_id="project",
     )
+
+
+def test_base_package_without_optional_dependencies() -> None:
+    """Expose the provider helpers without loading MQT Core or an SDK."""
+    script = """
+import sys
+for name in ("mqt", "pulser", "pasqal_cloud"):
+    sys.modules[name] = None
+from pasqal.qdmi import open_device
+assert callable(open_device)
+"""
+    subprocess.run([sys.executable, "-I", "-c", script], check=True)  # ruff: ignore[subprocess-without-shell-equals-true] - fixed interpreter and source
 
 
 def test_catalogue_discovery_is_offline_and_from_installed_wheel(tmp_path: Path) -> None:
@@ -82,11 +97,27 @@ assert 'site-packages' in str(PASQAL_QDMI_LIBRARY_PATH)
     subprocess.run([sys.executable, "-I", "-c", code], cwd=tmp_path, check=True)  # ruff: ignore[subprocess-without-shell-equals-true] - fixed interpreter and source
 
 
+def test_named_session_options(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Forward the standard project and the provider backend slot."""
+    opened = Mock()
+    monkeypatch.setattr(builtin_driver, "open_device", opened)
+    qdmi.open_device(backend="EMU_FREE", project_id="project", request_timeout_ms=500)
+    opened.assert_called_once_with(
+        "pasqal.default",
+        project_id="project",
+        request_timeout_ms=500,
+        custom_parameters={SessionParameter.BACKEND: "EMU_FREE"},
+    )
+    with pytest.raises(ValueError, match="backend"):
+        QDMIConnection(backend="EMU_FREE", custom_parameters={SessionParameter.BACKEND: "EMU_MPS"})
+    assert opened.call_count == 1
+
+
 def test_core_submit_error_does_not_retry(cloud: Cloud) -> None:
     """A lost submission response must not create a second remote batch."""
     cloud.drop_submission = True
     with pytest.raises(RuntimeError):
-        open_device(cloud).submit_job(PROGRAMS, ProgramFormat.CUSTOM1, num_shots=9)
+        open_device(cloud).submit_job(PROGRAMS, ProgramFormat.PULSER, num_shots=9)
     assert len(cloud.submissions) == 1
 
 
@@ -106,6 +137,10 @@ def test_pulser_connection_round_trip(cloud: Cloud) -> None:
     session: QDMISessionParameters = {"base_url": cloud.base, "token": "token", "project_id": "project"}
     connection = QDMIConnection(**session)
     device = connection.device
+    metadata = device.query_custom_property(DeviceProperty.BACKEND_METADATA, str)
+    assert metadata is not None
+    assert json.loads(metadata)["device_type"] == cloud.device["device_type"]
+    assert device.supported_program_formats() == [ProgramFormat.PULSER]
     assert len(device.sites()) == device.qubits_num() == 6
     assert [site.index() for site in device.regular_sites()] == list(range(6))
     assert device.sites()[0].x_coordinate() is None

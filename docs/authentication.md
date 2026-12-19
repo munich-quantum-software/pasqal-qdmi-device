@@ -48,15 +48,22 @@ seconds. An earlier job-wait deadline still applies.
 ```{code-cell} ipython3
 :tags: [skip-execution]
 
-from mqt.core.qdmi import builtin_driver
+from pasqal.qdmi import open_device
 
-device = builtin_driver.open_device(
+device = open_device(
     "pasqal.emu-free",
     username=email,
     password=password,
     project_id=project_uuid,
+    request_timeout_ms=30_000,
 )
 ```
+
+Both `open_device` and Pulser's `QDMIConnection` accept `backend` and
+`project_id`. Omit them to use catalogue and environment defaults. When using
+MQT Core directly, pass the standard `project_id` keyword. For a backend
+override, use `custom_parameters={SessionParameter.BACKEND: "EMU_FREE"}` with
+`SessionParameter` from `pasqal.qdmi.constants`.
 
 Obtain `email`, `password` and `project_uuid` securely in the calling
 application, for example with Python's `getpass.getpass()` for the password. Do

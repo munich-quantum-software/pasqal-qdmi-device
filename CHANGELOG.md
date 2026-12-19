@@ -12,6 +12,9 @@ releases may include breaking changes.
 
 ### Added
 
+- ✨ Expose typed QDMI aliases in `pasqal.qdmi.constants` and accept `backend`
+  and `project_id` in `open_device` and Pulser’s `QDMIConnection` ([#69])
+  ([**@marcelwa**])
 - 📦 Ship installable C++ archives for Linux, macOS, and Windows with GitHub
   Releases ([#55]) ([**@marcelwa**], [**@denialhaag**])
 - ✨ Configure per-request timeouts for Pasqal Cloud device sessions. The Python
@@ -92,6 +95,7 @@ releases may include breaking changes.
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#69]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/69
 [#68]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/68
 [#67]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/67
 [#55]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/55
