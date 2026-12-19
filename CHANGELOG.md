@@ -26,6 +26,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- 💥 Replace the custom Pasqal backend selector with the standard QDMI `BACKEND`
+  session parameter ([#70]) ([**@marcelwa**], [**@burgholzer**])
 - ♻️ Select the Pasqal project with the standard QDMI device session parameter
   and the Python `project_id` keyword ([#68]) ([**@burgholzer**])
 - ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#22])
@@ -95,6 +97,7 @@ releases may include breaking changes.
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#70]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/70
 [#69]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/69
 [#68]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/68
 [#67]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/67

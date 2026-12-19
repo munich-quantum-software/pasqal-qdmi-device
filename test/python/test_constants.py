@@ -18,7 +18,7 @@
 
 """Check the published aliases against the MQT Core values they name."""
 
-from mqt.core.qdmi import CustomProperty, CustomSessionParameter
+from mqt.core.qdmi import CustomProperty
 from mqt.core.qdmi import ProgramFormat as QDMIProgramFormat
 
 from pasqal.qdmi import constants
@@ -26,7 +26,6 @@ from pasqal.qdmi import constants
 
 def test_custom_aliases() -> None:
     """Check that the provider aliases are MQT Core enum members."""
-    assert constants.SessionParameter.BACKEND is CustomSessionParameter.CUSTOM1
     assert constants.DeviceProperty.PULSER_SPECS is CustomProperty.CUSTOM1
     assert constants.DeviceProperty.BACKEND_METADATA is CustomProperty.CUSTOM2
     assert constants.ProgramFormat.PULSER is QDMIProgramFormat.CUSTOM1

@@ -103,9 +103,8 @@ protected:
     }
     ASSERT_EQ(set_parameter(QDMI_DEVICE_SESSION_PARAMETER_TOKEN, "token"),
               QDMI_SUCCESS);
-    ASSERT_EQ(
-        set_parameter(PASQAL_QDMI_DEVICE_SESSION_PARAMETER_BACKEND, "EMU_FREE"),
-        QDMI_SUCCESS);
+    ASSERT_EQ(set_parameter(QDMI_DEVICE_SESSION_PARAMETER_BACKEND, "EMU_FREE"),
+              QDMI_SUCCESS);
     constexpr std::uint64_t timeout_ms = 5000;
     ASSERT_EQ(PASQAL_QDMI_device_session_set_parameter(
                   session, QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT,

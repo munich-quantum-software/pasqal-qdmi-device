@@ -8,7 +8,7 @@
         "prefix": "PASQAL",
         "enabled": true,
         "session": {
-          "custom1": "EMU_FREE"
+          "backend": "EMU_FREE"
         }
       },
       {
@@ -17,7 +17,7 @@
         "prefix": "PASQAL",
         "enabled": true,
         "session": {
-          "custom1": "EMU_FREE"
+          "backend": "EMU_FREE"
         }
       },
       {
@@ -26,7 +26,7 @@
         "prefix": "PASQAL",
         "enabled": true,
         "session": {
-          "custom1": "EMU_FRESNEL"
+          "backend": "EMU_FRESNEL"
         }
       },
       {
@@ -35,7 +35,7 @@
         "prefix": "PASQAL",
         "enabled": true,
         "session": {
-          "custom1": "EMU_MPS"
+          "backend": "EMU_MPS"
         }
       },
       {
@@ -44,7 +44,7 @@
         "prefix": "PASQAL",
         "enabled": true,
         "session": {
-          "custom1": "EMU_SV"
+          "backend": "EMU_SV"
         }
       },
       {
@@ -53,7 +53,7 @@
         "prefix": "PASQAL",
         "enabled": true,
         "session": {
-          "custom1": "EMU_TN"
+          "backend": "EMU_TN"
         }
       },
       {
@@ -62,7 +62,7 @@
         "prefix": "PASQAL",
         "enabled": true,
         "session": {
-          "custom1": "FRESNEL"
+          "backend": "FRESNEL"
         }
       },
       {
@@ -71,7 +71,7 @@
         "prefix": "PASQAL",
         "enabled": true,
         "session": {
-          "custom1": "FRESNEL_CAN1"
+          "backend": "FRESNEL_CAN1"
         }
       },
       {
@@ -80,7 +80,7 @@
         "prefix": "PASQAL",
         "enabled": true,
         "session": {
-          "custom1": "FRESNEL_SA1",
+          "backend": "FRESNEL_SA1",
           "base-url": "https://apis.sa.pasqal.cloud"
         }
       }

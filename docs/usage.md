@@ -40,9 +40,9 @@ assert metadata["is_emulator"] is True and metadata["bill_usage"] is False
 print(f"EMU_FREE: {device.qubits_num()} atoms")
 ```
 
-The selected catalogue ID determines where programs run. `QPUBackend` validates
-hardware constraints even when the connection targets EMU_FREE.
-Emulator-specific backend options are unsupported.
+The catalogue ID selects the backend unless you override it with `backend`.
+`QPUBackend` validates hardware constraints even when the connection targets
+EMU_FREE. Emulator-specific backend options are unsupported.
 
 ## Build the programs
 

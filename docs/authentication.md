@@ -28,9 +28,9 @@ You can then open a session without repeating credentials:
 ```{code-cell} ipython3
 :tags: [skip-execution]
 
-from mqt.core.qdmi import builtin_driver
+from pasqal.qdmi import open_device
 
-device = builtin_driver.open_device("pasqal.emu-free")
+device = open_device("pasqal.emu-free")
 ```
 
 Explicit session parameters override nonempty environment variables, which in
@@ -48,8 +48,6 @@ seconds. An earlier job-wait deadline still applies.
 ```{code-cell} ipython3
 :tags: [skip-execution]
 
-from pasqal.qdmi import open_device
-
 device = open_device(
     "pasqal.emu-free",
     username=email,
@@ -61,9 +59,7 @@ device = open_device(
 
 Both `open_device` and Pulser's `QDMIConnection` accept `backend` and
 `project_id`. Omit them to use catalogue and environment defaults. When using
-MQT Core directly, pass the standard `project_id` keyword. For a backend
-override, use `custom_parameters={SessionParameter.BACKEND: "EMU_FREE"}` with
-`SessionParameter` from `pasqal.qdmi.constants`.
+MQT Core directly, pass the same keywords to `builtin_driver.open_device`.
 
 Obtain `email`, `password` and `project_uuid` securely in the calling
 application, for example with Python's `getpass.getpass()` for the password. Do
@@ -100,5 +96,5 @@ project_id=YOUR_PROJECT_UUID
 ```{code-cell} ipython3
 :tags: [skip-execution]
 
-device = builtin_driver.open_device("pasqal.emu-free", auth_file=auth_path)
+device = open_device("pasqal.emu-free", auth_file=auth_path)
 ```

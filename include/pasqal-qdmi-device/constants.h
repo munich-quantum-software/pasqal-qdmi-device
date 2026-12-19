@@ -22,11 +22,6 @@
 
 #include "pasqal_qdmi/constants.h" // IWYU pragma: export
 
-/// NUL-terminated UTF-8 cloud backend identifier, copied and fixed at init.
-/// Defaults to $PASQAL_QDMI_BACKEND, then "EMU_FREE".
-#define PASQAL_QDMI_DEVICE_SESSION_PARAMETER_BACKEND                           \
-  QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1
-
 /// NUL-terminated UTF-8 JSON array of public Pulser constraint metadata entries
 /// {"device_type", "specs"}, copied from Pasqal as a session snapshot. These
 /// are candidate device models, not an exhaustive list of emulator-compatible

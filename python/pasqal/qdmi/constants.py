@@ -20,17 +20,10 @@
 
 from typing import Final
 
-from mqt.core.qdmi import CustomProperty, CustomSessionParameter
+from mqt.core.qdmi import CustomProperty
 from mqt.core.qdmi import ProgramFormat as QDMIProgramFormat
 
-__all__ = ["DeviceProperty", "ProgramFormat", "SessionParameter"]
-
-
-class SessionParameter:
-    """Pasqal-specific QDMI session parameters."""
-
-    #: Pasqal backend identifier for the session.
-    BACKEND: Final = CustomSessionParameter.CUSTOM1
+__all__ = ["DeviceProperty", "ProgramFormat"]
 
 
 class DeviceProperty:
