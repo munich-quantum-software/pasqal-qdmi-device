@@ -102,6 +102,7 @@ def test_site_handles_belong_to_their_session(cloud: Cloud) -> None:
 
 def test_one_batch_preserves_order_and_fresh_retrieval(cloud: Cloud) -> None:
     """Preserve submission order across batching and fresh-session retrieval."""
+    cloud.job_errors["job-z"] = ["TimeoutError"]
     job = cloud.job(cloud.session())
     assert cloud.api.job_submit(job) == 0
     assert len(cloud.submissions) == 1
@@ -109,6 +110,9 @@ def test_one_batch_preserves_order_and_fresh_retrieval(cloud: Cloud) -> None:
     assert cloud.submissions[0]["sequence_builder"] is None
     assert not cloud.submissions[0]["open"]
     assert [cloud.counts(job, i) for i in range(2)] == EXPECTED
+    reasons = ctypes.create_string_buffer(128)
+    assert cloud.api.job_query_property(job, CUSTOM1, len(reasons), reasons, None) == 0
+    assert json.loads(reasons.value) == {}
     reads = len(cloud.requests)
     assert cloud.api.job_wait(job, 1) == 0
     assert cloud.status(job) == 4
@@ -430,6 +434,17 @@ def test_unknown_expiry_is_not_cached_forever(
     before = cloud.auth_calls
     assert cloud.status(job) == 4
     assert cloud.auth_calls > before
+
+
+def test_job_metadata_must_match_requested_id(
+    cloud: Cloud, responses: dict[tuple[str, str], tuple[object, int]]
+) -> None:
+    """Reject a different program's failure metadata."""
+    job = cloud.job(cloud.session())
+    assert cloud.api.job_submit(job) == 0
+    data = {"id": "job-a", "batch_id": "batch-1", "status": "ERROR", "errors": ["TimeoutError"]}
+    responses["GET", "/core-fast/api/v2/jobs/job-z"] = ({"data": data}, 200)
+    assert cloud.api.job_check(job, ctypes.byref(ctypes.c_int())) != 0
 
 
 def test_raw_job_recovers_shared_sequence_without_expanding_batch(

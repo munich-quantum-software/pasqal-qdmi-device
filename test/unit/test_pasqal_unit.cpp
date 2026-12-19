@@ -164,6 +164,25 @@ TEST_F(ProgramListTest, UsesDefaultShotsAndEnforcesTheCloudLimit) {
             QDMI_ERROR_INVALIDARGUMENT);
 }
 
+TEST_F(ProgramListTest, ExposesCachedReasonsOnlyForFailedPrograms) {
+  ASSERT_EQ(
+      set_programs(job, {ONE_ATOM_SEQUENCE.data(), TWO_ATOM_SEQUENCE.data()}),
+      QDMI_SUCCESS);
+  job->programs.at(1).failure_reason = "Execution timed out.";
+  size_t size = 0;
+  ASSERT_EQ(PASQAL_QDMI_device_job_query_property(
+                job, PASQAL_QDMI_DEVICE_JOB_PROPERTY_FAILURE_REASONS, 0,
+                nullptr, &size),
+            QDMI_SUCCESS);
+  std::vector<char> buffer(size);
+  ASSERT_EQ(PASQAL_QDMI_device_job_query_property(
+                job, PASQAL_QDMI_DEVICE_JOB_PROPERTY_FAILURE_REASONS, size,
+                buffer.data(), nullptr),
+            QDMI_SUCCESS);
+  EXPECT_EQ(nlohmann::json::parse(buffer.data()),
+            (nlohmann::json{{"1", "Execution timed out."}}));
+}
+
 TEST_F(ProgramListTest, UnsubmittedJobsRejectWaitAndResults) {
   EXPECT_EQ(PASQAL_QDMI_device_job_submit(job), QDMI_ERROR_BADSTATE);
   EXPECT_EQ(PASQAL_QDMI_device_job_wait(job, 0), QDMI_ERROR_INVALIDARGUMENT);
