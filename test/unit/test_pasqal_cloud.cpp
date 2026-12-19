@@ -79,8 +79,13 @@ TEST(Cloud, JobDeadlineBoundsPresignedResultDownload) {
   config.base_url = "http://127.0.0.1:" + std::to_string(port);
   config.token = "token";
   config.request_timeout = seconds{5};
+  std::atomic_int attempts{0};
   server.Get("/core-fast/api/v1/jobs/job/results_link",
              [&](const auto&, auto& response) {
+               if (++attempts == 1) {
+                 response.status = 503;
+                 return;
+               }
                response.set_content(R"({"data":{"results_link":")" +
                                         config.base_url + R"(/counts"}})",
                                     "application/json");
@@ -97,6 +102,7 @@ TEST(Cloud, JobDeadlineBoundsPresignedResultDownload) {
   EXPECT_THROW(
       cloud.job_counts("job", std::chrono::steady_clock::now() + seconds{1}),
       pasqal::TimeoutError);
+  EXPECT_EQ(attempts.load(), 2);
   EXPECT_TRUE(downloading);
   server.stop();
 }
