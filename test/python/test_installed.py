@@ -88,7 +88,7 @@ def test_core_submit_error_does_not_retry(cloud: Cloud) -> None:
     """A lost submission response must not create a second remote batch."""
     device = open_device(
         base_url=cloud.base,
-        token="token",  # ruff: ignore[hardcoded-password-func-arg] - local fixture credential
+        token="token",  # ruff: ignore[hardcoded-password-argument] - local fixture credential
         project_id="project",
     )
     cloud.drop_submission = True
@@ -154,7 +154,7 @@ def test_pulser_connection_round_trip(cloud: Cloud) -> None:
 
 def test_pulser_connection_rejects_unsupported_submissions(cloud: Cloud) -> None:
     """Reject emulator overrides and empty jobs before creating a batch."""
-    connection = QDMIConnection(base_url=cloud.base, token="token", project_id="project")  # ruff: ignore[hardcoded-password-func-arg] - fixture
+    connection = QDMIConnection(base_url=cloud.base, token="token", project_id="project")  # ruff: ignore[hardcoded-password-argument] - fixture
     sequence = Sequence.from_abstract_repr(PROGRAMS[0])
     with pytest.raises(NotImplementedError, match="Unsupported Pulser submission arguments"):
         RemoteMPSBackend(sequence, connection).run([{"runs": 9}])
@@ -204,7 +204,7 @@ def test_pulser_failed_job_diagnostic(cloud: Cloud, error: str, reason: str) -> 
 
 def test_pulser_selected_result_ignores_unrelated_read_failure(cloud: Cloud) -> None:
     """Read a completed program while another program's status is unavailable."""
-    connection = QDMIConnection(base_url=cloud.base, token="token", project_id="project")  # ruff: ignore[hardcoded-password-func-arg] - fixture
+    connection = QDMIConnection(base_url=cloud.base, token="token", project_id="project")  # ruff: ignore[hardcoded-password-argument] - fixture
     cloud.statuses = dict.fromkeys(cloud.job_ids, "RUNNING")
     results = connection.submit(Sequence.from_abstract_repr(PROGRAMS[0]), job_params=[{"runs": 9}] * 2)
     cloud.statuses["job-z"] = "DONE"
