@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Added
 
+- ✨ Reuse an open QDMI device in Pulser's `QDMIConnection` with `device=`
+  ([#86]) ([**@burgholzer**])
 - 📦 Include MQT Core in `pasqal-qdmi[pulser]` so you can use `QDMIConnection`
   with a single extra ([#86]) ([**@burgholzer**])
 - ✨ Use `pasqal-qdmi` to print the installed package version or locate the

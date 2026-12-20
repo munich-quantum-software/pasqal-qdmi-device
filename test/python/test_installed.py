@@ -125,9 +125,17 @@ def test_pulser_connection_round_trip(cloud: Cloud) -> None:
         "token": "token",
         "project_id": "project",
     }
-    connection = QDMIConnection(**session)
+    device = open_device("pasqal.emu-free", **session)
     assert ("GET", "/core-fast/api/v1/devices?device_type=EMU_TN", None) in cloud.requests
-    device = connection.device
+    requests = list(cloud.requests)
+    connection = QDMIConnection(device=device)
+    assert connection.device is device
+    assert QDMIConnection(device.id, device=device, request_timeout_ms=None).device is device
+    with pytest.raises(ValueError, match="different ID"):
+        QDMIConnection("pasqal.emu-tn", device=device)
+    with pytest.raises(ValueError, match="session settings"):
+        QDMIConnection(device=device, request_timeout_ms=30_000)
+    assert cloud.requests == requests
     metadata = device.query_custom_property(DeviceProperty.BACKEND_METADATA, str)
     assert metadata is not None
     assert json.loads(metadata)["device_type"] == cloud.device["device_type"]

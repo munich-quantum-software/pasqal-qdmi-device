@@ -10,12 +10,24 @@ device. See the [Pulser guide](usage.md) for a runnable example.
 parameters to MQT Core's `builtin_driver.open_device`. Opening a connection
 reads cloud metadata and requires [credentials](authentication.md).
 
+To reuse an existing session, pass the open QDMI device to the connection.
+
+```python
+from pasqal.qdmi import open_device
+from pasqal.qdmi.pulser import QDMIConnection
+
+device = open_device("pasqal.emu-free", request_timeout_ms=30_000)
+connection = QDMIConnection(device=device)
+```
+
+The device keeps its session settings. Omit session parameters when reusing it.
+If you also give a device ID, it must match the open device.
+
 Use `connection.device` to
 [submit a batch directly](#submit-directly-with-mqt-core) or inspect a job in
-the same session. Calling `open_device` again creates a separate session.
-`connection.fetch_available_devices()` returns Pulser device specifications
-keyed by cloud device type. Use the catalogue ID to select the execution
-backend.
+the same session. `connection.fetch_available_devices()` returns Pulser device
+specifications keyed by cloud device type. Use the catalogue ID to select the
+execution backend.
 
 ## Submit a batch
 

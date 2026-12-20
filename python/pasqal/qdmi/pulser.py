@@ -44,6 +44,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
     from typing import Unpack
 
+    from mqt.core.qdmi import Device as QDMIDevice
     from mqt.core.typing import QDMISessionParameters
     from pulser.devices import Device
 
@@ -75,16 +76,27 @@ class QDMIConnection(RemoteConnection):
 
     def __init__(
         self,
-        device_id: str = "pasqal.emu-free",
+        device_id: str | None = None,
+        *,
+        device: QDMIDevice | None = None,
         **session: Unpack[QDMISessionParameters],
     ) -> None:
-        """Open a QDMI device session.
+        """Open or reuse a QDMI device session.
 
         Args:
-            device_id (str): QDMI device ID, e.g. "pasqal.emu-free" or "pasqal.fresnel".
+            device_id: QDMI device ID. Defaults to "pasqal.emu-free" when opening a session.
+            device: An already-open Pasqal QDMI device.
             **session: Session settings including `backend` and `project_id` for `pasqal.qdmi.open_device`.
+
+        Raises:
+            ValueError: If an already-open device is combined with a different ID or session settings.
         """
-        self.device = open_device(device_id, **session)
+        if device is None:
+            device = open_device("pasqal.emu-free" if device_id is None else device_id, **session)
+        elif (device_id is not None and device_id != device.id) or any(value is not None for value in session.values()):
+            msg = "An already-open device cannot be combined with a different ID or session settings."
+            raise ValueError(msg)
+        self.device = device
         self._jobs: dict[str, Job] = {}
 
     def fetch_available_devices(self) -> dict[str, Device]:

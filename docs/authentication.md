@@ -45,8 +45,8 @@ Both `QDMIConnection` and `open_device` accept MQT Core 4.3's
 Use `backend` to override the
 [catalogue selection](device_catalog.md#device-catalogue) and `project_id` to
 choose another project. Pass the settings as keyword arguments when you open the
-session. If you already have a [Pulser connection](usage.md#select-a-device),
-use `connection.device` to access the same session directly.
+session. To use one session from Pulser and from MQT Core directly, see
+[Open a connection](pulser-api.md#open-a-connection).
 
 Set `request_timeout_ms` to limit how long a request can take. The default is 60
 seconds. For

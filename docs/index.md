@@ -18,9 +18,9 @@ even on the free emulator. Other emulators and hardware may consume credits.
 | [MQT Core](pulser-api.md#submit-directly-with-mqt-core) | Submit a batch of serialized Pulser sequences. |
 | [C and C++](installation.md#prebuilt-c-device)          | Use the native QDMI library without Python.    |
 
-With MQT Core 4.3, both Python workflows can
-[share the session opened by Pulser](pulser-api.md#open-a-connection). Pasqal
-expects a measured pulse sequence. The
+Both Python workflows can
+[share one QDMI session](pulser-api.md#open-a-connection). Pasqal expects a
+measured pulse sequence. The
 [Qiskit, PennyLane, and CUDA-Q adapters](https://mqt.readthedocs.io/projects/core/latest/qdmi/index.html#sdk-adapters)
 work with gate circuits and cannot translate them into Pulser sequences.
 

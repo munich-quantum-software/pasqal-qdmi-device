@@ -20,5 +20,5 @@ MQT Core discovers the [catalogue](device_catalog.md) automatically. After
 [`open_device`](authentication.md#device-session-parameters) for direct QDMI
 calls or [`QDMIConnection`](usage.md#select-a-device) for Pulser.
 
-You can also [reuse the session](pulser-api.md#open-a-connection) that Pulser
-opens to make direct QDMI calls.
+Both workflows can [reuse the same session](pulser-api.md#open-a-connection),
+regardless of how you opened it.
