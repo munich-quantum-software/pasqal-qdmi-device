@@ -13,7 +13,8 @@ for Pasqal neutral-atom quantum processors and emulators.
 The library exposes Pasqal Cloud through the vendor-neutral QDMI C interface. It
 submits [Pulser](https://pulser.readthedocs.io/) pulse sequences, queries device
 capabilities and queue information, and retrieves measurement results. Python
-applications can use the shared [MQT Core](https://mqt.readthedocs.io/) QDMI
+applications can use the shared
+[MQT Core](https://mqt.readthedocs.io/projects/core/latest/qdmi/index.html) QDMI
 API.
 
 <!-- rumdl-disable MD033 -->

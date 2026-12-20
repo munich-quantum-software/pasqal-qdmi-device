@@ -10,13 +10,12 @@ settings.
 ## Optional Python integrations
 
 The base package requires Python 3.11.5 or later and has no Python runtime
-dependencies. The `pulser` extra includes everything you need to use
-[`QDMIConnection`](usage.md).
+dependencies. Install the `pulser` extra to use [`QDMIConnection`](usage.md).
 
-| Extra      | What it provides                                                                  |
-| ---------- | --------------------------------------------------------------------------------- |
-| `mqt-core` | MQT Core 4.3 for device discovery, sessions, jobs, and results                    |
-| `pulser`   | MQT Core and Pulser 1.9.1 or later, including local simulation and the Pasqal SDK |
+| Extra      | Dependencies                         | Purpose                                                  |
+| ---------- | ------------------------------------ | -------------------------------------------------------- |
+| `mqt-core` | [MQT Core] 4.3                       | Open devices and submit QDMI jobs directly               |
+| `pulser`   | [MQT Core] and Pulser 1.9.1 or later | Simulate locally or submit sequences with the Pasqal SDK |
 
 ## Build dependencies
 
@@ -28,3 +27,5 @@ and
 [package metadata](https://github.com/munich-quantum-software/pasqal-qdmi-device/blob/main/pyproject.toml)
 specify the dependency versions. The
 [documentation build](maintenance.md#documentation) uses Sphinx and Doxygen.
+
+[MQT Core]: https://mqt.readthedocs.io/projects/core/latest/qdmi/index.html
