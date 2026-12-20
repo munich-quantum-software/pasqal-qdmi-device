@@ -37,7 +37,7 @@ API.
 Install the Python package with Pulser and MQT Core 4.3.
 
 ```console
-uv pip install "pasqal-qdmi[mqt-core,pulser]"
+uv pip install "pasqal-qdmi[pulser]"
 ```
 
 You can list the

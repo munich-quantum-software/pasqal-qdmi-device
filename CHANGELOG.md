@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Added
 
+- 📦 Include MQT Core in `pasqal-qdmi[pulser]` so you can use `QDMIConnection`
+  with a single extra ([#86]) ([**@burgholzer**])
 - ✨ Use `pasqal-qdmi` to print the installed package version or locate the
   device catalogue, native library, headers, and CMake package ([#86])
   ([**@burgholzer**])

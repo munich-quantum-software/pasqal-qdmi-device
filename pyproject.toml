@@ -62,7 +62,7 @@ email = "aleksander.wennersteen@pasqal.com"
 
 [project.optional-dependencies]
 mqt-core = [ "mqt-core>=4.3.0.dev0" ]
-pulser = [ "pulser>=1.9.1" ]
+pulser = [ "pasqal-qdmi[mqt-core]", "pulser>=1.9.1" ]
 
 [project.urls]
 Homepage = "https://github.com/munich-quantum-software/pasqal-qdmi-device"
@@ -143,7 +143,7 @@ cache-keys = [
 ]
 
 [tool.uv.sources]
-mqt-core = { git = "https://github.com/munich-quantum-toolkit/core.git", rev = "0a281afb65902a5fd9d93759329d48d945a525d8" }
+mqt-core = { git = "https://github.com/munich-quantum-toolkit/core.git", rev = "cbf3214bab80d0bed608be3869f8adb2da8160bc" }
 pasqal-qdmi = { workspace = true }
 
 

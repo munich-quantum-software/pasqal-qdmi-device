@@ -10,11 +10,11 @@ language_info:
 
 ## Python package
 
-Use Python 3.11.5 or later. To follow the [Pulser guide](usage.md), install both
-extras.
+Use Python 3.11.5 or later. To follow the [Pulser guide](usage.md), install the
+`pulser` extra.
 
 ```console
-uv pip install "pasqal-qdmi[mqt-core,pulser]"
+uv pip install "pasqal-qdmi[pulser]"
 ```
 
 The base package includes the native library and device catalogue. See

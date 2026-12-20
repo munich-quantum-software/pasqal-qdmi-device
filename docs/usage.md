@@ -14,7 +14,7 @@ pulse duration and compare the results of two programs in one batch.
 ## Install
 
 ```console
-uv pip install "pasqal-qdmi[mqt-core,pulser]"
+uv pip install "pasqal-qdmi[pulser]"
 ```
 
 [Configure your Pasqal Cloud account and project](authentication.md).

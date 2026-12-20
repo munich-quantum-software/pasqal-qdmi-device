@@ -10,13 +10,13 @@ settings.
 ## Optional Python integrations
 
 The base package requires Python 3.11.5 or later and has no Python runtime
-dependencies. Install both extras to use [Pulser](usage.md) with
-`QDMIConnection`.
+dependencies. The `pulser` extra includes everything you need to use
+[`QDMIConnection`](usage.md).
 
-| Extra      | What it provides                                                     |
-| ---------- | -------------------------------------------------------------------- |
-| `mqt-core` | MQT Core 4.3 for device discovery, sessions, jobs, and results       |
-| `pulser`   | Pulser 1.9.1 or later, including local simulation and the Pasqal SDK |
+| Extra      | What it provides                                                                  |
+| ---------- | --------------------------------------------------------------------------------- |
+| `mqt-core` | MQT Core 4.3 for device discovery, sessions, jobs, and results                    |
+| `pulser`   | MQT Core and Pulser 1.9.1 or later, including local simulation and the Pasqal SDK |
 
 ## Build dependencies
 
