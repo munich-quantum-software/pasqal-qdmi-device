@@ -76,9 +76,13 @@ consult a certificate directory or the native trust store.
 
 ## Prebuilt C++ device
 
-Download the archive for your operating system and CPU from the [Releases page]
-and extract `pasqal-qdmi-device_*.tar.gz`. To configure your project, set
-`CMAKE_PREFIX_PATH` to the extracted `pasqal-qdmi-device/` directory.
+If you installed the Python wheel, pass
+`-DCMAKE_PREFIX_PATH="$(pasqal-qdmi --cmake_dir)"` to CMake.
+
+For a standalone installation, download the archive for your operating system
+and CPU from the [Releases page] and extract `pasqal-qdmi-device_*.tar.gz`. To
+configure your project, set `CMAKE_PREFIX_PATH` to the extracted
+`pasqal-qdmi-device/` directory.
 
 ```cmake
 find_package(pasqal-qdmi-device CONFIG REQUIRED)
@@ -140,7 +144,8 @@ target_link_libraries(my_app PRIVATE MQT::CoreQDMI)
 mqt_copy_qdmi_runtime(my_app pasqal-qdmi-device)
 ```
 
-See
+To load a device installed elsewhere, set `MQT_CORE_QDMI_CONFIG_FILE` to its
+catalogue path. See
 [native applications](https://mqt.readthedocs.io/projects/core/latest/qdmi/configuration.html#native-applications)
 for driver discovery and runtime files.
 

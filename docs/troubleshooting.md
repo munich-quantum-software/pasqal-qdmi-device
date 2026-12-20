@@ -2,16 +2,13 @@
 
 ## I can't find the device
 
-Compare the path from `pasqal-qdmi --catalog_path` with the entry for
-`pasqal-qdmi` in
+Run `python -m pasqal.qdmi --catalog_path` with the interpreter that runs your
+application. If Python cannot find the package,
+[install it](installation.md#python-package) in that environment.
+
+Compare the path with the entry for `pasqal-qdmi` in
 [MQT Core's list of installed manifests](https://mqt.readthedocs.io/projects/core/latest/qdmi/configuration.html#installed-device-manifests).
-
-If the paths differ, run `python -m pasqal.qdmi --catalog_path` with the
-interpreter that runs your application. If the package is missing,
-[install it](installation.md#python-package) in that environment. A source
-checkout alone does not register devices.
-
-If the paths match but the device ID is missing, check for
+If the paths match but the ID is missing, check the driver's warnings and
 [configuration overrides](https://mqt.readthedocs.io/projects/core/latest/qdmi/configuration.html#discovery-and-precedence).
 Start a new process after changing the configuration.
 
@@ -33,7 +30,7 @@ A
 leaves the batch on Pasqal Cloud. If you have its ID,
 [retrieve the batch](usage.md#retrieve-from-a-fresh-session) to check its
 status. The [request timeout](authentication.md#device-session-parameters)
-limits individual HTTP requests.
+limits a read, including any retry.
 
 If submission failed before you received a batch ID, check your project's jobs
 in Pasqal Cloud before trying again. Pasqal may have accepted the batch even if

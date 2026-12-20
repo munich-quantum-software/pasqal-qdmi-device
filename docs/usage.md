@@ -52,9 +52,9 @@ if (
 print(f"EMU_FREE: {device.qubits_num()} atoms")
 ```
 
-The [request timeout](authentication.md#device-session-parameters) limits each
-HTTP request to 30 seconds. You can choose how long to wait for the batch
-separately.
+The [request timeout](authentication.md#device-session-parameters) gives each
+metadata or result read 30 seconds, including any retry. Choose how long to wait
+for the batch separately.
 
 ## Build the programs
 

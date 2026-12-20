@@ -37,13 +37,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="pasqal-qdmi", description=__doc__)
     options = parser.add_mutually_exclusive_group()
     options.add_argument("--version", action="version", version=importlib.metadata.version("pasqal-qdmi"))
-    for option, path in (
-        ("include_dir", PASQAL_QDMI_INCLUDE_DIR),
-        ("cmake_dir", PASQAL_QDMI_CMAKE_DIR),
-        ("lib_path", PASQAL_QDMI_LIBRARY_PATH),
-        ("catalog_path", PASQAL_QDMI_CATALOG_PATH),
+    for option, path, resource in (
+        ("include_dir", PASQAL_QDMI_INCLUDE_DIR, "C and C++ headers"),
+        ("cmake_dir", PASQAL_QDMI_CMAKE_DIR, "CMake package directory"),
+        ("lib_path", PASQAL_QDMI_LIBRARY_PATH, "native device library"),
+        ("catalog_path", PASQAL_QDMI_CATALOG_PATH, "device catalogue"),
     ):
-        options.add_argument(f"--{option}", dest="path", action="store_const", const=path)
+        options.add_argument(f"--{option}", dest="path", action="store_const", const=path, help=resource)
     args = parser.parse_args()
     if args.path is None:
         parser.print_help()

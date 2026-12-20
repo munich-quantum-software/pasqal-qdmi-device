@@ -48,10 +48,12 @@ choose another project. Pass the settings as keyword arguments when you open the
 session. If you already have a [Pulser connection](usage.md#select-a-device),
 use `connection.device` to access the same session directly.
 
-Set `request_timeout_ms` in the device session options to limit each HTTP
-request. The native `QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT` accepts a
-positive `uint64_t` in milliseconds. By default, requests time out after 60
-seconds. An earlier job-wait deadline still applies.
+Set `request_timeout_ms` to limit how long a request can take. The default is 60
+seconds. For
+[metadata and result reads](capabilities.md#submission-and-recovery), this
+includes authentication and any retry. An earlier job-wait deadline still
+applies. The native `QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT` accepts a
+positive `uint64_t` in milliseconds.
 
 ```{code-cell} ipython3
 :tags: [skip-execution]
