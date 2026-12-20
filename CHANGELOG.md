@@ -12,6 +12,9 @@ releases may include breaking changes.
 
 ### Added
 
+- ✨ Use `pasqal-qdmi` to print the installed package version or locate the
+  device catalogue, native library, headers, and CMake package ([#86])
+  ([**@burgholzer**])
 - ✨ Expose typed QDMI aliases in `pasqal.qdmi.constants` and accept `backend`
   and `project_id` in `open_device` and Pulser’s `QDMIConnection` ([#69])
   ([**@marcelwa**])
@@ -97,6 +100,7 @@ releases may include breaking changes.
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#86]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/86
 [#70]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/70
 [#69]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/69
 [#68]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/68
