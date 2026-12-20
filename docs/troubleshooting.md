@@ -17,11 +17,13 @@ manifest beside it.
 Check the [credentials and project](authentication.md) used by your application.
 Use the full project UUID from your account's project list. Open a new session
 after changing credentials. For FRESNEL_SA1, check the
-[regional credentials](capabilities.md#device-catalogue).
+[regional credentials](device_catalog.md#device-catalogue).
 
 ## My job timed out
 
-A wait timeout leaves the batch on Pasqal Cloud. If you have its ID,
+A
+[wait timeout](https://mqt.readthedocs.io/projects/core/latest/qdmi/driver.html#run-and-recover-a-job)
+leaves the batch on Pasqal Cloud. If you have its ID,
 [retrieve the batch](usage.md#retrieve-from-a-fresh-session) to check its
 status. The [request timeout](authentication.md#device-session-parameters)
 limits individual HTTP requests.

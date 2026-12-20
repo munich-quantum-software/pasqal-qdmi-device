@@ -1,4 +1,4 @@
-# Capabilities and limits
+# Capabilities and limitations
 
 Use the [Pulser guide](usage.md) to submit a measured sequence or the
 [connection API](pulser-api.md) to work with batches. The native library
@@ -7,35 +7,8 @@ not been validated.
 
 ## Device catalogue
 
-Choose an ID from the installed catalogue. It follows the
-[official cloud offering](https://docs.pasqal.com/qpu-emulators/) and the public
-device API. A listed system may be unavailable to your account.
-
-| Installed ID                        | Cloud backend                 | Region                     |
-| ----------------------------------- | ----------------------------- | -------------------------- |
-| `pasqal.default`, `pasqal.emu-free` | EMU_FREE                      | Global                     |
-| `pasqal.emu-fresnel`                | EMU_FRESNEL                   | Global                     |
-| `pasqal.emu-mps`                    | EMU_MPS                       | Global                     |
-| `pasqal.emu-sv`                     | EMU_SV                        | Global                     |
-| `pasqal.emu-tn`                     | EMU_TN (deprecated by Pasqal) | Global                     |
-| `pasqal.fresnel`                    | FRESNEL                       | Global                     |
-| `pasqal.fresnel-can1`               | FRESNEL_CAN1                  | Global; hardware in Canada |
-| `pasqal.fresnel-sa1`                | FRESNEL_SA1                   | Saudi Arabia               |
-
-Pass `backend` to `pasqal.qdmi.open_device` or `QDMIConnection` to override the
-catalogue selection. Both use `QDMI_DEVICE_SESSION_PARAMETER_BACKEND`. A native
-session without a selector checks `PASQAL_QDMI_BACKEND` and defaults to
-`EMU_FREE`.
-
-Listing these IDs is offline. Opening a device reads current cloud metadata;
-public visibility does not grant permission to execute. Capacity, status,
-billing and account access come from the service. FRESNEL may be inactive even
-while its metadata remains available to authenticated users. Retired EMU_C is
-not included because it does not support the Pulser counter-result contract.
-
-FRESNEL_SA1 selects the Saudi API endpoint. Execution there requires a bearer
-token issued for that region and an authorized regional project; global
-username/password authentication does not apply.
+[Choose a backend](device_catalog.md) and check its region before opening a
+session.
 
 ## QDMI capabilities
 
@@ -48,10 +21,21 @@ username/password authentication does not apply.
 | Operations      | The list is empty. Pulser channels control pulses and do not describe gates.                                                                                                             |
 | Program format  | Submit built, measured Pulser abstract JSON. Bind all variables first. The device cannot execute OpenQASM or QIR.                                                                        |
 | Batching        | Each submission creates one closed batch. Programs share a shot count. Query status and results by input index.                                                                          |
+| Queue           | Queue length counts waiting jobs. Queue position returns `QDMI_ERROR_NOTSUPPORTED` because a batch position does not tell you how many jobs are ahead of yours.                          |
 | Results         | Counts sum to the requested runs. Check [atom ordering](usage.md#interpret-atom-ordering) before comparing keys. Individual shots, statevectors, and probability arrays are unavailable. |
 | Job retrieval   | Retrieve a batch by ID in a new session or use a cloud job ID to retrieve a single program.                                                                                              |
 | Cancellation    | Check the status after a [cancellation request](#submission-and-recovery). Completed jobs retain their results.                                                                          |
-| Queue           | Queue length counts waiting jobs. Queue position returns `QDMI_ERROR_NOTSUPPORTED` because a batch position does not tell you how many jobs are ahead of yours.                          |
+
+## Interpret the results
+
+For three atoms, a shot with only the first atom excited reads `100` in Pulser
+and `001` in MQT Core. The [Pulser connection](usage.md#interpret-atom-ordering)
+handles this conversion. Keep the leading zeros when comparing counts.
+
+See
+[Run and recover a job](https://mqt.readthedocs.io/projects/core/latest/qdmi/driver.html#run-and-recover-a-job)
+for the shared MQT Core workflow and
+[submission and recovery](#submission-and-recovery) for Pasqal's retry rules.
 
 ## Custom field contract
 

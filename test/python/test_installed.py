@@ -38,7 +38,7 @@ from pulser.register import RegisterLayout
 from pulser.register.mappable_reg import MappableRegister
 from pulser_simulation import QutipBackendV2
 
-from pasqal.qdmi import open_device
+from pasqal.qdmi import PASQAL_QDMI_CATALOG_PATH, open_device
 from pasqal.qdmi.constants import DeviceProperty, ProgramFormat
 from pasqal.qdmi.pulser import QDMIConnection
 
@@ -82,6 +82,14 @@ assert PASQAL_QDMI_LIBRARY_PATH.is_file()
 assert 'site-packages' in str(PASQAL_QDMI_LIBRARY_PATH)
 """
     subprocess.run([sys.executable, "-I", "-c", code], cwd=tmp_path, check=True)  # ruff: ignore[subprocess-without-shell-equals-true] - fixed interpreter and source
+
+
+def test_catalogue_path_cli() -> None:
+    """Locate the installed manifest without opening a device."""
+    result = subprocess.run(
+        [sys.executable, "-m", "pasqal.qdmi", "--catalog_path"], check=True, capture_output=True, text=True
+    )
+    assert result.stdout.strip() == str(PASQAL_QDMI_CATALOG_PATH)
 
 
 def test_core_submit_error_does_not_retry(cloud: Cloud) -> None:

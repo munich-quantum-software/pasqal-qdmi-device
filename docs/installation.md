@@ -17,17 +17,26 @@ extras.
 uv pip install "pasqal-qdmi[mqt-core,pulser]"
 ```
 
-The base package includes the native library and device catalogue. It has no
-Python runtime dependencies.
-
-| Extra      | What it provides                                                     |
-| ---------- | -------------------------------------------------------------------- |
-| `mqt-core` | MQT Core 4.3 for device discovery, sessions, jobs, and results       |
-| `pulser`   | Pulser 1.9.1 or later, including local simulation and the Pasqal SDK |
+The base package includes the native library and device catalogue. See
+[Dependencies](dependencies.md) for the Python extras and native libraries.
 
 ## Check the installation
 
-List the [catalogue IDs](capabilities.md#device-catalogue) in the same Python
+Run `pasqal-qdmi --catalog_path` to locate the installed manifest. With MQT Core
+4.3 installed in the same environment, you can also list
+[configured devices](device_catalog.md) without credentials or network access.
+
+```console
+mqt-core compile --qdmi-list-devices
+```
+
+Look for `pasqal.emu-free`. A listed ID tells you that the driver found a
+definition. [Configure access](authentication.md) before opening a remote
+device. If the ID is missing, see [Troubleshooting](troubleshooting.md).
+
+### Check from Python
+
+List the [catalogue IDs](device_catalog.md#device-catalogue) in the same Python
 environment where you installed the package. This reads the manifest without
 loading the native library or contacting Pasqal Cloud.
 
@@ -38,9 +47,6 @@ for name in builtin_driver.registered_device_ids():
     if name.startswith("pasqal."):
         print(name)
 ```
-
-Look for `pasqal.emu-free` in the output. To open it,
-[configure your account and project](authentication.md).
 
 ## Build a wheel from source
 
@@ -101,16 +107,33 @@ ctest --test-dir build/native -C Release --output-on-failure
 cmake --install build/native --config Release --prefix "$PWD/build/install"
 ```
 
-An installed consumer uses
-`find_package(pasqal-qdmi-device 1.0 REQUIRED CONFIG)` and links target
-`pasqal-qdmi-device`. Set `CMAKE_PREFIX_PATH` to the installed prefix. Headers
-include `pasqal_qdmi/device.h` and `pasqal-qdmi-device/constants.h`. The
-manifest sits beside the shared library and uses a relative library filename.
-Check native installation with `cmake -P test/install.cmake`.
+An installed consumer uses `find_package(pasqal-qdmi-device CONFIG REQUIRED)`
+and links target `pasqal-qdmi-device`. Set `CMAKE_PREFIX_PATH` to the installed
+prefix. Headers include `pasqal_qdmi/device.h` and
+`pasqal-qdmi-device/constants.h`. The manifest sits beside the shared library
+and uses a relative library filename. Check native installation with
+`cmake -P test/install.cmake`.
 
 The wheel carries the native library and manifest under `pasqal/qdmi/data/lib`
 or `lib64` (`bin` on Windows), with headers and CMake metadata elsewhere under
 `pasqal/qdmi/data`. `pasqal.qdmi` exposes their paths; Python applications use
 the optional `mqt.core.qdmi` API.
+
+## MQT Core integration
+
+To load the device through MQT Core's C++ wrapper, use a source installation
+with the `Development` component. For an existing executable target `my_app`,
+copy the driver, device library, and manifest together.
+
+```cmake
+find_package(mqt-core 4.3 CONFIG REQUIRED COMPONENTS Development)
+find_package(pasqal-qdmi-device CONFIG REQUIRED)
+target_link_libraries(my_app PRIVATE MQT::CoreQDMI)
+mqt_copy_qdmi_runtime(my_app pasqal-qdmi-device)
+```
+
+See
+[native applications](https://mqt.readthedocs.io/projects/core/latest/qdmi/configuration.html#native-applications)
+for driver discovery and runtime files.
 
 [Releases page]: https://github.com/munich-quantum-software/pasqal-qdmi-device/releases

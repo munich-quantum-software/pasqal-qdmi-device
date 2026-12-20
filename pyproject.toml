@@ -69,6 +69,9 @@ Homepage = "https://github.com/munich-quantum-software/pasqal-qdmi-device"
 Documentation = "https://pasqal-qdmi-device.readthedocs.io/stable/"
 Issues = "https://github.com/munich-quantum-software/pasqal-qdmi-device/issues"
 
+[project.scripts]
+pasqal-qdmi = "pasqal.qdmi.__main__:main"
+
 [project.entry-points]
 "mqt.core.qdmi.manifests".pasqal = "pasqal.qdmi"
 

@@ -55,15 +55,17 @@ CUDA-Q adapters in MQT Core cannot perform this conversion.
 
 ## Where to start
 
-| I want to…                                       | Start here                                                                                                              |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| Install the Python package or native C++ library | [Installation](https://pasqal-qdmi-device.readthedocs.io/stable/installation.html)                                      |
-| Select an emulator or processor                  | [Device catalogue](https://pasqal-qdmi-device.readthedocs.io/stable/capabilities.html#device-catalogue)                 |
-| Run a sequence and interpret the counts          | [Pulser](https://pasqal-qdmi-device.readthedocs.io/stable/usage.html)                                                   |
-| Submit a batch of serialized sequences           | [Pulser connection API](https://pasqal-qdmi-device.readthedocs.io/stable/pulser-api.html#submit-directly-with-mqt-core) |
-| Check queue, result, and cancellation support    | [Capabilities and limits](https://pasqal-qdmi-device.readthedocs.io/stable/capabilities.html)                           |
-| Recover a batch or diagnose an error             | [Troubleshooting](https://pasqal-qdmi-device.readthedocs.io/stable/troubleshooting.html)                                |
-| Build and test the provider                      | [Maintenance](https://pasqal-qdmi-device.readthedocs.io/stable/maintenance.html)                                        |
+| I want to…                                   | Start here                                                                                         |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Install the Python package or native library | [Installation](https://pasqal-qdmi-device.readthedocs.io/stable/installation.html)                 |
+| Set credentials and select a project         | [Configuration](https://pasqal-qdmi-device.readthedocs.io/stable/authentication.html)              |
+| Choose a backend                             | [Device catalogue](https://pasqal-qdmi-device.readthedocs.io/stable/device_catalog.html)           |
+| Build and run a sequence                     | [Pulser](https://pasqal-qdmi-device.readthedocs.io/stable/usage.html)                              |
+| Check supported inputs and results           | [Capabilities and limitations](https://pasqal-qdmi-device.readthedocs.io/stable/capabilities.html) |
+| Locate the installed files                   | [Python package](https://pasqal-qdmi-device.readthedocs.io/stable/python_package.html)             |
+| Submit a job and retrieve results            | [Pulser connection API](https://pasqal-qdmi-device.readthedocs.io/stable/pulser-api.html)          |
+| Diagnose a failure or recover a job          | [Troubleshooting](https://pasqal-qdmi-device.readthedocs.io/stable/troubleshooting.html)           |
+| Build and test the provider                  | [Development and testing](https://pasqal-qdmi-device.readthedocs.io/stable/maintenance.html)       |
 
 ## Contributors and support
 

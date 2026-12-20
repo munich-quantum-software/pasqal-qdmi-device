@@ -11,7 +11,7 @@ language_info:
 For the global Pasqal Cloud service, use your account email, password, and the
 full UUID of a project you can access. The device keeps access tokens in memory
 and refreshes them automatically. For FRESNEL_SA1, see the
-[regional access requirements](capabilities.md#device-catalogue).
+[regional access requirements](device_catalog.md#device-catalogue).
 
 ## Environment variables
 
@@ -43,7 +43,7 @@ these same variables; see [service setup](maintenance.md#credentials).
 Both `QDMIConnection` and `open_device` accept MQT Core 4.3's
 [session parameters](https://mqt.readthedocs.io/projects/core/latest/qdmi/driver.html#set-session-parameters).
 Use `backend` to override the
-[catalogue selection](capabilities.md#device-catalogue) and `project_id` to
+[catalogue selection](device_catalog.md#device-catalogue) and `project_id` to
 choose another project. The [Pulser guide](usage.md#select-a-device) shows how
 to set a timeout with `QDMIConnection`.
 

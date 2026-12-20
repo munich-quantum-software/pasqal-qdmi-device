@@ -22,7 +22,7 @@ EMU_FREE requires an account. Other emulators and hardware may consume credits.
 
 ## Select a device
 
-Pass the [catalogue ID](capabilities.md#device-catalogue) to `QDMIConnection`.
+Pass the [catalogue ID](device_catalog.md#device-catalogue) to `QDMIConnection`.
 The connection opens a session through MQT Core 4.3. Check that you are
 connected to the free emulator before submitting the batch.
 

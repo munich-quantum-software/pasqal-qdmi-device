@@ -6,7 +6,7 @@ device. See the [Pulser guide](usage.md) for a runnable example.
 ## Open a connection
 
 `QDMIConnection(device_id="pasqal.emu-free", **session)` opens the selected
-[catalogue device](capabilities.md#device-catalogue). It forwards the session
+[catalogue device](device_catalog.md#device-catalogue). It forwards the session
 parameters to MQT Core's `builtin_driver.open_device`. Opening a connection
 reads cloud metadata and requires [credentials](authentication.md).
 
