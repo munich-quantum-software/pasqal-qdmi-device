@@ -1,8 +1,21 @@
 # Python package
 
 [Install `pasqal-qdmi`](installation.md) in the environment where you run your
-application. To inspect the installation without opening a session, use
-`pasqal-qdmi` or `python -m pasqal.qdmi` with one of these options.
+application.
+
+## Command-line interface
+
+The base package includes `pasqal-qdmi`. You can check the installation without
+an SDK, credentials or a device session.
+
+```console
+pasqal-qdmi --version
+pasqal-qdmi --catalog_path
+```
+
+## Installed paths
+
+Use `pasqal-qdmi` or `python -m pasqal.qdmi` with one of these options.
 
 | Option           | Python constant in `pasqal.qdmi` | What you get            |
 | ---------------- | -------------------------------- | ----------------------- |
@@ -10,8 +23,6 @@ application. To inspect the installation without opening a session, use
 | `--lib_path`     | `PASQAL_QDMI_LIBRARY_PATH`       | Native library          |
 | `--include_dir`  | `PASQAL_QDMI_INCLUDE_DIR`        | C and C++ headers       |
 | `--cmake_dir`    | `PASQAL_QDMI_CMAKE_DIR`          | CMake package directory |
-
-Use `pasqal-qdmi --version` to check the installed version.
 
 ## Open a device
 

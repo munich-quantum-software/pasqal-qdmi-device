@@ -50,17 +50,29 @@ existing `batch_id`, or other submission options raises `NotImplementedError`.
 
 ## Submit directly with MQT Core
 
-MQT Core accepts measured Pulser sequences in Pulser's abstract JSON format.
-This example builds and serializes the two programs from the
-[Pulser guide](usage.md#build-the-programs). It uses the same `device`,
-`sequence`, and `job_params`. Skip the guide's `QPUBackend.run` call if you
-submit the programs here. Running both examples submits two batches.
+If you already have measured sequences in Pulser's abstract JSON format, you
+only need `pasqal-qdmi[mqt-core]`.
+[Open a device](authentication.md#device-session-parameters), put one JSON
+string per program in `programs` and set `shots` to the common run count.
+
+If you're following the [Pulser guide](usage.md#build-the-programs), reuse
+`device` and build the two programs as follows. Skip `QPUBackend.run` in the
+guide to avoid submitting the same batch twice.
+
+```python
+programs = []
+for params in job_params:
+    program = sequence.build(**params["variables"])
+    programs.append(program.to_abstract_repr())
+shots = job_params[0]["runs"]
+```
+
+Submit the programs together and save the batch ID.
 
 ```python
 from pasqal.qdmi.constants import ProgramFormat
 
-programs = [sequence.build(**params["variables"]).to_abstract_repr() for params in job_params]
-job = device.submit_job(programs, ProgramFormat.PULSER, num_shots=job_params[0]["runs"])
+job = device.submit_job(programs, ProgramFormat.PULSER, num_shots=shots)
 print("Batch ID:", job.id, flush=True)
 ```
 
