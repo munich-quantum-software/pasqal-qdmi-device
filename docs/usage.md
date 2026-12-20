@@ -23,8 +23,9 @@ EMU_FREE requires an account. Other emulators and hardware may consume credits.
 ## Select a device
 
 Pass the [catalogue ID](device_catalog.md#device-catalogue) to `QDMIConnection`.
-The connection opens a session through MQT Core 4.3. Check that you are
-connected to the free emulator before submitting the batch.
+The connection opens a session through MQT Core 4.3. Use `connection.device` to
+verify that you are on the free emulator before submitting and to retrieve the
+batch later.
 
 ```{code-cell} ipython3
 import json
@@ -38,7 +39,8 @@ from pasqal.qdmi.pulser import QDMIConnection
 ```{code-cell} ipython3
 :tags: [skip-execution]
 
-connection = QDMIConnection("pasqal.emu-free", request_timeout_ms=30_000)
+settings = {"request_timeout_ms": 30_000}
+connection = QDMIConnection("pasqal.emu-free", **settings)
 device = connection.device
 raw = device.query_custom_property(DeviceProperty.BACKEND_METADATA, str)
 metadata = json.loads(raw)

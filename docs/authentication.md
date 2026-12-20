@@ -44,8 +44,9 @@ Both `QDMIConnection` and `open_device` accept MQT Core 4.3's
 [session parameters](https://mqt.readthedocs.io/projects/core/latest/qdmi/driver.html#set-session-parameters).
 Use `backend` to override the
 [catalogue selection](device_catalog.md#device-catalogue) and `project_id` to
-choose another project. The [Pulser guide](usage.md#select-a-device) shows how
-to set a timeout with `QDMIConnection`.
+choose another project. Pass the settings as keyword arguments when you open the
+session. If you already have a [Pulser connection](usage.md#select-a-device),
+use `connection.device` to access the same session directly.
 
 Set `request_timeout_ms` in the device session options to limit each HTTP
 request. The native `QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT` accepts a
@@ -55,7 +56,10 @@ seconds. An earlier job-wait deadline still applies.
 ```{code-cell} ipython3
 :tags: [skip-execution]
 
-device = open_device("pasqal.emu-free", request_timeout_ms=30_000)
+from pasqal.qdmi import open_device
+
+settings = {"request_timeout_ms": 30_000}
+device = open_device("pasqal.emu-free", **settings)
 ```
 
 To pass credentials directly, supply `username`, `password`, and `project_id`

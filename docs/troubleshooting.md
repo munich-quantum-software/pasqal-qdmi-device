@@ -2,11 +2,17 @@
 
 ## I can't find the device
 
-[Check the installation](installation.md#check-the-installation) in the same
-Python environment as your application. A source checkout alone does not
-register devices. MQT Core discovers the catalogue through the
-`mqt.core.qdmi.manifests` entry point. Check the file at
-`pasqal.qdmi.PASQAL_QDMI_CATALOG_PATH` if no Pasqal IDs appear.
+[Check the installation](installation.md#check-the-installation) in the Python
+environment where you run your application. Compare the path from
+`pasqal-qdmi --catalog_path` with the entry for `pasqal-qdmi` in
+[MQT Core's list of installed manifests](https://mqt.readthedocs.io/projects/core/latest/qdmi/configuration.html#installed-device-manifests).
+
+If the paths differ, run `python -m pasqal.qdmi --catalog_path` with the
+interpreter you use for your application. If the package is missing, install it
+in that environment. A source checkout alone does not register devices. If the
+paths match but the device ID is missing, check for
+[configuration overrides](https://mqt.readthedocs.io/projects/core/latest/qdmi/configuration.html#discovery-and-precedence).
+Start a new process after changing the configuration.
 
 If you see the ID but the library fails to load, check the wheel's platform and
 architecture. A native installation needs both the shared library and the

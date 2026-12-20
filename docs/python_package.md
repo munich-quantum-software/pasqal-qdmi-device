@@ -16,14 +16,9 @@ Use `pasqal-qdmi --version` to check the installed version.
 ## Open a device
 
 MQT Core discovers the [catalogue](device_catalog.md) automatically. After
-[configuring access](authentication.md), open the selected backend with a
-30-second request timeout.
+[configuring access](authentication.md), use
+[`open_device`](authentication.md#device-session-parameters) for direct QDMI
+calls or [`QDMIConnection`](usage.md#select-a-device) for Pulser.
 
-```python
-from pasqal.qdmi import open_device
-
-device = open_device("pasqal.emu-free", request_timeout_ms=30_000)
-```
-
-To build sequences with Pulser, use [`QDMIConnection`](pulser-api.md). Its
-`device` attribute exposes the same MQT Core interface.
+You can also [reuse the session](pulser-api.md#open-a-connection) that Pulser
+opens to make direct QDMI calls.
