@@ -39,8 +39,7 @@ from pasqal.qdmi.pulser import QDMIConnection
 ```{code-cell} ipython3
 :tags: [skip-execution]
 
-settings = {"request_timeout_ms": 30_000}
-connection = QDMIConnection("pasqal.emu-free", **settings)
+connection = QDMIConnection("pasqal.emu-free", request_timeout_ms=30_000)
 device = connection.device
 raw = device.query_custom_property(DeviceProperty.BACKEND_METADATA, str)
 metadata = json.loads(raw)

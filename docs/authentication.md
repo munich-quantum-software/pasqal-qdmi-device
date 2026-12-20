@@ -58,8 +58,7 @@ seconds. An earlier job-wait deadline still applies.
 
 from pasqal.qdmi import open_device
 
-settings = {"request_timeout_ms": 30_000}
-device = open_device("pasqal.emu-free", **settings)
+device = open_device("pasqal.emu-free", request_timeout_ms=30_000)
 ```
 
 To pass credentials directly, supply `username`, `password`, and `project_id`

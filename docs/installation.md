@@ -10,29 +10,36 @@ language_info:
 
 ## Python package
 
-Use Python 3.11.5 or later. To follow the [Pulser guide](usage.md), install the
-`pulser` extra.
+Use Python 3.11.5 or later. To run sequences with [Pulser](usage.md), install
+the `pulser` extra. It includes MQT Core 4.3.
 
 ```console
 uv pip install "pasqal-qdmi[pulser]"
 ```
 
-The base package includes the native library and device catalogue. See
-[Dependencies](dependencies.md) for the Python extras and native libraries.
+For direct QDMI access without Pulser, install `pasqal-qdmi[mqt-core]`. To
+submit a job, you still need a
+[serialized Pulser sequence](pulser-api.md#submit-directly-with-mqt-core).
+
+If you only need the native library, headers, CMake files, and device catalogue,
+install `pasqal-qdmi` without extras. See [Dependencies](dependencies.md) for
+the complete list of requirements.
 
 ## Check the installation
 
-Run `pasqal-qdmi --catalog_path` to locate the installed manifest. With MQT Core
-4.3 installed in the same environment, you can also list
-[configured devices](device_catalog.md) without credentials or network access.
+Run `pasqal-qdmi --catalog_path` to locate the installed
+[device catalogue](device_catalog.md). This works with the base package.
+
+With MQT Core 4.3 in the same environment, you can also list device IDs without
+credentials or network access.
 
 ```console
 mqt-core compile --qdmi-list-devices
 ```
 
-Look for `pasqal.emu-free`. A listed ID tells you that the driver found a
-definition. [Configure access](authentication.md) before opening a remote
-device. If the ID is missing, see [Troubleshooting](troubleshooting.md).
+If you see `pasqal.emu-free`, the driver found the device definition.
+[Configure access](authentication.md) before opening a remote session. If the ID
+is missing, see [Troubleshooting](troubleshooting.md).
 
 ### Check from Python
 
@@ -121,9 +128,10 @@ the optional `mqt.core.qdmi` API.
 
 ## MQT Core integration
 
-To load the device through MQT Core's C++ wrapper, use a source installation
-with the `Development` component. For an existing executable target `my_app`,
-copy the driver, device library, and manifest together.
+To use MQT Core's C++ wrapper,
+[build MQT Core from source](https://mqt.readthedocs.io/projects/core/latest/installation.html#integrating-mqt-core-into-your-project)
+and install the `Development` component. For an existing executable target
+`my_app`, copy the driver, device library, and manifest together.
 
 ```cmake
 find_package(mqt-core 4.3 CONFIG REQUIRED COMPONENTS Development)

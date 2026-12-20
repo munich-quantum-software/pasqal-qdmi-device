@@ -2,15 +2,16 @@
 
 ## I can't find the device
 
-[Check the installation](installation.md#check-the-installation) in the Python
-environment where you run your application. Compare the path from
-`pasqal-qdmi --catalog_path` with the entry for `pasqal-qdmi` in
+Compare the path from `pasqal-qdmi --catalog_path` with the entry for
+`pasqal-qdmi` in
 [MQT Core's list of installed manifests](https://mqt.readthedocs.io/projects/core/latest/qdmi/configuration.html#installed-device-manifests).
 
 If the paths differ, run `python -m pasqal.qdmi --catalog_path` with the
-interpreter you use for your application. If the package is missing, install it
-in that environment. A source checkout alone does not register devices. If the
-paths match but the device ID is missing, check for
+interpreter that runs your application. If the package is missing,
+[install it](installation.md#python-package) in that environment. A source
+checkout alone does not register devices.
+
+If the paths match but the device ID is missing, check for
 [configuration overrides](https://mqt.readthedocs.io/projects/core/latest/qdmi/configuration.html#discovery-and-precedence).
 Start a new process after changing the configuration.
 
