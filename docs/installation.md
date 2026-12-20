@@ -41,6 +41,10 @@ If you see `pasqal.emu-free`, the driver found the device definition.
 [Configure access](authentication.md) before opening a remote session. If the ID
 is missing, see [Troubleshooting](troubleshooting.md).
 
+To list IDs from a custom registry, add `--qdmi-config=registry.json`. Use
+[Pulser](usage.md) to submit sequences. MQT Core's `run` command and
+`mlir.sample` work with gate circuits.
+
 ### Check from Python
 
 List the [catalogue IDs](device_catalog.md#device-catalogue) in the same Python

@@ -59,11 +59,8 @@ submit the programs here. Running both examples submits two batches.
 ```python
 from pasqal.qdmi.constants import ProgramFormat
 
-programs = []
-for params in job_params:
-    built = sequence.build(**params["variables"])
-    programs.append(built.to_abstract_repr())
-job = device.submit_job(programs, ProgramFormat.PULSER, num_shots=100)
+programs = [sequence.build(**params["variables"]).to_abstract_repr() for params in job_params]
+job = device.submit_job(programs, ProgramFormat.PULSER, num_shots=job_params[0]["runs"])
 print("Batch ID:", job.id, flush=True)
 ```
 
