@@ -143,7 +143,7 @@ cache-keys = [
 ]
 
 [tool.uv.sources]
-mqt-core = { git = "https://github.com/munich-quantum-toolkit/core.git", rev = "99b1e2ede1747d0674da62b4d4e4a2c22759cc53" }
+mqt-core = { git = "https://github.com/munich-quantum-toolkit/core.git", rev = "fa5743216262134ce488baafa1b18565eaa0940c" }
 pasqal-qdmi = { workspace = true }
 
 
