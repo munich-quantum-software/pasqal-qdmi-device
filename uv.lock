@@ -1600,7 +1600,7 @@ wheels = [
 [[package]]
 name = "mqt-core"
 version = "4.3.0.dev0"
-source = { git = "https://github.com/munich-quantum-toolkit/core.git?rev=0a281afb65902a5fd9d93759329d48d945a525d8#0a281afb65902a5fd9d93759329d48d945a525d8" }
+source = { git = "https://github.com/munich-quantum-toolkit/core.git?rev=fa5743216262134ce488baafa1b18565eaa0940c#fa5743216262134ce488baafa1b18565eaa0940c" }
 dependencies = [
     { name = "nanobind-backend" },
     { name = "typing-extensions" },
@@ -1974,6 +1974,7 @@ mqt-core = [
     { name = "mqt-core" },
 ]
 pulser = [
+    { name = "mqt-core" },
     { name = "pulser" },
 ]
 
@@ -2020,7 +2021,8 @@ test-base = [
 
 [package.metadata]
 requires-dist = [
-    { name = "mqt-core", marker = "extra == 'mqt-core'", git = "https://github.com/munich-quantum-toolkit/core.git?rev=0a281afb65902a5fd9d93759329d48d945a525d8" },
+    { name = "mqt-core", marker = "extra == 'mqt-core'", git = "https://github.com/munich-quantum-toolkit/core.git?rev=fa5743216262134ce488baafa1b18565eaa0940c" },
+    { name = "pasqal-qdmi", extras = ["mqt-core"], marker = "extra == 'pulser'", editable = "." },
     { name = "pulser", marker = "extra == 'pulser'", specifier = ">=1.9.1" },
 ]
 provides-extras = ["mqt-core", "pulser"]
@@ -2028,7 +2030,7 @@ provides-extras = ["mqt-core", "pulser"]
 [package.metadata.requires-dev]
 build = [{ name = "scikit-build-core", specifier = ">=1.1.1" }]
 dev = [
-    { name = "mqt-core", git = "https://github.com/munich-quantum-toolkit/core.git?rev=0a281afb65902a5fd9d93759329d48d945a525d8" },
+    { name = "mqt-core", git = "https://github.com/munich-quantum-toolkit/core.git?rev=fa5743216262134ce488baafa1b18565eaa0940c" },
     { name = "mqt-nox", specifier = "~=1.0.2" },
     { name = "nox", specifier = ">=2026.10.20" },
     { name = "pulser", specifier = ">=1.9.1" },
@@ -2040,7 +2042,7 @@ dev = [
 docs = [
     { name = "cmake", specifier = ">=3.28" },
     { name = "furo", specifier = ">=2025.12.19" },
-    { name = "mqt-core", git = "https://github.com/munich-quantum-toolkit/core.git?rev=0a281afb65902a5fd9d93759329d48d945a525d8" },
+    { name = "mqt-core", git = "https://github.com/munich-quantum-toolkit/core.git?rev=fa5743216262134ce488baafa1b18565eaa0940c" },
     { name = "myst-nb", specifier = ">=1.4" },
     { name = "pulser", specifier = ">=1.9.1" },
     { name = "sphinx", specifier = ">=9.0.4" },
@@ -2049,14 +2051,14 @@ docs = [
     { name = "sphinx-design", specifier = ">=0.7" },
 ]
 test = [
-    { name = "mqt-core", git = "https://github.com/munich-quantum-toolkit/core.git?rev=0a281afb65902a5fd9d93759329d48d945a525d8" },
+    { name = "mqt-core", git = "https://github.com/munich-quantum-toolkit/core.git?rev=fa5743216262134ce488baafa1b18565eaa0940c" },
     { name = "pulser", specifier = ">=1.9.1" },
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "pytest-cov", specifier = ">=7.1" },
     { name = "pytest-xdist", specifier = ">=3.8" },
 ]
 test-base = [
-    { name = "mqt-core", git = "https://github.com/munich-quantum-toolkit/core.git?rev=0a281afb65902a5fd9d93759329d48d945a525d8" },
+    { name = "mqt-core", git = "https://github.com/munich-quantum-toolkit/core.git?rev=fa5743216262134ce488baafa1b18565eaa0940c" },
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "pytest-cov", specifier = ">=7.1" },
     { name = "pytest-xdist", specifier = ">=3.8" },

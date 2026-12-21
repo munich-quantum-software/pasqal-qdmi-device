@@ -16,13 +16,17 @@
 #
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-"""Exercise a wheel-installed provider through released Core and official SDK."""
+"""Exercise a wheel-installed provider through MQT Core and the official SDK."""
 
 from __future__ import annotations
 
+import importlib.metadata
 import json
+import runpy
 import subprocess
 import sys
+import sysconfig
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -38,13 +42,12 @@ from pulser.register import RegisterLayout
 from pulser.register.mappable_reg import MappableRegister
 from pulser_simulation import QutipBackendV2
 
+from pasqal import qdmi
 from pasqal.qdmi import open_device
 from pasqal.qdmi.constants import DeviceProperty, ProgramFormat
 from pasqal.qdmi.pulser import QDMIConnection
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from mqt.core.typing import QDMISessionParameters
     from pulser.backend.remote import JobParams
 
@@ -84,6 +87,41 @@ assert 'site-packages' in str(PASQAL_QDMI_LIBRARY_PATH)
     subprocess.run([sys.executable, "-I", "-c", code], cwd=tmp_path, check=True)  # ruff: ignore[subprocess-without-shell-equals-true] - fixed interpreter and source
 
 
+@pytest.mark.parametrize(
+    ("option", "expected"),
+    [
+        ("--catalog_path", qdmi.PASQAL_QDMI_CATALOG_PATH),
+        ("--lib_path", qdmi.PASQAL_QDMI_LIBRARY_PATH),
+        ("--include_dir", qdmi.PASQAL_QDMI_INCLUDE_DIR),
+        ("--cmake_dir", qdmi.PASQAL_QDMI_CMAKE_DIR),
+    ],
+)
+def test_installed_paths(
+    option: str, expected: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The module CLI reports the same installed paths as the Python package."""
+    monkeypatch.setattr(sys, "argv", ["pasqal-qdmi", option])
+    runpy.run_module("pasqal.qdmi", run_name="__main__")
+    assert capsys.readouterr().out.strip() == str(expected)
+
+
+def test_cli_help(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    """Show the available options when called without arguments."""
+    monkeypatch.setattr(sys, "argv", ["pasqal-qdmi"])
+    runpy.run_module("pasqal.qdmi", run_name="__main__")
+    assert "--catalog_path" in capsys.readouterr().out
+
+
+def test_installed_cli_entry_points() -> None:
+    """Both installed launchers report the package version."""
+    executable = Path(sysconfig.get_path("scripts")) / ("pasqal-qdmi.exe" if sys.platform == "win32" else "pasqal-qdmi")
+    for command in ([sys.executable, "-m", "pasqal.qdmi"], [str(executable)]):
+        result = subprocess.run(  # ruff: ignore[subprocess-without-shell-equals-true] - fixed installed launchers
+            [*command, "--version"], check=True, capture_output=True, text=True, timeout=10
+        )
+        assert result.stdout.strip() == importlib.metadata.version("pasqal-qdmi")
+
+
 def test_core_submit_error_does_not_retry(cloud: Cloud) -> None:
     """A lost submission response must not create a second remote batch."""
     device = open_device(
@@ -117,9 +155,17 @@ def test_pulser_connection_round_trip(cloud: Cloud) -> None:
         "token": "token",
         "project_id": "project",
     }
-    connection = QDMIConnection(**session)
+    device = open_device("pasqal.emu-free", **session)
     assert ("GET", "/core-fast/api/v1/devices?device_type=EMU_TN", None) in cloud.requests
-    device = connection.device
+    requests = list(cloud.requests)
+    connection = QDMIConnection(device=device)
+    assert connection.device is device
+    assert QDMIConnection(device.id, device=device, request_timeout_ms=None).device is device
+    with pytest.raises(ValueError, match="different ID"):
+        QDMIConnection("pasqal.emu-tn", device=device)
+    with pytest.raises(ValueError, match="session settings"):
+        QDMIConnection(device=device, request_timeout_ms=30_000)
+    assert cloud.requests == requests
     metadata = device.query_custom_property(DeviceProperty.BACKEND_METADATA, str)
     assert metadata is not None
     assert json.loads(metadata)["device_type"] == cloud.device["device_type"]

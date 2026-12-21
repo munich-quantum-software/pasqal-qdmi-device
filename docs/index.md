@@ -18,29 +18,37 @@ even on the free emulator. Other emulators and hardware may consume credits.
 | [MQT Core](pulser-api.md#submit-directly-with-mqt-core) | Submit a batch of serialized Pulser sequences. |
 | [C and C++](installation.md#prebuilt-c-device)          | Use the native QDMI library without Python.    |
 
-Both Python workflows use MQT Core 4.3 to open a session and manage jobs. Pasqal
-expects a measured pulse sequence. The
+Both Python workflows can
+[share one QDMI session](pulser-api.md#open-a-connection). Pasqal expects a
+measured pulse sequence. The
 [Qiskit, PennyLane, and CUDA-Q adapters](https://mqt.readthedocs.io/projects/core/latest/qdmi/index.html#sdk-adapters)
 work with gate circuits and cannot translate them into Pulser sequences.
 
 ## Where to start
 
-| I want to…                                         | Start here                                           |
-| -------------------------------------------------- | ---------------------------------------------------- |
-| Install the Python package or native library       | [Installation](installation.md)                      |
-| Choose an emulator or processor                    | [Device catalogue](capabilities.md#device-catalogue) |
-| Set credentials, the project, or a request timeout | [Session configuration](authentication.md)           |
-| Check supported program formats and results        | [Capabilities and limits](capabilities.md)           |
-| Recover a batch or diagnose an error               | [Troubleshooting](troubleshooting.md)                |
-| Build and test the provider                        | [Maintenance](maintenance.md)                        |
+| I want to…                                   | Start here                                      |
+| -------------------------------------------- | ----------------------------------------------- |
+| Install the Python package or native library | [Installation](installation.md)                 |
+| Set credentials and select a project         | [Configuration](authentication.md)              |
+| Choose a backend                             | [Device catalogue](device_catalog.md)           |
+| Check supported inputs and results           | [Capabilities and limitations](capabilities.md) |
+| Locate the installed files                   | [Python package](python_package.md)             |
+| Submit a job and retrieve results            | [Pulser connection API](pulser-api.md)          |
+| Diagnose a failure or recover a job          | [Troubleshooting](troubleshooting.md)           |
+| Build and test the provider                  | [Development and testing](maintenance.md)       |
+
+<!-- rumdl-disable MD040 -->
 
 ```{toctree}
 :maxdepth: 1
 :caption: User Guide
 
 installation
-authentication
+Configuration <authentication>
+Device catalogue <device_catalog>
 usage
+python_package
+Pulser connection API <pulser-api>
 capabilities
 troubleshooting
 ```
@@ -49,15 +57,25 @@ troubleshooting
 :maxdepth: 1
 :caption: Developer Guide
 
-development
-maintenance
+dependencies
+Development and testing <maintenance>
+Contributing <development>
 ```
 
 ```{toctree}
 :maxdepth: 1
 :caption: API reference
 
-pulser-api
 C/C++ API reference <c-cpp-api>
 Python API reference <python-api/pasqal/qdmi/index>
 ```
+
+```{toctree}
+:maxdepth: 1
+:caption: Project information
+
+CHANGELOG
+Report a problem <https://github.com/munich-quantum-software/pasqal-qdmi-device/issues>
+```
+
+<!-- rumdl-enable MD040 -->

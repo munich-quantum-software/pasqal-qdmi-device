@@ -11,7 +11,7 @@ language_info:
 For the global Pasqal Cloud service, use your account email, password, and the
 full UUID of a project you can access. The device keeps access tokens in memory
 and refreshes them automatically. For FRESNEL_SA1, see the
-[regional access requirements](capabilities.md#device-catalogue).
+[regional access requirements](device_catalog.md#device-catalogue).
 
 ## Environment variables
 
@@ -43,17 +43,22 @@ these same variables; see [service setup](maintenance.md#credentials).
 Both `QDMIConnection` and `open_device` accept MQT Core 4.3's
 [session parameters](https://mqt.readthedocs.io/projects/core/latest/qdmi/driver.html#set-session-parameters).
 Use `backend` to override the
-[catalogue selection](capabilities.md#device-catalogue) and `project_id` to
-choose another project. The [Pulser guide](usage.md#select-a-device) shows how
-to set a timeout with `QDMIConnection`.
+[catalogue selection](device_catalog.md#device-catalogue) and `project_id` to
+choose another project. Pass the settings as keyword arguments when you open the
+session. To use one session from Pulser and from MQT Core directly, see
+[Open a connection](pulser-api.md#open-a-connection).
 
-Set `request_timeout_ms` in the device session options to limit each HTTP
-request. The native `QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT` accepts a
-positive `uint64_t` in milliseconds. By default, requests time out after 60
-seconds. An earlier job-wait deadline still applies.
+Set `request_timeout_ms` to limit how long a request can take. The default is 60
+seconds. For
+[metadata and result reads](capabilities.md#submission-and-recovery), this
+includes authentication and any retry. An earlier job-wait deadline still
+applies. The native `QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT` accepts a
+positive `uint64_t` in milliseconds.
 
 ```{code-cell} ipython3
 :tags: [skip-execution]
+
+from pasqal.qdmi import open_device
 
 device = open_device("pasqal.emu-free", request_timeout_ms=30_000)
 ```

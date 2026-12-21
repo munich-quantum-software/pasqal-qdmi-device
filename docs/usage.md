@@ -14,7 +14,7 @@ pulse duration and compare the results of two programs in one batch.
 ## Install
 
 ```console
-uv pip install "pasqal-qdmi[mqt-core,pulser]"
+uv pip install "pasqal-qdmi[pulser]"
 ```
 
 [Configure your Pasqal Cloud account and project](authentication.md).
@@ -22,9 +22,10 @@ EMU_FREE requires an account. Other emulators and hardware may consume credits.
 
 ## Select a device
 
-Pass the [catalogue ID](capabilities.md#device-catalogue) to `QDMIConnection`.
-The connection opens a session through MQT Core 4.3. Check that you are
-connected to the free emulator before submitting the batch.
+Pass the [catalogue ID](device_catalog.md#device-catalogue) to `QDMIConnection`.
+The connection opens a session through MQT Core 4.3. Use `connection.device` to
+verify that you are on the free emulator before submitting and to retrieve the
+batch later.
 
 ```{code-cell} ipython3
 import json
@@ -51,9 +52,9 @@ if (
 print(f"EMU_FREE: {device.qubits_num()} atoms")
 ```
 
-The [request timeout](authentication.md#device-session-parameters) limits each
-HTTP request to 30 seconds. You can choose how long to wait for the batch
-separately.
+The [request timeout](authentication.md#device-session-parameters) gives each
+metadata or result read 30 seconds, including any retry. Choose how long to wait
+for the batch separately.
 
 ## Build the programs
 

@@ -6,14 +6,28 @@ device. See the [Pulser guide](usage.md) for a runnable example.
 ## Open a connection
 
 `QDMIConnection(device_id="pasqal.emu-free", **session)` opens the selected
-[catalogue device](capabilities.md#device-catalogue). It forwards the session
+[catalogue device](device_catalog.md#device-catalogue). It forwards the session
 parameters to MQT Core's `builtin_driver.open_device`. Opening a connection
 reads cloud metadata and requires [credentials](authentication.md).
 
-`connection.device` exposes the open MQT Core device.
-`connection.fetch_available_devices()` returns Pulser device specifications
-keyed by cloud device type. Use the catalogue ID to select the execution
-backend.
+To reuse an existing session, pass the open QDMI device to the connection.
+
+```python
+from pasqal.qdmi import open_device
+from pasqal.qdmi.pulser import QDMIConnection
+
+device = open_device("pasqal.emu-free", request_timeout_ms=30_000)
+connection = QDMIConnection(device=device)
+```
+
+The device keeps its session settings. Omit session parameters when reusing it.
+If you also give a device ID, it must match the open device.
+
+Use `connection.device` to
+[submit a batch directly](#submit-directly-with-mqt-core) or inspect a job in
+the same session. `connection.fetch_available_devices()` returns Pulser device
+specifications keyed by cloud device type. Use the catalogue ID to select the
+execution backend.
 
 ## Submit a batch
 
@@ -36,20 +50,29 @@ existing `batch_id`, or other submission options raises `NotImplementedError`.
 
 ## Submit directly with MQT Core
 
-MQT Core accepts measured Pulser sequences in Pulser's abstract JSON format.
-This example builds and serializes the two programs from the
-[Pulser guide](usage.md#build-the-programs). It uses the same `device`,
-`sequence`, and `job_params`. Skip the guide's `QPUBackend.run` call if you
-submit the programs here. Running both examples submits two batches.
+If you already have measured sequences in Pulser's abstract JSON format, you
+only need `pasqal-qdmi[mqt-core]`.
+[Open a device](authentication.md#device-session-parameters), put one JSON
+string per program in `programs` and set `shots` to the common run count.
+
+If you're following the [Pulser guide](usage.md#build-the-programs), reuse
+`device` and build the two programs as follows. Skip `QPUBackend.run` in the
+guide to avoid submitting the same batch twice.
+
+```python
+programs = []
+for params in job_params:
+    program = sequence.build(**params["variables"])
+    programs.append(program.to_abstract_repr())
+shots = job_params[0]["runs"]
+```
+
+Submit the programs together and save the batch ID.
 
 ```python
 from pasqal.qdmi.constants import ProgramFormat
 
-programs = []
-for params in job_params:
-    built = sequence.build(**params["variables"])
-    programs.append(built.to_abstract_repr())
-job = device.submit_job(programs, ProgramFormat.PULSER, num_shots=100)
+job = device.submit_job(programs, ProgramFormat.PULSER, num_shots=shots)
 print("Batch ID:", job.id, flush=True)
 ```
 
