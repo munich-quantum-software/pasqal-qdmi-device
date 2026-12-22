@@ -80,7 +80,7 @@ pasqal-qdmi = "pasqal.qdmi.__main__:main"
 dev = [
   { include-group = "build" },
   { include-group = "test" },
-  "mqt-nox~=1.0.2",
+  "mqt-nox~=1.1.0",
   "nox>=2026.10.20",
 ]
 test = [
@@ -99,7 +99,12 @@ docs = [
   "sphinx-design>=0.7",
 ]
 build = [ "scikit-build-core>=1.1.1" ]
-test-base = [ "mqt-core>=4.3.0.dev0", "pytest>=9.1.1", "pytest-cov>=7.1", "pytest-xdist>=3.8" ]
+test-base = [
+  "mqt-core>=4.3.0.dev0",
+  "pytest>=9.1.1",
+  "pytest-cov>=7.1",
+  "pytest-xdist>=3.8",
+]
 
 
 [tool.scikit-build]
@@ -151,8 +156,9 @@ pasqal-qdmi = { workspace = true }
 build = "cp3*"
 skip = [ "*-musllinux_*", "cp314t-*" ]
 archs = "auto64"
-build-frontend = "uv"
-before-test = 'uv pip install --group "{project}/pyproject.toml:test"'
+build-frontend = { name = "uv", args = [ "--no-build-isolation-package", "pasqal-qdmi" ] }
+before-build = "uv pip install --group build"
+before-test = "uv pip install --group test"
 test-command = "pytest test/python"
 test-sources = [ "test/python", "pyproject.toml" ]
 
@@ -165,7 +171,7 @@ repair-wheel-command = "delvewheel repair -w {dest_dir} {wheel} --namespace-pkg 
 [[tool.cibuildwheel.overrides]]
 select = "cp3??-win_arm64"
 # The Pasqal Cloud SDK needs cryptography. Building it from source requires OpenSSL.
-before-test = 'uv pip install --only-binary cryptography --group "{project}/pyproject.toml:test"'
+before-test = "uv pip install --only-binary cryptography --group test"
 # Import Pulser and its numerical libraries once for the local HTTP tests.
 test-command = "pytest -n 0 test/python"
 
@@ -177,7 +183,7 @@ before-all = "yum install -y openssl3-devel zlib-devel"
 
 [[tool.cibuildwheel.overrides]]
 select = "cp3??t-*"
-before-test = 'uv pip install --group "{project}/pyproject.toml:test-base"'
+before-test = "uv pip install --group test-base"
 test-command = [
   'python -c "import sys, pasqal.qdmi, mqt.core.qdmi; assert not sys._is_gil_enabled()"',
   "pytest -n 0 test/python/test_native.py",
