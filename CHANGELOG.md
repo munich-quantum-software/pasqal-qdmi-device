@@ -10,6 +10,8 @@ releases may include breaking changes.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-22
+
 ### Added
 
 - ✨ Reuse an open QDMI device in Pulser's `QDMIConnection` with `device=`
@@ -19,27 +21,36 @@ releases may include breaking changes.
 - ✨ Use `pasqal-qdmi` to print the installed package version or locate the
   device catalogue, native library, headers, and CMake package ([#86])
   ([**@burgholzer**])
-- ✨ Expose typed QDMI aliases in `pasqal.qdmi.constants` and accept `backend`
-  and `project_id` in `open_device` and Pulser’s `QDMIConnection` ([#69])
+- ✨ Expose failure reasons per program through `JobProperty.FAILURE_REASONS`
+  and include them in Pulser exceptions ([#57]) ([**@marcelwa**])
+- ✨ Expose typed aliases for custom QDMI values in Python. Pass `backend` and
+  `project_id` to `open_device` or Pulser’s `QDMIConnection` ([#69])
   ([**@marcelwa**])
 - 📦 Ship installable C++ archives for Linux, macOS, and Windows with GitHub
   Releases ([#55]) ([**@marcelwa**], [**@denialhaag**])
-- ✨ Configure per-request timeouts for Pasqal Cloud device sessions. The Python
-  integration requires MQT Core 4.3 ([#67]) ([**@burgholzer**])
-- 🧪 Run the shared QDMI conformance checks against the Pasqal loopback fixture
+- ✨ Set HTTP request timeouts in milliseconds. Use
+  `QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT` with a `uint64_t` in C or
+  `request_timeout_ms` in Python ([#67]) ([**@burgholzer**])
+- 🧪 Run the shared QDMI device conformance tests with an offline fixture
   ([#21]) ([**@marcelwa**], [**@burgholzer**])
-- 📦 Provide Windows ARM64 wheels for the Pasqal QDMI device ([#42])
-  ([**@burgholzer**])
+- 📦 Provide wheels for Windows ARM64 ([#42]) ([**@burgholzer**])
 
 ### Changed
 
-- 💥 Replace the custom Pasqal backend selector with the standard QDMI `BACKEND`
-  session parameter ([#70]) ([**@marcelwa**], [**@burgholzer**])
-- ♻️ Select the Pasqal project with the standard QDMI device session parameter
-  and the Python `project_id` keyword ([#68]) ([**@burgholzer**])
-- ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#22])
+- 💥 Select the backend with the standard QDMI `BACKEND` session parameter
+  instead of the custom selector ([#70]) ([**@marcelwa**], [**@burgholzer**])
+- 💥 Select the project with the standard QDMI `PROJECTID` session parameter or
+  the Python `project_id` keyword ([#68]) ([**@burgholzer**])
+- ⬆️ Require MQT Core 4.3.0 or later for the Python integrations ([#67])
+  ([**@burgholzer**])
+- ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.1.1` ([#22], [#88])
   ([**@denialhaag**])
 - ⬆️ Require CMake 3.28 or newer for source builds ([#41]) ([**@denialhaag**])
+
+### Fixed
+
+- 🐛 Retry a failed metadata or result request once for transient errors. Both
+  attempts share the configured timeout ([#56]) ([**@marcelwa**])
 
 ## [1.2.1] - 2026-11-15
 
@@ -96,7 +107,8 @@ releases may include breaking changes.
 
 <!-- Versions -->
 
-[Unreleased]: https://github.com/munich-quantum-software/pasqal-qdmi-device/compare/v1.2.1...main
+[Unreleased]: https://github.com/munich-quantum-software/pasqal-qdmi-device/compare/v1.3.0...main
+[1.3.0]: https://github.com/munich-quantum-software/pasqal-qdmi-device/releases/tag/v1.3.0
 [1.2.1]: https://github.com/munich-quantum-software/pasqal-qdmi-device/releases/tag/v1.2.1
 [1.2.0]: https://github.com/munich-quantum-software/pasqal-qdmi-device/releases/tag/v1.2.0
 [1.1.0]: https://github.com/munich-quantum-software/pasqal-qdmi-device/releases/tag/v1.1.0
@@ -104,11 +116,14 @@ releases may include breaking changes.
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#88]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/88
 [#86]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/86
 [#70]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/70
 [#69]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/69
 [#68]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/68
 [#67]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/67
+[#57]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/57
+[#56]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/56
 [#55]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/55
 [#42]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/42
 [#41]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/41
