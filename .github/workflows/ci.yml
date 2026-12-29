@@ -24,7 +24,8 @@ jobs:
         {
           "cpp-tests": [".github/workflows/live-tests.yml"],
           "python-tests": [".github/workflows/live-tests.yml", "test/python/fixtures/**"],
-          "python-linter": ["test/python/fixtures/**"]
+          "python-linter": ["test/python/fixtures/**"],
+          "cd": ["pyproject.toml", "test/python/test_native.py"]
         }
     permissions:
       pull-requests: read
