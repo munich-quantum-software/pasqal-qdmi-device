@@ -34,6 +34,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <future>
 #include <limits>
 #include <map>
 #include <memory>
@@ -291,7 +292,7 @@ JobState parse_state(const std::string& state) {
 } // namespace
 
 void CloudClient::configure(cpr::Session& session, const std::string& url,
-                            Deadline deadline) const {
+                            Deadline deadline, bool authenticated) const {
   validate_url(url);
   auto timeout = config_.request_timeout;
   if (deadline) {
@@ -302,7 +303,9 @@ void CloudClient::configure(cpr::Session& session, const std::string& url,
     }
     timeout = std::min(timeout, remaining);
   }
-  session.SetConnectionPool(connection_pool_);
+  // libcurl connection caches cannot be shared across concurrent transfers.
+  session.SetConnectionPool(!authenticated && public_pool_ ? *public_pool_
+                                                           : connection_pool_);
   session.SetUrl(cpr::Url{url});
   session.SetTimeout(cpr::Timeout{timeout});
   session.SetConnectTimeout(cpr::ConnectTimeout{
@@ -446,7 +449,7 @@ std::string CloudClient::get_url(cpr::Session& session, const std::string& url,
   }
   bool can_refresh = authenticated;
   while (true) {
-    configure(session, url, deadline);
+    configure(session, url, deadline, authenticated);
     auto response = session.Get();
     const auto error = response.error.code;
     if (can_refresh && error == cpr::ErrorCode::OK &&
@@ -512,33 +515,51 @@ std::string CloudClient::device_spec_entries(bool is_emulator) {
   return kept.dump();
 }
 
-std::string CloudClient::device_metadata() {
+json CloudClient::device_metadata(std::optional<std::size_t>* queue) {
   validate_id(config_.device_type);
-  // Inactive or account-specific devices may be absent from the public list.
-  for (const bool authenticated : {false, true}) {
-    const auto response =
+  const auto lookup = [this](bool authenticated) {
+    auto response =
         parse_json(get(std::string(authenticated ? "/core-fast/api/v2/"
                                                  : "/core-fast/api/v1/") +
                            "devices?device_type=" + config_.device_type,
                        authenticated));
-    const auto& devices = field(response, "data");
+    auto& devices = response.at("data");
     if (!devices.is_array()) {
       throw CloudError(0, "invalid cloud device list");
     }
-    std::optional<std::string> selected;
-    for (const auto& device : devices) {
+    json selected;
+    for (auto& device : devices) {
       if (upper(string_field(device, "device_type")) == config_.device_type) {
-        if (selected) {
+        if (!selected.is_null()) {
           throw CloudError(0, "duplicate cloud backend metadata");
         }
-        selected = device.dump();
+        selected = std::move(device);
       }
     }
-    if (selected) {
-      return *selected;
+    return selected;
+  };
+
+  json device;
+  if (queue != nullptr) {
+    // Only the public lookup may overlap the queue read. Both authenticated
+    // endpoints can refresh the session's bearer token.
+    if (!public_pool_) {
+      public_pool_.emplace();
+    }
+    auto pending = std::async(std::launch::async, lookup, false);
+    *queue = queue_length();
+    device = pending.get();
+  } else {
+    device = lookup(false);
+  }
+  // Inactive and account-specific devices can be missing from the public list.
+  if (device.is_null()) {
+    device = lookup(true);
+    if (device.is_null() && queue == nullptr) {
+      throw UnsupportedError("selected cloud backend is unavailable");
     }
   }
-  throw UnsupportedError("selected cloud backend is unavailable");
+  return device;
 }
 
 std::string
@@ -625,7 +646,7 @@ void CloudClient::cancel_batch(const std::string& batch_id) {
   patch("/core-fast/api/v2/batches/" + batch_id + "/cancel");
 }
 
-std::size_t CloudClient::queue_length() {
+std::optional<std::size_t> CloudClient::queue_length() {
   validate_id(config_.device_type);
   json response;
   try {
@@ -633,14 +654,14 @@ std::size_t CloudClient::queue_length() {
                               config_.device_type + "/queue-size"));
   } catch (const CloudError& error) {
     if (error.status == 404 || error.status == 405 || error.status == 501) {
-      throw UnsupportedError("cloud queue information is unavailable");
+      return std::nullopt;
     }
     throw;
   }
   const auto& data = field(response, "data");
   if (!data.is_object() || !data.contains("device_queues") ||
       data.at("device_queues").is_null()) {
-    throw UnsupportedError("cloud queue information is unavailable");
+    return std::nullopt;
   }
   const auto& queues = data.at("device_queues");
   if (!queues.is_array()) {
@@ -650,7 +671,7 @@ std::size_t CloudClient::queue_length() {
   for (const auto& queue : queues) {
     if (!queue.is_object() || !queue.contains("number_of_jobs") ||
         queue.at("number_of_jobs").is_null()) {
-      throw UnsupportedError("cloud queue length is unavailable");
+      return std::nullopt;
     }
     const auto jobs = nonnegative_integer(queue.at("number_of_jobs"));
     if (jobs > std::numeric_limits<std::size_t>::max() - count) {

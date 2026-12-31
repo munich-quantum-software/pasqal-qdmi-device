@@ -139,6 +139,7 @@ TEST_F(DeviceConformanceTest, Conforms) {
   for (const auto property : {
            QDMI_DEVICE_PROPERTY_ID,
            QDMI_DEVICE_PROPERTY_STATUS,
+           QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT,
            QDMI_DEVICE_PROPERTY_QUBITSNUM,
            QDMI_DEVICE_PROPERTY_SITES,
            QDMI_DEVICE_PROPERTY_QUEUELENGTH,

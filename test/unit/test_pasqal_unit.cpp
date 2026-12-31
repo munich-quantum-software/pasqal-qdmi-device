@@ -331,17 +331,14 @@ TEST_F(ProgramListTest, CancelsAllUnsubmittedPrograms) {
   EXPECT_EQ(PASQAL_QDMI_device_job_submit(job), QDMI_ERROR_BADSTATE);
 }
 
-TEST(Specs, UsesSelectedBackendCapacityAndAvailability) {
-  const auto* const metadata =
-      R"({"max_atom_num":12,"status":"UP","active":true,"availability":"ACTIVE","is_emulator":true})";
+TEST(Specs, UsesSelectedBackendCapacity) {
+  nlohmann::json metadata = {{"max_atom_num", 12U}, {"is_emulator", true}};
   const auto specs = pasqal::DeviceSpecs::from_metadata("EMU_FREE", metadata);
   EXPECT_EQ(specs.qubits_num, 12U);
-  EXPECT_EQ(specs.status, QDMI_DEVICE_STATUS_IDLE);
-  EXPECT_EQ(specs.backend_metadata, metadata);
+  EXPECT_EQ(specs.backend_metadata, metadata.dump());
   for (const auto* capacity : {"0", "-1", "1.5", "true", "null"}) {
-    const std::string invalid =
-        std::string("{\"max_atom_num\":") + capacity + "}";
-    EXPECT_THROW(pasqal::DeviceSpecs::from_metadata("EMU_FREE", invalid),
+    metadata.at("max_atom_num") = nlohmann::json::parse(capacity);
+    EXPECT_THROW(pasqal::DeviceSpecs::from_metadata("EMU_FREE", metadata),
                  std::exception);
   }
 }

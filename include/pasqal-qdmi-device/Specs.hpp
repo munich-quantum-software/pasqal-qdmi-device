@@ -20,7 +20,7 @@
 
 #pragma once
 
-#include "pasqal_qdmi/constants.h"
+#include "nlohmann/json_fwd.hpp"
 
 #include <cstddef>
 #include <string>
@@ -31,7 +31,6 @@ namespace pasqal {
 /// Pulser data.
 struct DeviceSpecs {
   std::string name;
-  QDMI_Device_Status status = QDMI_DEVICE_STATUS_OFFLINE;
   std::size_t qubits_num = 0;
   bool is_emulator = false;
   std::string pulser_specs;
@@ -39,7 +38,7 @@ struct DeviceSpecs {
 
   /// Use the selected backend's capacity, not an arbitrary QPU's Pulser model.
   static DeviceSpecs from_metadata(const std::string& name,
-                                   const std::string& raw);
+                                   const nlohmann::json& metadata);
 };
 
 } // namespace pasqal
