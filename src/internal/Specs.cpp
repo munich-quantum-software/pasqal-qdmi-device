@@ -20,8 +20,6 @@
 
 #include "pasqal-qdmi-device/Specs.hpp"
 
-#include "pasqal_qdmi/constants.h"
-
 #include "nlohmann/json.hpp"
 #include "nlohmann/json_fwd.hpp"
 
@@ -34,8 +32,7 @@
 namespace pasqal {
 
 DeviceSpecs DeviceSpecs::from_metadata(const std::string& name,
-                                       const std::string& raw) {
-  const auto metadata = nlohmann::json::parse(raw);
+                                       const nlohmann::json& metadata) {
   const auto& capacity = metadata.at("max_atom_num");
   if (!capacity.is_number_unsigned() || capacity.get<std::uint64_t>() == 0 ||
       capacity.get<std::uint64_t>() > std::numeric_limits<std::size_t>::max()) {
@@ -45,13 +42,7 @@ DeviceSpecs DeviceSpecs::from_metadata(const std::string& name,
   specs.name = name;
   specs.qubits_num = capacity.get<std::size_t>();
   specs.is_emulator = metadata.at("is_emulator").get<bool>();
-  const auto status = metadata.at("status").get<std::string>();
-  const auto active = metadata.at("active").get<bool>();
-  const auto availability = metadata.at("availability").get<std::string>();
-  specs.status = status == "UP" && active && availability == "ACTIVE"
-                     ? QDMI_DEVICE_STATUS_IDLE
-                     : QDMI_DEVICE_STATUS_OFFLINE;
-  specs.backend_metadata = raw;
+  specs.backend_metadata = metadata.dump();
   return specs;
 }
 

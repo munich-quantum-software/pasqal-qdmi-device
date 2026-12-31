@@ -625,7 +625,35 @@ int PASQAL_QDMI_device_session_query_device_property(
     case QDMI_DEVICE_PROPERTY_VERSION:
       return copy_str(PASQAL_QDMI_DEVICE_VERSION, size, value, size_ret);
     case QDMI_DEVICE_PROPERTY_STATUS:
-      return copy_value(specs.status, size, value, size_ret);
+    case QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT: {
+      const bool combined = prop == QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT;
+      QDMI_Device_Status_Snapshot snapshot{};
+      const auto bytes = combined ? sizeof(snapshot) : sizeof(snapshot.status);
+      if (value == nullptr || size < bytes) {
+        return copy_data(&snapshot, bytes, size, value, size_ret);
+      }
+      std::optional<std::size_t> queue;
+      const auto metadata =
+          session->cloud->device_metadata(combined ? &queue : nullptr);
+      if (!metadata.is_null()) {
+        const auto status = metadata.at("status").get<std::string>();
+        const auto availability =
+            metadata.at("availability").get<std::string>();
+        // Pasqal deprecated the active flag. Older responses can still veto
+        // availability.
+        const bool online = status == "UP" && availability == "ACTIVE" &&
+                            metadata.value("active", true);
+        snapshot.status =
+            online ? QDMI_DEVICE_STATUS_IDLE : QDMI_DEVICE_STATUS_OFFLINE;
+        snapshot.has_status = 1;
+      }
+      if (queue) {
+        snapshot.queue_length = *queue;
+        snapshot.has_queue_length = 1;
+      }
+      return combined ? copy_value(snapshot, size, value, size_ret)
+                      : copy_value(snapshot.status, size, value, size_ret);
+    }
     case QDMI_DEVICE_PROPERTY_LIBRARYVERSION:
       return copy_str(QDMI_VERSION, size, value, size_ret);
     case QDMI_DEVICE_PROPERTY_QUBITSNUM:
@@ -636,8 +664,11 @@ int PASQAL_QDMI_device_session_query_device_property(
                        size, value, size_ret);
     case QDMI_DEVICE_PROPERTY_OPERATIONS:
       return copy_data(nullptr, 0, size, value, size_ret);
-    case QDMI_DEVICE_PROPERTY_QUEUELENGTH:
-      return copy_value(session->cloud->queue_length(), size, value, size_ret);
+    case QDMI_DEVICE_PROPERTY_QUEUELENGTH: {
+      const auto count = session->cloud->queue_length();
+      return count ? copy_value(*count, size, value, size_ret)
+                   : QDMI_ERROR_NOTSUPPORTED;
+    }
     case QDMI_DEVICE_PROPERTY_SUPPORTEDPROGRAMFORMATS:
       return copy_value(PASQAL_QDMI_PROGRAM_FORMAT_PULSER, size, value,
                         size_ret);

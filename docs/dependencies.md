@@ -2,8 +2,10 @@
 
 ## Runtime dependencies
 
-The native device implements QDMI 1.4.1. It uses CPR and curl for HTTP requests
-and nlohmann/json for Pulser programs and cloud responses. See
+The native device uses the
+[QDMI revision with device status snapshots](https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/644).
+It uses CPR and curl for HTTP requests and nlohmann/json for Pulser programs and
+cloud responses. See
 [certificate verification](installation.md#certificate-verification) for TLS
 settings.
 

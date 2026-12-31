@@ -390,6 +390,26 @@ def test_missing_public_device_uses_authenticated_metadata(
     assert ("GET", "/core-fast/api/v2/devices?device_type=EMU_FREE", "Bearer token") in cloud.requests
 
 
+def test_snapshot_uses_authenticated_fallback_and_preserves_errors(
+    cloud: Cloud, responses: dict[tuple[str, str], tuple[object, int]]
+) -> None:
+    """Reuse the queue's credentials when a backend disappears from the public list."""
+    session = cloud.session(token=None, credentials=True)
+    cloud.requests.clear()
+    responses["GET", "/core-fast/api/v1/devices"] = ({"data": []}, 200)
+    query = cloud.api.session_query_device_property
+    size = ctypes.c_size_t()
+    assert query(session, 20, 0, None, ctypes.byref(size)) == 0
+    data = ctypes.create_string_buffer(size.value)
+    assert query(session, 20, size.value - 1, data, None) == -7
+    assert not cloud.requests
+    assert query(session, 20, size.value, data, None) == 0
+    assert cloud.auth_calls == 1
+    assert cloud.requests[-1] == ("GET", "/core-fast/api/v2/devices?device_type=EMU_FREE", "Bearer refreshed")
+    cloud.errors["/core-fast/api/v1/devices/EMU_FREE/queue-size"] = 403
+    assert query(session, 20, size.value, data, None) == -8
+
+
 def test_public_metadata_does_not_authorize_submission(cloud: Cloud) -> None:
     """Require execution credentials even after successful public discovery."""
     job = cloud.job(cloud.session(token=None))

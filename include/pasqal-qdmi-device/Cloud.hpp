@@ -22,6 +22,7 @@
 
 #include "cpr/connection_pool.h"
 #include "cpr/session.h"
+#include "nlohmann/json_fwd.hpp"
 
 #include <chrono>
 #include <cstddef>
@@ -129,8 +130,8 @@ public:
   /// representation: the one device for a QPU, the real devices' public specs
   /// for an emulator.
   std::string device_spec_entries(bool is_emulator);
-  /// Selected backend's public metadata, independently of Pulser device specs.
-  std::string device_metadata();
+  /// Look up the selected backend, optionally reading its queue in parallel.
+  nlohmann::json device_metadata(std::optional<std::size_t>* queue = nullptr);
   /// Submit one closed native batch and return its ID without follow-up reads.
   std::string submit_batch(const std::vector<std::string_view>& sequences,
                            std::size_t runs);
@@ -140,7 +141,7 @@ public:
   CloudJob job(const std::string& job_id, Deadline deadline = std::nullopt,
                ReadRetry retry = ReadRetry::Once);
   void cancel_batch(const std::string& batch_id);
-  std::size_t queue_length();
+  std::optional<std::size_t> queue_length();
   void cancel_job(const std::string& job_id);
   /// Measurement counts of the finished job, keyed by bitstring.
   std::map<std::string, std::size_t>
@@ -149,7 +150,8 @@ public:
 
 private:
   void configure(cpr::Session& session, const std::string& url,
-                 Deadline deadline = std::nullopt) const;
+                 Deadline deadline = std::nullopt,
+                 bool authenticated = true) const;
   std::string get(const std::string& path, bool authenticated = true,
                   Deadline deadline = std::nullopt,
                   ReadRetry retry = ReadRetry::Once);
@@ -161,6 +163,7 @@ private:
 
   CloudConfig config_;
   cpr::ConnectionPool connection_pool_;
+  std::optional<cpr::ConnectionPool> public_pool_;
   std::string token_;
   std::optional<std::chrono::steady_clock::time_point> token_expiry_;
 };

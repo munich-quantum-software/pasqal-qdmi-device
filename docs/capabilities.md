@@ -1,9 +1,8 @@
 # Capabilities and limitations
 
 Use the [Pulser guide](usage.md) to submit a measured sequence or the
-[connection API](pulser-api.md) to work with batches. The native library
-implements QDMI 1.4.1. End-to-end tests cover EMU_FREE. Hardware execution has
-not been validated.
+[connection API](pulser-api.md) to work with batches. End-to-end tests cover
+EMU_FREE. Hardware execution has not been validated.
 
 ## Device catalogue
 
@@ -25,6 +24,27 @@ session.
 | Results         | Counts sum to the requested runs. Check [atom ordering](usage.md#interpret-atom-ordering) before comparing keys. Individual shots, statevectors, and probability arrays are unavailable. |
 | Job retrieval   | Retrieve a batch by ID in a new session or use a cloud job ID to retrieve a single program.                                                                                              |
 | Cancellation    | Check the status after a [cancellation request](#submission-and-recovery). Completed jobs retain their results.                                                                          |
+
+## Device status and queue length
+
+`device.status()` refreshes the selected backend's availability. Capacity, site
+handles and the raw backend metadata describe the device when the session
+opened. Use `device.queue_length()` if you only need the number of waiting jobs.
+
+With
+[MQT Core's status snapshot API](https://github.com/munich-quantum-toolkit/core/pull/4226),
+you can request both observations together.
+
+```python
+snapshot = device.status_snapshot()
+print(snapshot.status, snapshot.queue_length)
+```
+
+`QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT` requests the public device list and the
+authenticated queue size in parallel. If the device is absent from the public
+list, the client then checks the account's device list. The readings can reflect
+different instants. An unavailable observation is `None`. A queue length of zero
+means no jobs are waiting. Authentication failures raise an error.
 
 ## Interpret the results
 

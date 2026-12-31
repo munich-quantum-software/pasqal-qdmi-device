@@ -26,12 +26,14 @@ import runpy
 import subprocess
 import sys
 import sysconfig
+import threading
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import numpy as np
 import pytest
-from cloud import PROGRAMS, Cloud
+from cloud import PROGRAMS, Cloud, CloudHandler
+from mqt.core.qdmi import Device
 from pasqal_cloud.backends import RemoteMPSBackend
 from pulser import Pulse, QPUBackend, Sequence
 from pulser.backend import EmulationConfig
@@ -142,6 +144,47 @@ def test_independent_pulser_oracle() -> None:
         assert list(sequence.register.qubit_ids) == ["z", "a", "m"]
         result = QutipBackendV2(sequence, config=EmulationConfig(observables=[Occupation()])).run()
         np.testing.assert_allclose(result.get_result("occupation", 1.0), expected, atol=1e-5)
+
+
+def test_device_status_refresh_preserves_session_metadata(cloud: Cloud) -> None:
+    """Refresh availability without replacing existing sites or the opening metadata."""
+    device = open_device(base_url=cloud.base)
+    site = device.sites()[0]
+    metadata = device.query_custom_property(DeviceProperty.BACKEND_METADATA, str)
+    cloud.requests.clear()
+    cloud.device.update(availability="INACTIVE", max_atom_num=6)
+    assert device.status() == Device.Status.OFFLINE
+    assert cloud.requests == [("GET", "/core-fast/api/v1/devices?device_type=EMU_FREE", None)]
+    assert device.query_custom_property(DeviceProperty.BACKEND_METADATA, str) == metadata
+    assert device.qubits_num() == 12
+    assert site.index() == 0
+
+
+def test_status_snapshot_overlaps_both_reads(cloud: Cloud, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Require both requests to arrive before the server sends either response."""
+    device = open_device(base_url=cloud.base, token="token")  # ruff: ignore[hardcoded-password-argument] - local fixture credential
+    barrier = threading.Barrier(2, timeout=5)
+    serve = CloudHandler.do_GET
+
+    def wait_for_pair(request: CloudHandler) -> None:
+        barrier.wait()
+        serve(request)
+
+    monkeypatch.setattr(CloudHandler, "do_GET", wait_for_pair)
+    cloud.requests.clear()
+    cloud.device["status"] = "DOWN"
+    cloud.queues = []
+    snapshot = device.status_snapshot()
+    assert snapshot.status == Device.Status.OFFLINE
+    assert snapshot.queue_length == 0
+    assert len(cloud.requests) == 2
+
+    cloud.device["status"] = "UP"
+    del cloud.device["active"]
+    cloud.errors["/core-fast/api/v1/devices/EMU_FREE/queue-size"] = 404
+    snapshot = device.status_snapshot()
+    assert snapshot.status == Device.Status.IDLE
+    assert snapshot.queue_length is None
 
 
 def test_pulser_connection_round_trip(cloud: Cloud) -> None:

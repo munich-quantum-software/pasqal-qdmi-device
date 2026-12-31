@@ -10,6 +10,15 @@ releases may include breaking changes.
 
 ## [Unreleased]
 
+### Added
+
+- ✨ Request device status and queue length in parallel with
+  `QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT`
+
+### Fixed
+
+- 🐛 Refresh the selected backend's status on each query in an open session
+
 ## [1.3.0] - 2026-12-22
 
 ### Added
