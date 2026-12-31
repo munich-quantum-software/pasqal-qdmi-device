@@ -21,8 +21,8 @@
 from __future__ import annotations
 
 import argparse
-import importlib.metadata
 import sys
+from importlib.metadata import version
 
 from . import (
     PASQAL_QDMI_CATALOG_PATH,
@@ -36,14 +36,14 @@ def main() -> None:
     """Print the selected installed path or package version."""
     parser = argparse.ArgumentParser(prog="pasqal-qdmi", description=__doc__)
     options = parser.add_mutually_exclusive_group()
-    options.add_argument("--version", action="version", version=importlib.metadata.version("pasqal-qdmi"))
+    options.add_argument("--version", action="version", version=version("pasqal-qdmi"))
     for option, path, resource in (
-        ("include_dir", PASQAL_QDMI_INCLUDE_DIR, "C and C++ headers"),
-        ("cmake_dir", PASQAL_QDMI_CMAKE_DIR, "CMake package directory"),
-        ("lib_path", PASQAL_QDMI_LIBRARY_PATH, "native device library"),
-        ("catalog_path", PASQAL_QDMI_CATALOG_PATH, "device catalogue"),
+        ("--include_dir", PASQAL_QDMI_INCLUDE_DIR, "C and C++ headers"),
+        ("--cmake_dir", PASQAL_QDMI_CMAKE_DIR, "CMake package directory"),
+        ("--lib_path", PASQAL_QDMI_LIBRARY_PATH, "native device library"),
+        ("--catalog_path", PASQAL_QDMI_CATALOG_PATH, "device catalogue"),
     ):
-        options.add_argument(f"--{option}", dest="path", action="store_const", const=path, help=resource)
+        options.add_argument(option, dest="path", action="store_const", const=path, help=resource)
     args = parser.parse_args()
     if args.path is None:
         parser.print_help()
