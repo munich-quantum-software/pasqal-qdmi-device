@@ -24,15 +24,28 @@ import gc
 import json
 import os
 from functools import partialmethod
+from typing import TYPE_CHECKING
 
 import pytest
 import requests
 from cloud import PROGRAMS
 from mqt.core.qdmi import Job
 from pasqal_cloud.pasqal_cloud_client import PasqalCloudClient
+from pasqal_cloud.utils.retry import retry_http_error
 
 from pasqal.qdmi import open_device
 from pasqal.qdmi.constants import DeviceProperty, ProgramFormat
+
+if TYPE_CHECKING:
+    from pasqal_cloud.job import Job as CloudJob
+
+
+# The SDK's GET retry policy skips 503. Retry only the completed job's result.
+@retry_http_error(max_retries=1, retry_status_code={503})
+def _sdk_counts(job: CloudJob) -> dict[str, int]:
+    counter = job.result
+    assert counter is not None
+    return {bits[::-1]: count for bits, count in counter.items()}
 
 
 @pytest.mark.live
@@ -78,9 +91,4 @@ def test_cloud_submission_and_retrieval(monkeypatch: pytest.MonkeyPatch) -> None
         project_id=os.environ["PASQAL_PROJECT_ID"],
     )
     official = sdk.get_batch(job.id.removeprefix("pasqal-batch:"))
-    official_counts = []
-    for result in official.ordered_jobs:
-        counter = result.result
-        assert counter is not None
-        official_counts.append({bits[::-1]: count for bits, count in counter.items()})
-    assert official_counts == counts
+    assert [_sdk_counts(result) for result in official.ordered_jobs] == counts
