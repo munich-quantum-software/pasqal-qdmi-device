@@ -13,11 +13,12 @@ releases may include breaking changes.
 ### Added
 
 - ✨ Request device status and queue length in parallel with
-  `QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT`
+  `QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT` ([#101]) ([**@burgholzer**])
 
 ### Fixed
 
 - 🐛 Refresh the selected backend's status on each query in an open session
+  ([#101]) ([**@burgholzer**])
 
 ## [1.3.0] - 2026-12-22
 
@@ -125,6 +126,7 @@ releases may include breaking changes.
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#101]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/101
 [#88]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/88
 [#86]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/86
 [#70]: https://github.com/munich-quantum-software/pasqal-qdmi-device/pull/70
