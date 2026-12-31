@@ -44,7 +44,10 @@ from pulser.register.mappable_reg import MappableRegister
 from pulser_simulation import QutipBackendV2
 
 from pasqal import qdmi
-from pasqal.qdmi import open_device
+from pasqal.qdmi import (
+    _library_path,  # ruff: ignore[import-private-name] Test foreign wheel layouts.
+    open_device,
+)
 from pasqal.qdmi.constants import DeviceProperty, ProgramFormat
 from pasqal.qdmi.pulser import QDMIConnection
 
@@ -86,6 +89,41 @@ assert PASQAL_QDMI_LIBRARY_PATH.is_file()
 assert 'site-packages' in str(PASQAL_QDMI_LIBRARY_PATH)
 """
     subprocess.run([sys.executable, "-I", "-c", code], cwd=tmp_path, check=True)  # ruff: ignore[subprocess-without-shell-equals-true] - fixed interpreter and source
+
+
+def test_windows_library(tmp_path: Path) -> None:
+    """Ignore adjacent catalogue and symbol files when locating the DLL."""
+    directory = tmp_path / "bin"
+    directory.mkdir()
+    (directory / "pasqal-qdmi-device.qdmi.json").touch()
+    (directory / "pasqal-qdmi-device.pdb").touch()
+    with pytest.raises(FileNotFoundError):
+        _library_path(tmp_path, "win32")
+    dll = directory / "pasqal-qdmi-device.dll"
+    dll.touch()
+    assert _library_path(tmp_path, "win32") == dll
+
+
+def test_lib64_fallback(tmp_path: Path) -> None:
+    """Use lib64 only when lib is absent."""
+    library = tmp_path / "lib64" / "libpasqal-qdmi-device.so"
+    library.parent.mkdir()
+    library.touch()
+    assert _library_path(tmp_path, "linux") == library
+    (tmp_path / "lib").mkdir()
+    with pytest.raises(FileNotFoundError):
+        _library_path(tmp_path, "linux")
+
+
+def test_versioned_libraries(tmp_path: Path) -> None:
+    """Prefer the unversioned name over the versioned macOS library."""
+    library = tmp_path / "lib" / "libpasqal-qdmi-device.dylib"
+    library.parent.mkdir()
+    versioned = library.with_name("libpasqal-qdmi-device.1.dylib")
+    versioned.touch()
+    assert _library_path(tmp_path, "darwin") == versioned
+    library.touch()
+    assert _library_path(tmp_path, "darwin") == library
 
 
 def test_installed_artifacts() -> None:
