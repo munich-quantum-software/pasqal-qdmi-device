@@ -1,56 +1,82 @@
 # Pasqal QDMI Device Agent Guide
 
-Read [the development policy](docs/development.md) for code, testing and
-contribution guidance. Read [capabilities](docs/capabilities.md) before changing
-a QDMI or Pasqal boundary. [Maintenance](docs/maintenance.md) owns build,
-release and documentation setup.
+Follow the [development policy](docs/development.md) for code, testing and
+contributions. Check [capabilities](docs/capabilities.md) before changing a
+provider boundary. Use [maintenance](docs/maintenance.md) for builds, live
+checks, documentation and releases.
 
-## Repository layout
+## Scope and design
 
-- `include/pasqal-qdmi-device/` and `src/` contain the C++ implementation and
-  Pasqal-specific constants; `cmake/` contains build support and the catalogue.
-- `python/pasqal/qdmi/` exposes installed package paths and Core discovery.
-- `test/` contains native tests, local HTTP fixtures and installed-package
-  tests.
-- `docs/` contains Sphinx documentation and executable MyST-NB examples.
-- Keep generated output in `build/` and `docs/_build/`, outside commits.
+- Inspect the working tree and preserve unrelated changes. Keep reviews and
+  audits read-only unless changes are requested. Complete authorized work
+  through validation. If blocked, finish independent checks and report the gap.
+- Trace a real sequence from Pulser through QDMI to the cloud request and back
+  to the caller. Preserve released contracts and deliberate limits. Check
+  whether a constraint comes only from a fixture or an unreleased design.
+- Prevent unnecessary work at its source. Reuse C++20, existing dependencies and
+  MQT Core's discovery and bindings. Check native and Python consumers
+  independently.
+- After a substantial change, revisit the largest remaining cost or complexity.
+  Test the strongest simpler alternative with a real caller. Continue within
+  scope while a feasible check could materially change the decision.
 
-## Working principles
+## Pasqal contracts
 
-- Inspect the worktree first and preserve unrelated changes. Complete authorized
-  work and relevant checks without routine confirmation questions.
-- Trace producers, shared helpers and consumers before changing contracts. Reuse
-  C++20, existing dependencies and MQT Core's shared Python API.
-- Keep C++ exceptions inside the QDMI C boundary. Preserve validation,
-  ownership, result ordering and accepted job identifiers. Never retry a cloud
-  submission automatically.
-- Test observable behavior and concrete regressions. Diagnose failed checks
-  before changing code or weakening an assertion.
-- Use short sentences and established terms. Document the current design,
-  contracts and useful examples; keep review history out of product docs.
-- Group related changes in a concise changelog entry about user-visible
-  behavior. Include the PR and every human contributor as
-  `([#123]) ([**@username**])` and define their links at the bottom of
-  `CHANGELOG.md`. Omit the trailing period after the contributor links.
-- Use `///` for Doxygen and `//` for ordinary C++ comments. Follow configured
-  formatting, lint, typing and license-header checks.
-- Keep exploratory scripts, machine setup and task reports outside the checkout.
-  Never print or commit credentials or authentication responses.
-- Explicit live tests and notebook execution use EMU_FREE, the free cloud
-  emulator. Keep workloads small and waits bounded. Local HTTP fixtures test
-  failures. Other emulators may be billed; hardware and paid execution need
-  authorization.
-- Use signed, gitmoji-led commits. Preserve human attribution; record AI
-  assistance with `Assisted-by`, never `Co-authored-by`. Follow the development
-  policy for pull requests.
-- Separate local checks, hosted CI, publication and hardware validation in
-  reports.
+- Preserve the QDMI C ABI, `PASQAL_` prefix and installed
+  [device IDs](docs/device_catalog.md). Keep exceptions inside the C++
+  implementation. Check handles, buffer sizes and status codes. Keep sessions
+  alive until their jobs are freed. Serialize calls on each session and its
+  jobs.
+- Keep pulse construction in Pulser. The native device in `src/` accepts bound,
+  measured Pulser abstract JSON. Check the
+  [Pulser connection](docs/pulser-api.md) in `python/pasqal/qdmi/` separately
+  from direct QDMI use.
+- Each submission creates one closed batch. Preserve input indices, accepted
+  batch and job IDs, and [atom ordering](docs/usage.md#interpret-atom-ordering).
+  With three atoms, exciting only the first gives `100` in Pulser and `001` in
+  MQT Core. Preserve leading zeros.
+- Follow the [recovery rules](docs/capabilities.md#submission-and-recovery). A
+  lost response can hide an accepted submission. Never repeat a submission
+  automatically. Retry safe reads or reopen a known batch. Check final status
+  after requesting cancellation.
 
-## Validation
+## Offline validation
 
-Run focused checks while developing and `uvx nox -s lint` before submission. Use
-`uvx nox -s tests-3.14` for one Python version and `uvx nox -s tests` for the
-supported matrix. Configure and build with the `release` CMake preset, then run
-`ctest --preset release`. Build documentation with
-`uvx nox --non-interactive -s docs`; see [maintenance](docs/maintenance.md) for
-explicit EMU_FREE validation.
+- Extend tests in `test/` for observable behavior. Exercise malformed replies,
+  timeouts and lost submissions with local HTTP fixtures. Check ordering and
+  counts independently. Diagnose failures before changing assertions and verify
+  surviving regression coverage before pruning tests.
+- Run `cmake --preset release`, `cmake --build --preset release` and
+  `ctest --preset release`. Use `-R DeviceConformance` for the shared suite and
+  `cmake -P test/install.cmake` for the installed consumer.
+- Start with `uvx nox -s tests-3.14`. Use `uvx nox -s tests minimums` for the
+  supported matrix. Run `uvx nox -s lint` before submission. Inspect the final
+  diff and rerun affected checks after edits.
+- For performance claims, compare end-to-end cost and output quality against a
+  baseline. Include an independent input and a case that could regress. Keep
+  experiments, task reports and machine setup outside the repository. Keep
+  generated output in `build/` and `docs/_build/`, outside commits.
+
+## Live access
+
+`EMU_FREE` is a cloud emulator. Keep live tests and authenticated notebook
+execution explicit, small and bounded. Use `uvx nox -s live-tests` only for
+`EMU_FREE`. Obtain separate authorization for hardware and billed emulators.
+Never print or commit credentials or authentication responses.
+
+## Documentation and contributions
+
+- Use `///` for Doxygen and `//` for implementation comments. Preserve license
+  notices. Explain current behavior in established terms and keep review history
+  out of public text. Build with `uvx nox --non-interactive -s docs`. Mark cells
+  requiring credentials with `:tags: [skip-execution]`.
+- Group related user-visible changes in `CHANGELOG.md`. End entries with the PR
+  and all human contributor links, e.g. `([#123]) ([**@username**])`, without a
+  period. Define links at the bottom.
+- Follow the
+  [commit and PR rules](docs/development.md#commits-and-contributions). Use
+  signed, gitmoji-led commits. Preserve human attribution and credit AI with
+  `Assisted-by`, never `Co-authored-by`. Publish only within explicit
+  authorization. Begin agent-authored or edited public bodies with
+  `🤖 *AI text below* 🤖`. Titles are exempt. Report local, hosted, cloud and
+  hardware validation separately from publication.
