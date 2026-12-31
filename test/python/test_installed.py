@@ -20,6 +20,7 @@
 
 from __future__ import annotations
 
+import ctypes
 import importlib.metadata
 import json
 import runpy
@@ -87,6 +88,15 @@ assert 'site-packages' in str(PASQAL_QDMI_LIBRARY_PATH)
     subprocess.run([sys.executable, "-I", "-c", code], cwd=tmp_path, check=True)  # ruff: ignore[subprocess-without-shell-equals-true] - fixed interpreter and source
 
 
+def test_installed_artifacts() -> None:
+    """Verify the headers, CMake config and native entry point exported by the package."""
+    assert (qdmi.PASQAL_QDMI_INCLUDE_DIR / "pasqal_qdmi" / "device.h").is_file()
+    package = qdmi.PASQAL_QDMI_CMAKE_DIR / "pasqal-qdmi-device"
+    assert (package / "pasqal-qdmi-device-config.cmake").is_file()
+    library = ctypes.CDLL(str(qdmi.PASQAL_QDMI_LIBRARY_PATH))
+    assert callable(library.PASQAL_QDMI_device_initialize)
+
+
 @pytest.mark.parametrize(
     ("option", "expected"),
     [
@@ -110,6 +120,14 @@ def test_cli_help(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
     monkeypatch.setattr(sys, "argv", ["pasqal-qdmi"])
     runpy.run_module("pasqal.qdmi", run_name="__main__")
     assert "--catalog_path" in capsys.readouterr().out
+
+
+def test_cli_exclusive_paths(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Reject requests for more than one path."""
+    monkeypatch.setattr(sys, "argv", ["pasqal-qdmi", "--include_dir", "--lib_path"])
+    with pytest.raises(SystemExit) as exc:
+        runpy.run_module("pasqal.qdmi", run_name="__main__")
+    assert exc.value.code == 2
 
 
 def test_installed_cli_entry_points() -> None:

@@ -51,69 +51,30 @@ def __dir__() -> list[str]:
     return __all__
 
 
-dist = distribution("pasqal-qdmi")
-located_include_dir = dist.locate_file("pasqal/qdmi/data/include/pasqal_qdmi")
-resolved_include_dir = Path(str(located_include_dir)).resolve(strict=True)
+_headers = distribution("pasqal-qdmi").locate_file("pasqal/qdmi/data/include/pasqal_qdmi")
+PASQAL_QDMI_INCLUDE_DIR = Path(str(_headers)).resolve(strict=True).parent
+_DATA = PASQAL_QDMI_INCLUDE_DIR.parent
+_TARGET = "pasqal-qdmi-device"
 
-_PASQAL_QDMI_DATA = resolved_include_dir.parents[1]
+if sys.platform == "win32":
+    _lib_dir = _DATA / "bin"
+    _pattern = f"*{_TARGET}.dll"
+else:
+    _lib_dir = _DATA / "lib"
+    if not _lib_dir.exists():
+        _lib_dir = _DATA / "lib64"
+    _pattern = f"lib{_TARGET}*.dylib" if sys.platform == "darwin" else f"lib{_TARGET}.so*"
 
+PASQAL_QDMI_CATALOG_PATH = (_lib_dir / f"{_TARGET}.qdmi.json").resolve(strict=True)
 
-def _resolve_library_dir() -> Path:
-    """Return the directory containing the packaged Pasqal QDMI shared library.
-
-    Raises:
-        FileNotFoundError: If the expected library directory does not exist.
-    """
-    if sys.platform == "win32":
-        library_dir = _PASQAL_QDMI_DATA / "bin"
-        if library_dir.exists():
-            return library_dir
-        msg = f"Expected 'bin' directory for Pasqal QDMI library on Windows, but it does not exist: {library_dir}"
-        raise FileNotFoundError(msg)
-
-    library_dir = _PASQAL_QDMI_DATA / "lib"
-    if library_dir.exists():
-        return library_dir
-
-    library_dir = _PASQAL_QDMI_DATA / "lib64"
-    if library_dir.exists():
-        return library_dir
-
-    msg = (
-        "Expected 'lib' or 'lib64' directory for Pasqal QDMI library on Unix-like systems, "
-        f"but neither exists: {_PASQAL_QDMI_DATA}"
-    )
+# Prefer the unversioned library when CMake also installs versioned aliases.
+_libraries = (path for path in _lib_dir.glob(_pattern) if path.is_file())
+_library = min(_libraries, key=lambda path: len(path.name), default=None)
+if _library is None:
+    msg = f"No QDMI library found in {_lib_dir}"
     raise FileNotFoundError(msg)
-
-
-_PASQAL_QDMI_LIBRARY_DIR = _resolve_library_dir()
-_PASQAL_QDMI_CATALOG_NAME = "pasqal-qdmi-device.qdmi.json"
-
-# Ignore the adjacent QDMI catalogue when locating the native library.
-library_files = [
-    path for path in _PASQAL_QDMI_LIBRARY_DIR.glob("*pasqal-qdmi-device*") if path.name != _PASQAL_QDMI_CATALOG_NAME
-]
-if not library_files:
-    msg = f"No Pasqal QDMI library found in: {_PASQAL_QDMI_LIBRARY_DIR}"
-    raise FileNotFoundError(msg)
-PASQAL_QDMI_LIBRARY_PATH = min(library_files, key=lambda p: len(p.name))
-
-PASQAL_QDMI_CATALOG_PATH = _PASQAL_QDMI_LIBRARY_DIR / _PASQAL_QDMI_CATALOG_NAME
-if not PASQAL_QDMI_CATALOG_PATH.exists():
-    msg = f"PASQAL_QDMI_CATALOG_PATH does not exist: {PASQAL_QDMI_CATALOG_PATH}"
-    raise FileNotFoundError(msg)
-
-PASQAL_QDMI_INCLUDE_DIR = _PASQAL_QDMI_DATA / "include"
-if not PASQAL_QDMI_INCLUDE_DIR.exists():
-    msg = f"PASQAL_QDMI_INCLUDE_DIR does not exist: {PASQAL_QDMI_INCLUDE_DIR}"
-    raise FileNotFoundError(msg)
-
-PASQAL_QDMI_CMAKE_DIR = _PASQAL_QDMI_DATA / "share" / "cmake"
-if not PASQAL_QDMI_CMAKE_DIR.exists():
-    msg = f"PASQAL_QDMI_CMAKE_DIR does not exist: {PASQAL_QDMI_CMAKE_DIR}"
-    raise FileNotFoundError(msg)
-
-del dist, located_include_dir, resolved_include_dir
+PASQAL_QDMI_LIBRARY_PATH = _library
+PASQAL_QDMI_CMAKE_DIR = (_DATA / "share" / "cmake").resolve(strict=True)
 
 
 def open_device(
