@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Munich Quantum Software Company GmbH
-# Copyright (c) 2026 Pasqal SAS
+# Copyright (c) 2026 - 2027 Munich Quantum Software Company GmbH
+# Copyright (c) 2026 - 2027 Pasqal SAS
 # All rights reserved.
 #
 # Licensed under the Apache License v2.0 with LLVM Exceptions (the "License");
@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 
 project = "Pasqal QDMI Device"
 author = "Lukas Burgholzer and Aleksander Wennersteen"
-project_copyright = "2026 Munich Quantum Software Company GmbH and Pasqal SAS"
+project_copyright = "2026 - 2027 Munich Quantum Software Company GmbH and Pasqal SAS"
 repository = "https://github.com/munich-quantum-software/pasqal-qdmi-device/"
 version = importlib.metadata.version("pasqal-qdmi")
 device_export = "PASQAL_QDMI_EXPORT"
