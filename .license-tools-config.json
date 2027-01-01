@@ -28,7 +28,6 @@
     "uv\\.lock",
     "py\\.typed",
     ".*build.*",
-    "(^|/)LICENSE$",
-    "^test/test_pasqal_device\\.cpp$"
+    "(^|/)LICENSE$"
   ]
 }

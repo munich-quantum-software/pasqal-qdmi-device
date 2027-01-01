@@ -1,4 +1,3 @@
-// Copyright (c) 2024 - 2026 QDMI Maintainers
 // Copyright (c) 2026 - 2027 Munich Quantum Software Company GmbH
 // Copyright (c) 2026 - 2027 Pasqal SAS
 // All rights reserved.
